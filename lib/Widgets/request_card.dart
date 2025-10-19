@@ -42,31 +42,54 @@ class RequestCard extends StatelessWidget {
           _HeaderBar(color: color, date: formattedDate, statusText: statusText),
           Padding(
             padding: EdgeInsets.all(Dimensions.cardPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                _InfoText(label: "الإســم", value: request.fromName),
-                _InfoText(
-                  label: "الموقع",
-                  value: address.isEmpty ? 'غير متوفر' : address,
-                ),
-                _InfoText(
-                  label: "فصيلة الدم المطلوبه",
-                  value: request.bloodType,
-                  valueColor: Colors.red,
-                ),
-                SizedBox(height: Dimensions.spaceS),
-                _Actions(request: request),
-                if (request.status == 'accepted')
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: ThankYouWidget(),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                            children: [
+
+                            _InfoText(label: "الإســم", value: request.fromName),
+                            _InfoText(label: "الموقع", value: address.isEmpty ? 'غير متوفر' : address,),
+                            _InfoText(label: "فصيلة الدم المطلوبه", value: request.bloodType, valueColor: Colors.red,),
+                          ],),
+                          SizedBox(width: Dimensions.spaceS),
+
+                          Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: Dimensions.sizedBoxH32,
+                                backgroundImage: const AssetImage('Assets/images/person.webp') as ImageProvider,
+                              ),
+                            ],
+                          ),
+
+                        ],
+                      ),
+                      SizedBox(height: Dimensions.spaceS),
+                      _Actions(request: request),
+                      if (request.status == 'accepted')
+                        const Padding(
+                          padding: EdgeInsets.only(top: 12),
+                          child: ThankYouWidget(),
+                        ),
+                      if (request.status == 'rejected')
+                        const Padding(
+                          padding: EdgeInsets.only(top: 12),
+                          child: RejectionWordWidget(),
+                        ),
+                    ],
                   ),
-                if (request.status == 'rejected')
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: RejectionWordWidget(),
-                  ),
+                ),
+
+
               ],
             ),
           ),
@@ -167,7 +190,7 @@ class _InfoText extends StatelessWidget {
     return Text(
       "$label : $value",
       style: TextStyle(
-        fontSize: Dimensions.fontRegular,
+        fontSize: Dimensions.fontSmall,
         fontWeight: FontWeight.bold,
         color: valueColor ?? Colors.grey[700],
       ),

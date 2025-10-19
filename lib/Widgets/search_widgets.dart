@@ -313,6 +313,7 @@ class _ResultsListWidget extends StatelessWidget {
 }
 
 /// Widget بطاقة المستخدم
+
 class _UserCardWidget extends StatelessWidget {
   final UserData user;
   final VoidCallback onCall;
@@ -328,140 +329,170 @@ class _UserCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final address = '${user.governorate} - ${user.center} - ${user.village}';
 
-    return Card(
-      elevation: Dimensions.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Dimensions.radiusM),
-      ),
-      margin: EdgeInsets.symmetric(vertical: Dimensions.spaceXS),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusM),
-          gradient: LinearGradient(
-            colors: [
-              Colors.grey[200]!,
-              Colors.grey[300]!,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+    return Container(
+      margin: EdgeInsets.only(bottom: Dimensions.spaceL),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusL),
+        gradient: LinearGradient(
+          colors: [Colors.white, Colors.grey[50]!],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        child: Padding(
-          padding: EdgeInsets.all(Dimensions.cardPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: Column(
+        children: [
+          // الهيدر بار المحدث - باللون الأحمر وفصيلة الدم + lastDonate
+          _HeaderBar(
+            bloodType: user.bloodType,
+            lastDonate: user.lastDonate,
+          ),
+          Padding(
+            padding: EdgeInsets.all(Dimensions.cardPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // معلومات المستخدم
+                Row(
+                  children: [
+                    Stack(
                       children: [
-                        Text(
-                          '${user.firstName} ${user.secondName}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: Dimensions.fontLarge,
-                            color: Colors.red[800],
-                          ),
-                        ),
-                        Text(
-                          address,
-                          style: TextStyle(
-                            fontSize: Dimensions.fontSmall,
-                            color: Colors.grey.shade700,
-                          ),
-                        ),
-                        if (user.lastDonate != null && user.lastDonate!.isNotEmpty)
-                          Row(
-                            textDirection: TextDirection.rtl,
-                            children: [
-                              Text(
-                                "تاريخ أخر تبرع :  ",
-                                style: TextStyle(
-                                  fontSize: Dimensions.fontSmall,
-                                  color: Colors.grey.shade700,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              Text(
-                                "${user.lastDonate}",
-                                style: TextStyle(
-                                  fontSize: Dimensions.fontSmall,
-                                  color: Colors.grey.shade700,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: Dimensions.spaceS),
-                  Container(
-                    padding: EdgeInsets.all(Dimensions.spaceM),
-                    decoration: BoxDecoration(
-                      color: Colors.red[800],
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.red[800]!,
-                          blurRadius: Dimensions.radiusS,
+                        CircleAvatar(
+                          radius: Dimensions.sizedBoxH32,
+                          backgroundImage: const AssetImage('Assets/images/person.webp') as ImageProvider,
                         ),
                       ],
                     ),
-                    child: Text(
-                      user.bloodType,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: Dimensions.fontExtraLarge,
-                        fontWeight: FontWeight.bold,
+                    SizedBox(width: Dimensions.spaceM),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${user.firstName} ${user.secondName}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: Dimensions.fontLarge,
+                              color: Colors.red[800],
+                            ),
+                          ),
+                          Text(
+                            address,
+                            style: TextStyle(
+                              fontSize: Dimensions.fontSmall,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: Dimensions.spaceS),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: onCall,
-                      icon: Icon(Icons.phone, size: Dimensions.buttonIconSize),
-                      label: const Text('اتصال'),
+                  ],
+                ),
+                SizedBox(height: Dimensions.spaceXXS),
+                // الأزرار
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: onCall,
+                        icon: Icon(Icons.phone, size: Dimensions.buttonIconSize),
+                        label: const Text('اتصال'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: Dimensions.spaceXS),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(Dimensions.radiusS),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: Dimensions.spaceS),
+                    ElevatedButton.icon(
+                      onPressed: onSendRequest,
+                      icon: Icon(Icons.bloodtype, size: Dimensions.buttonIconSize),
+                      label: const Text('طلب تبرع'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
+                        backgroundColor: Colors.red[600],
                         foregroundColor: Colors.white,
-                        padding: EdgeInsets.symmetric(vertical: Dimensions.spaceXS),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Dimensions.spaceXS,
+                          vertical: Dimensions.spaceXS,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(Dimensions.radiusS),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: Dimensions.spaceS),
-                  ElevatedButton.icon(
-                    onPressed: onSendRequest,
-                    icon: Icon(Icons.bloodtype, size: Dimensions.buttonIconSize),
-                    label: const Text('طلب تبرع'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red[600],
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: Dimensions.spaceXS,
-                        vertical: Dimensions.spaceXS,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusS),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+// الهيدر بار المخصص - باللون الأحمر وفصيلة الدم + lastDonate
+class _HeaderBar extends StatelessWidget {
+  final String bloodType;
+  final String? lastDonate;
+
+  const _HeaderBar({
+    required this.bloodType,
+    required this.lastDonate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: Dimensions.spaceS,
+        vertical: Dimensions.spaceXS,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.red, // اللون الأحمر كما طلبت
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(Dimensions.radiusL),
+          topRight: Radius.circular(Dimensions.radiusL),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // فصيلة الدم في الجهة اليمنى
+          Text(
+              "فصيلة دم المتبرع : $bloodType",
+              style: _headerStyle,
+              textDirection: TextDirection.rtl
+          ),
+          // lastDonate في الجهة اليسرى (إذا كان موجوداً)
+          if (lastDonate != null && lastDonate!.isNotEmpty)
+            Text(
+              "تاريخ آخر تبرع : $lastDonate",
+              style: _headerStyle,
+              textDirection: TextDirection.rtl,
+            )
+          else
+            SizedBox(width: Dimensions.spaceS),
+        ],
+      ),
+    );
+  }
+  TextStyle get _headerStyle => TextStyle(
+    color: Colors.white,
+    fontSize: Dimensions.fontSmall,
+    fontWeight: FontWeight.bold,
+  );
 }
