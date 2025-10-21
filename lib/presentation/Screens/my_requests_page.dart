@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../Model/custom_color.dart';
+import '../../Utils/custom_color.dart';
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
 import '../../Utils/dimentions.dart';

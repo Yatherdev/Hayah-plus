@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hayah/Utils/dimentions.dart';
-import '../Model/custom_color.dart';
+import '../Utils/custom_color.dart';
 
 class CustomButton extends StatefulWidget {
   const CustomButton({

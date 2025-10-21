@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hayah/presentation/Auth/signup_page1.dart';
-import '../../Model/custom_color.dart';
+import '../../Utils/custom_color.dart';
 import '../../Utils/dimentions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';

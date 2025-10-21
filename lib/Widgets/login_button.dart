@@ -1,7 +1,7 @@
 import 'package:auth_buttons/auth_buttons.dart';
 import 'package:flutter/material.dart';
 
-import '../Model/custom_color.dart';
+import '../Utils/custom_color.dart';
 
 class LoginButton extends StatelessWidget {
   const LoginButton({super.key, required this.onPressed});
