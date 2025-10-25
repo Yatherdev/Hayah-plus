@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../Provider/search_provider.dart';
 import '../../Utils/dimentions.dart';
 import '../../Widgets/custom_button.dart';
-import '../../Widgets/custom_exit_dialog.dart';
+import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 import '../../Widgets/donation_message_widget.dart';
 import '../../Widgets/search_widgets.dart';
 import 'search_results_page.dart';
@@ -101,8 +101,16 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: WillPopScope(
-        onWillPop: _onWillPop,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (bool didPop, Object? result) async {
+          if (!didPop) {
+            bool canPop = await _onWillPop();
+            if (canPop && context.mounted) {
+              Navigator.pop(context);
+            }
+          }
+        },
         child: Scaffold(
           resizeToAvoidBottomInset: true,
           body: SafeArea(
@@ -112,7 +120,7 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
                 child: Column(
                   children: [
                     const SimpleDonationMessagesWidget(),
-                    SizedBox(height: Dimensions.sizedBoxH24),
+                    SizedBox(height: Dimensions.sizedBoxH8),
                     
                     // Blood Type Selector
                     Consumer<SearchProvider>(
@@ -126,7 +134,7 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
                       },
                     ),
                     
-                    SizedBox(height: Dimensions.sizedBoxH24),
+                    SizedBox(height: Dimensions.sizedBoxH8),
                     
                     // Search Text Field
                     Consumer<SearchProvider>(
@@ -178,7 +186,7 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
                       },
                     ),
                     
-                    SizedBox(height: Dimensions.sizedBoxH16),
+                    SizedBox(height: Dimensions.sizedBoxH8),
                   ],
                 ),
               ),

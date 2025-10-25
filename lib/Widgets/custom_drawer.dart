@@ -11,7 +11,8 @@ import '../Services/auth_services.dart';
 import '../presentation/Auth/login_page.dart';
 import '../presentation/Screens/aboutapp_page.dart';
 import '../presentation/Screens/main_layout.dart';
-import 'custom_drawer_tile_widget.dart'; // Import MainLayout
+import 'custom_drawer_tile_widget.dart';
+import 'Dialogs/custom_exit_dialog.dart'; // Import MainLayout
 
 class CustomDrawer extends StatefulWidget {
   const CustomDrawer({super.key});
@@ -110,7 +111,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 2),
                               image: DecorationImage(
-                                image: const AssetImage('assets/profile_placeholder.png') as ImageProvider,
+                                image: const AssetImage('Assets/Images/person.webp') as ImageProvider,
                                 fit: BoxFit.cover,
                               ),
                               boxShadow: [
@@ -207,7 +208,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const LoginScreen(),
+                              builder: (context) => const CustomExitDialog(),
                             ),
                                 (route) => false,
                           );

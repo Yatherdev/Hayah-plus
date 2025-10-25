@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../Services/update_servieces.dart';
 import '../../Widgets/custom_drawer.dart';
 import '../../Widgets/custom_navbar.dart';
-import '../../Widgets/update_dialog_widget.dart';
+import '../../Widgets/Dialogs/update_dialog_widget.dart';
 import 'donate_search_page.dart';
 import 'requests_page.dart';
 import 'my_requests_page.dart';

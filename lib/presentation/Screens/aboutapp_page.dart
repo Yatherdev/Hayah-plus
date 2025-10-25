@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../Utils/dimentions.dart';
-import '../../Widgets/custom_exit_dialog.dart';
+import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 
 class AboutAppPage extends StatefulWidget {
   const AboutAppPage({super.key});
@@ -45,11 +45,11 @@ class _AboutAppPageState extends State<AboutAppPage>
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
+      canPop: false, // ممنوع الرجوع تلقائيًا
       onPopInvokedWithResult: (bool didPop, Object? result) async {
         if (!didPop) {
-          bool canPop = await _onWillPop();
-          if (canPop && context.mounted) {
+          final bool shouldExit = await _showCustomExitDialog();
+          if (shouldExit && context.mounted) {
             Navigator.pop(context);
           }
         }
@@ -58,9 +58,7 @@ class _AboutAppPageState extends State<AboutAppPage>
         backgroundColor: Colors.white,
         appBar: AppBar(
           leading: IconButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
+            onPressed: _handleBackButtonPress, // نفس سلوك زر الرجوع
             icon: Icon(
               Icons.arrow_back_ios_new,
               size: Dimensions.iconM,
@@ -95,7 +93,7 @@ class _AboutAppPageState extends State<AboutAppPage>
                 SizedBox(height: Dimensions.sizedBoxH24),
                 Center(
                   child: Text(
-                    "❤ قطرات من دمك تقدر تنقذ حياة ❤",
+                    "قطرات من دمك تقدر تنقذ حياة",
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: Dimensions.fontExtraLarge,
@@ -129,7 +127,7 @@ class _AboutAppPageState extends State<AboutAppPage>
                       "من هنا بدأ تطبيق حياه + منصة إنسانية هدفها توصيل المتبرعين بالمرضى المحتاجين للدم بسرعة وسهولة، وفي كل محافظات مصر.\n\n"
                       "هدفنا إننا نخلّي التبرع بالدم حاجة سهلة، قريبة، وإنسانية. "
                       "بضغطة واحدة تقدر تساعد، وتكون سبب في أمل جديد لحد تاني.\n\n"
-                      "كل متبرع فينا هو بطل حقيقي… لأنك بتتبرع مش بس بدمك، لكن بحياة جديدة لحد تاني ❤",
+                      "كل متبرع فينا هو بطل حقيقي… لأنك بتتبرع مش بس بدمك، لكن بحياة جديدة لحد تاني",
                   style: TextStyle(
                     fontSize: Dimensions.fontRegular,
                     height: 1.6,
@@ -146,7 +144,9 @@ class _AboutAppPageState extends State<AboutAppPage>
                     borderRadius: BorderRadius.circular(Dimensions.radiusM),
                   ),
                   child: Text(
-                    " إذا تم تبرعك فشكراً لأنك إختارات تساعد… 🩸\nوإذا كنت محتاج دم فلا تقلق ستلقى متبرع 💖 \n شفا الله جميع الأمه وأدام علينا العافيه ",
+                    " إذا تم تبرعك فشكراً لأنك إختارات تساعد…\n"
+                        "وإذا كنت محتاج دم فلا تقلق ستلقى متبرع\n"
+                        " شفا الله جميع الأمه وأدام علينا العافيه ",
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
@@ -164,5 +164,23 @@ class _AboutAppPageState extends State<AboutAppPage>
         ),
       ),
     );
+  }
+
+// دالة موحدة لعرض الـ CustomExitDialog
+  Future<bool> _showCustomExitDialog() async {
+    final bool? exitConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => const CustomExitDialog(), // نفس الويدجت بتاعتك
+    );
+    return exitConfirmed ?? false;
+  }
+
+// دالة للضغط على زر الرجوع في الـ AppBar
+  void _handleBackButtonPress() {
+    _showCustomExitDialog().then((shouldExit) {
+      if (shouldExit && context.mounted) {
+        Navigator.pop(context);
+      }
+    });
   }
 }

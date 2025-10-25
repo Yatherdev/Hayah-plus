@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+
+import '../Utils/dimentions.dart';
 
 class EmptyRequestsView extends StatelessWidget {
   const EmptyRequestsView({super.key});
@@ -9,11 +12,19 @@ class EmptyRequestsView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.inbox_outlined, size: 80, color: Colors.grey[400]),
+          SizedBox(
+            width: Dimensions.containerM,
+            height: Dimensions.containerM,
+            child: Lottie.asset(
+              'Assets/animations/noRequestsFound.json',
+              fit: BoxFit.contain,
+              repeat: true,
+            ),
+          ),
           const SizedBox(height: 16),
           Text(
-            'لا توجد طلبات واردة',
-            style: TextStyle(fontSize: 18, color: Colors.grey[600]),
+            'لا توجــد طلبــات ',
+            style: TextStyle(fontSize: 18, color: Colors.red[600]),
           ),
         ],
       ),

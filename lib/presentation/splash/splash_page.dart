@@ -137,12 +137,12 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Text(
                     "حياه +",
                     style: TextStyle(
-                      color: Colors.red,
-                      fontSize: Dimensions.fontLarge,
+                      color: Colors.red.shade900,
+                      fontSize: Dimensions.fontTitle,
                       fontWeight: FontWeight.bold,
                       shadows: const [
                         Shadow(
-                          color: Colors.redAccent,
+                          color: Colors.red,
                           offset: Offset(2, 2),
                           blurRadius: 4,
                         ),

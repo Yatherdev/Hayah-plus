@@ -1,4 +1,6 @@
+// lib/presentation/Widgets/search_widgets.dart (unchanged)
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import '../Utils/dimentions.dart';
 import '../Provider/search_provider.dart';
 import '../Model/user_model.dart';
@@ -30,7 +32,7 @@ class BloodTypeSelector extends StatelessWidget {
         itemBuilder: (context, index) {
           final blood = SearchProvider.bloodTypes[index];
           final isSelected = blood == selectedBloodType;
-          
+
           return GestureDetector(
             onTap: () => onBloodTypeSelected(blood),
             child: AnimatedContainer(
@@ -178,11 +180,19 @@ class _LoadingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return  Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(color: Colors.red),
+          SizedBox(
+            width: Dimensions.containerXL,
+            height: Dimensions.containerM,
+            child: Lottie.asset(
+              'Assets/animations/searchProcessing.json',
+              fit: BoxFit.contain,
+              repeat: true,
+            ),
+          ),
           SizedBox(height: 16),
           Text(
             'جاري تحميل النتائج...',
@@ -251,7 +261,7 @@ class _NoResultsWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.search_off, size: 64, color: Colors.grey),
+          const Icon(Icons.search_off, size: 64, color: Colors.red),
           const SizedBox(height: 16),
           const Text(
             'لا توجد نتائج مطابقة',
@@ -349,7 +359,6 @@ class _UserCardWidget extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // الهيدر بار المحدث - باللون الأحمر وفصيلة الدم + lastDonate
           _HeaderBar(
             bloodType: user.bloodType,
             lastDonate: user.lastDonate,
@@ -459,7 +468,7 @@ class _HeaderBar extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: Dimensions.spaceS,
-        vertical: Dimensions.spaceXS,
+        vertical: Dimensions.spaceXXS,
       ),
       decoration: BoxDecoration(
         color: Colors.red, // اللون الأحمر كما طلبت

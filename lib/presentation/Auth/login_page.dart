@@ -6,11 +6,11 @@ import '../../Utils/custom_color.dart';
 import '../../Utils/dimentions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
-import '../../Widgets/failure_dialog_widget.dart';
+import '../../Widgets/Dialogs/failure_dialog_widget.dart';
 import '../../Widgets/gradiant_scaffold.dart';
 import '../../Widgets/login_button.dart';
-import '../../Widgets/custom_exit_dialog.dart';
-import '../../Widgets/thanks_dialog_widget.dart';
+import '../../Widgets/Dialogs/custom_exit_dialog.dart';
+import '../../Widgets/Dialogs/thanks_dialog_widget.dart';
 import '../Screens/main_layout.dart';
 import 'forgetpassword_page.dart';
 import '../../Services/auth_services.dart';
@@ -177,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             SizedBox(height: Dimensions.spaceXXS),
 
                             Align(
-                              alignment: Alignment.centerLeft,
+                              alignment: Alignment.centerRight,
                               child: TextButton(
                                 onPressed: () {
                                   Navigator.push(

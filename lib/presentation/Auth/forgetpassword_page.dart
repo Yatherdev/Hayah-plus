@@ -6,43 +6,17 @@ import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
 
 class ForgetPasswordPage extends StatefulWidget {
-  ForgetPasswordPage({super.key});
+  const ForgetPasswordPage({super.key});
 
   @override
   State<ForgetPasswordPage> createState() => _ForgetPasswordPageState();
 }
 
 class _ForgetPasswordPageState extends State<ForgetPasswordPage> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-
   final supabase = Supabase.instance.client;
-
-  Future<void> _forgetPassword() async {
-    if (_emailController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الرجاء إدخال البريد الإلكتروني')),
-      );
-      return;
-    }
-
-    try {
-      // ✅ Supabase reset password
-      final response = await supabase.auth.resetPasswordForEmail(
-        _emailController.text.trim(),
-        redirectTo:
-        'https://your-app-url.com/reset-password', // غيّرها برابط تطبيقك لاحقًا (مطلوب في Supabase)
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني')),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('حدث خطأ أثناء الإرسال: $e')),
-      );
-    }
-  }
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -50,17 +24,45 @@ class _ForgetPasswordPageState extends State<ForgetPasswordPage> {
     super.dispose();
   }
 
+  Future<void> _sendResetEmail() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _loading = true);
+    try {
+      final email = _emailController.text.trim();
+
+      // ✅ إرسال إيميل إعادة التعيين من خلال Supabase
+      await supabase.auth.resetPasswordForEmail(
+        email,
+        // لما المستخدم يضغط على اللينك هيعيد توجيهه للتطبيق أو صفحة معينة:
+        redirectTo: 'io.supabase.hayah://reset-password', // عدّلها حسب الـ deeplink بتاعك
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('📧 تم إرسال رابط إعادة تعيين كلمة المرور إلى $email')),
+      );
+    } on AuthException catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('خطأ: ${e.message}')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('حدث خطأ غير متوقع: $e')),
+      );
+    } finally {
+      setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GradientScaffold(
-      body: Form(
-        key: _formKey,
-        child: Padding(
-          padding: EdgeInsets.all(Dimensions.screenPadding),
-          child: SingleChildScrollView(
+      body: Padding(
+        padding: EdgeInsets.all(Dimensions.screenPadding),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(height: Dimensions.sizedBoxH32),
                 Image.asset(
@@ -79,45 +81,52 @@ class _ForgetPasswordPageState extends State<ForgetPasswordPage> {
                     child: Column(
                       children: [
                         Text(
-                          "Forget Password",
+                          "نسيت كلمة المرور",
                           style: TextStyle(
                             fontSize: Dimensions.fontBigTitle,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
+                        SizedBox(height: Dimensions.sizedBoxH16),
+                        Text(
+                          "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: Dimensions.fontMedium),
+                        ),
                         SizedBox(height: Dimensions.sizedBoxH24),
                         CustomTextFormField(
-                          controller: _emailController,
-                          labelText: 'Email',
-                          hintText: 'example@gmail.com',
-                          prefixIcon: Icons.email_outlined,
-                          isPassword: false,
-                          keyboardType: TextInputType.emailAddress,
                           height: Dimensions.textFieldHeight,
                           borderRadius: Dimensions.textFieldRadius,
                           padding: Dimensions.textFieldPadding,
                           fontSize: Dimensions.textFieldFontSize,
+                          controller: _emailController,
+                          labelText: 'البريد الإلكتروني',
+                          hintText: 'example@email.com',
+                          prefixIcon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Enter Your Email';
+                              return 'من فضلك أدخل البريد الإلكتروني';
                             }
                             if (!value.contains('@')) {
-                              return 'Please Enter Valid Email';
+                              return 'يرجى إدخال بريد إلكتروني صالح';
                             }
                             return null;
-                          },
+                          }, isPassword: false,
                         ),
                         SizedBox(height: Dimensions.sizedBoxH24),
                         CustomButton(
-                          onPressed: _forgetPassword,
-                          child: Text(
-                            "Reset Password",
+                          onPressed: _sendResetEmail,
+                          child: _loading
+                              ? const CircularProgressIndicator()
+                              : Text(
+                            "إرسال الرابط",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: Dimensions.fontLarge,
                             ),
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),

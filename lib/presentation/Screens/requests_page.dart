@@ -6,7 +6,7 @@ import '../../Provider/requests_provider.dart';
 import '../../Utils/dimentions.dart';
 import '../../Widgets/empty_request_view.dart';
 import '../../Widgets/request_card.dart';
-import '../../Widgets/custom_exit_dialog.dart';
+import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 
 
 class RequestsPage extends StatelessWidget {
@@ -20,9 +20,29 @@ class RequestsPage extends StatelessWidget {
     }
 
     final provider = Provider.of<RequestProvider>(context, listen: false);
+    Future<bool> _onWillPop() async {
+      bool canPop = Navigator.canPop(context);
+      if (canPop) {
+        return true;
+      } else {
+        bool? confirmExit = await showDialog<bool>(
+          context: context,
+          builder: (context) => const CustomExitDialog(),
+        );
+        return confirmExit ?? false;
+      }
+    }
 
-    return WillPopScope(
-      onWillPop: () async => await _onExit(context),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) async {
+        if (!didPop) {
+          bool canPop = await _onWillPop();
+          if (canPop && context.mounted) {
+            Navigator.pop(context);
+          }
+        }
+      },
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: StreamBuilder<List<RequestModel>>(
@@ -47,14 +67,5 @@ class RequestsPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<bool> _onExit(BuildContext context) async {
-    if (Navigator.canPop(context)) return true;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => const CustomExitDialog(),
-    );
-    return confirm ?? false;
   }
 }

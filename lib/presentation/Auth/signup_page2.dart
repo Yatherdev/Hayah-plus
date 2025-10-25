@@ -6,7 +6,7 @@ import '../../Utils/dimentions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
-import '../../Widgets/thanks_dialog_widget.dart';
+import '../../Widgets/Dialogs/thanks_dialog_widget.dart';
 import '../../data/location_loader.dart';
 import '../Screens/main_layout.dart';
 
@@ -64,7 +64,7 @@ class _UserDataScreenState extends State<UserDataScreen> {
   Future<void> _loadLocationDataWithTimeout() async {
     try {
       final rawData = await LocationLoader.loadLocationData().timeout(
-        const Duration(seconds: 10),
+        const Duration(seconds: 20),
         onTimeout: () => throw TimeoutException(
           'تحميل البيانات استغرق وقتاً طويلاً',
           const Duration(seconds: 10),

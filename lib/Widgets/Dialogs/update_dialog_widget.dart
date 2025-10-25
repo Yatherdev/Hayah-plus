@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'dart:io' show Platform;
-import '../../../Model/app_version_model.dart';
+import '../../../../Model/app_version_model.dart';
 
 class UpdateDialog extends StatelessWidget {
   final AppVersion newVersion;

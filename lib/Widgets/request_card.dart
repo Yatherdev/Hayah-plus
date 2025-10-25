@@ -1,3 +1,4 @@
+// lib/presentation/Widgets/request_card.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,18 +7,38 @@ import '../../Provider/requests_provider.dart';
 import '../../Utils/dimentions.dart';
 import '../../Widgets/regection_word_widget.dart';
 import '../../Widgets/thanks_word_widget.dart';
+import 'Dialogs/custom_confirm_dialog.dart';
 
 class RequestCard extends StatelessWidget {
   final RequestModel request;
-  const RequestCard({super.key, required this.request});
+  final bool isIncoming;
+
+  const RequestCard({
+    super.key,
+    required this.request,
+    this.isIncoming = true,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final color = _statusColor(request.status);
-    final statusText = _statusText(request.status);
-    final formattedDate = _formatDate(request.timestamp);
-    final address =
-        '${request.fromGovernorate} - ${request.fromCenter} - ${request.fromVillage}';
+    final status = request.status;
+    final color = _statusColor(status);
+    final statusText = _statusText(status);
+    final formattedDate = isIncoming ? _formatDate(request.timestamp) : '';
+    final name = isIncoming ? request.fromName : request.toName;
+    final governorate = isIncoming ? request.fromGovernorate : request.toGovernorate;
+    final center = isIncoming ? request.fromCenter : request.toCenter;
+    final village = isIncoming ? request.fromVillage : request.toVillage;
+    final address = '$governorate - $center - $village';
+    final phone = isIncoming ? request.fromPhone : request.toPhone;
+    final bloodType = request.bloodType;
+
+    final leftText = "الحالة : $statusText";
+    final rightText = isIncoming ? "تاريخ الطلب : $formattedDate" : "فصيلة الدم : $bloodType";
+
+    final addressDisplay = address.isEmpty
+        ? (isIncoming ? 'غير متوفر' : 'الموقع غير متوفر')
+        : address;
 
     return Container(
       margin: EdgeInsets.only(bottom: Dimensions.spaceL),
@@ -39,7 +60,7 @@ class RequestCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _HeaderBar(color: color, date: formattedDate, statusText: statusText),
+          _HeaderBar(color: color, leftText: leftText, rightText: rightText),
           Padding(
             padding: EdgeInsets.all(Dimensions.cardPadding),
             child: Row(
@@ -53,43 +74,47 @@ class RequestCard extends StatelessWidget {
                         children: [
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-
-                            children: [
-
-                            _InfoText(label: "الإســم", value: request.fromName),
-                            _InfoText(label: "الموقع", value: address.isEmpty ? 'غير متوفر' : address,),
-                            _InfoText(label: "فصيلة الدم المطلوبه", value: request.bloodType, valueColor: Colors.red,),
-                          ],),
-                          SizedBox(width: Dimensions.spaceS),
-
-                          Stack(
-                            children: [
-                              CircleAvatar(
-                                radius: Dimensions.sizedBoxH32,
-                                backgroundImage: const AssetImage('Assets/images/person.webp') as ImageProvider,
+                            children: isIncoming
+                                ? [
+                              _InfoText(label: "الإســم", value: name),
+                              _InfoText(label: "الموقع", value: addressDisplay),
+                              _InfoText(
+                                label: "فصيلة الدم المطلوبه",
+                                value: bloodType,
+                                valueColor: Colors.red,
                               ),
+                            ]
+                                : [
+                              _InfoText(label: "الإســم", value: name),
+                              _InfoText(label: "الموقع", value: addressDisplay),
+                              _InfoText(label: "رقم المحمول", value: phone),
                             ],
                           ),
-
                         ],
                       ),
                       SizedBox(height: Dimensions.spaceS),
-                      _Actions(request: request),
-                      if (request.status == 'accepted')
+                      _Actions(request: request, isIncoming: isIncoming),
+                      if (isIncoming && status == 'accepted')
                         const Padding(
                           padding: EdgeInsets.only(top: 12),
                           child: ThankYouWidget(),
                         ),
-                      if (request.status == 'rejected')
+                      if (isIncoming && status == 'rejected')
                         const Padding(
                           padding: EdgeInsets.only(top: 12),
                           child: RejectionWordWidget(),
                         ),
+                      if (!isIncoming && status == 'rejected')
+                        const Center(
+                          child: Text(
+                            'المتبرع رفض الطلب — غير متاح للتبرع الآن',
+                            style: TextStyle(color: Colors.red),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                     ],
                   ),
                 ),
-
-
               ],
             ),
           ),
@@ -132,13 +157,13 @@ class RequestCard extends StatelessWidget {
 
 class _HeaderBar extends StatelessWidget {
   final Color color;
-  final String date;
-  final String statusText;
+  final String leftText;
+  final String rightText;
 
   const _HeaderBar({
     required this.color,
-    required this.date,
-    required this.statusText,
+    required this.leftText,
+    required this.rightText,
   });
 
   @override
@@ -159,9 +184,8 @@ class _HeaderBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text("تاريخ الطلب : $date",
-              style: _headerStyle, textDirection: TextDirection.rtl),
-          Text("الحالة : $statusText", style: _headerStyle),
+          Text(rightText, style: _headerStyle, textDirection: TextDirection.rtl),
+          Text(leftText, style: _headerStyle),
         ],
       ),
     );
@@ -201,62 +225,130 @@ class _InfoText extends StatelessWidget {
 
 class _Actions extends StatelessWidget {
   final RequestModel request;
-  const _Actions({required this.request});
+  final bool isIncoming;
+
+  const _Actions({
+    required this.request,
+    required this.isIncoming,
+  });
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<RequestProvider>(context, listen: false);
+    final phone = isIncoming ? request.fromPhone : request.toPhone;
 
-    return Row(
-      children: request.status == 'pending'
-          ? [
-        _ActionButton(
-          icon: Icons.check,
-          label: 'قبول',
-          color: Colors.green,
-          onTap: () => provider.updateStatus(
-            requestId: request.id,
-            status: 'accepted',
-            fromUid: request.fromUid,
-            bloodType: request.bloodType,
+    if (isIncoming) {
+      return Row(
+        children: request.status == 'pending'
+            ? [
+          _ActionButton(
+            icon: Icons.check,
+            label: 'قبول',
+            color: Colors.green,
+            onTap: () => provider.updateStatus(
+              requestId: request.id,
+              status: 'accepted',
+              fromUid: request.fromUid,
+              bloodType: request.bloodType,
+            ),
           ),
-        ),
-        _space,
-        _ActionButton(
-          icon: Icons.close,
-          label: 'رفض',
-          color: Colors.red,
-          onTap: () => provider.updateStatus(
-            requestId: request.id,
-            status: 'rejected',
-            fromUid: request.fromUid,
-            bloodType: request.bloodType,
+          _space,
+          _ActionButton(
+            icon: Icons.close,
+            label: 'رفض',
+            color: Colors.red,
+            onTap: () => provider.updateStatus(
+              requestId: request.id,
+              status: 'rejected',
+              fromUid: request.fromUid,
+              bloodType: request.bloodType,
+            ),
           ),
-        ),
-        _space,
-        _ActionButton(
-          icon: Icons.phone,
-          label: 'اتصال',
-          color: Colors.blue,
-          onTap: () => _call(request.fromPhone),
-        ),
-      ]
-          : [
-        _ActionButton(
-          icon: Icons.phone,
-          label: 'اتصال',
-          color: Colors.blue,
-          onTap: () => _call(request.fromPhone),
-        ),
-        _space,
-        _ActionButton(
-          icon: Icons.delete,
-          label: 'حذف',
-          color: Colors.orange,
-          onTap: () => _confirmDelete(context, provider, request.id),
-        ),
-      ],
-    );
+          _space,
+          _ActionButton(
+            icon: Icons.phone,
+            label: 'اتصال',
+            color: Colors.blue,
+            onTap: () => _call(phone),
+          ),
+        ]
+            : [
+          _ActionButton(
+            icon: Icons.phone,
+            label: 'اتصال',
+            color: Colors.blue,
+            onTap: () => _call(phone),
+          ),
+          _space,
+          _ActionButton(
+            icon: Icons.delete,
+            label: 'حذف',
+            color: Colors.orange,
+            onTap: () => _confirmDelete(context, provider, request.id),
+          ),
+        ],
+      );
+    } else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (request.status == 'accepted')
+            ElevatedButton.icon(
+              onPressed: () => _call(phone),
+              icon: Icon(Icons.phone, size: Dimensions.buttonIconSize),
+              label: const Text(
+                'إتصل بالمتبرع',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(vertical: Dimensions.spaceXS),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Dimensions.radiusS),
+                ),
+              ),
+            ),
+          if (request.status == 'pending' || request.status == 'rejected')
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => _call(phone),
+                  icon: Icon(Icons.phone, size: Dimensions.buttonIconSize),
+                  label: const Text(
+                    'إتصل بالمتبرع',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: Dimensions.spaceXS,horizontal: Dimensions.spaceL),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Dimensions.radiusS),
+                    ),
+                  ),
+                ),
+
+                ElevatedButton.icon(
+                  onPressed: () => _confirmDelete(context, provider, request.id),
+                  icon: Icon(Icons.delete, size: Dimensions.buttonIconSize),
+                  label: const Text('حذف الطلب'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: Dimensions.spaceXS,horizontal: Dimensions.spaceL),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Dimensions.radiusS),
+                    ),
+                  ),
+                ),
+
+              ],
+            ),
+        ],
+      );
+    }
   }
 
   Widget get _space => SizedBox(width: Dimensions.spaceS);
@@ -266,24 +358,34 @@ class _Actions extends StatelessWidget {
     if (await canLaunchUrl(uri)) await launchUrl(uri);
   }
 
+
   Future<void> _confirmDelete(
       BuildContext context, RequestProvider prov, String id) async {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('تأكيد الحذف', textDirection: TextDirection.rtl),
-        content: const Text('هل أنت متأكد من حذف هذا الطلب؟', textDirection: TextDirection.rtl),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              prov.deleteRequest(id);
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('حذف'),
-          ),
-        ],
+      builder: (_) => CustomConfirmDialog(
+        title: 'تأكيد الحذف',
+        message: 'هل أنت متأكد من حذف هذا الطلب؟',
+        confirmText: 'حذف',
+        confirmColor: Colors.red.shade700,
+        onConfirm: () async {
+          try {
+            await prov.deleteRequest(id); // ✅ حذف فعلي من Supabase
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('تم حذف الطلب بنجاح',textDirection: TextDirection.rtl,),
+                backgroundColor: Colors.green,
+              ),
+            );
+          } catch (e) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('حدث خطأ أثناء الحذف: ',textDirection: TextDirection.rtl,),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        },
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../Widgets/Dialogs/custom_exit_dialog.dart'; // تأكد من إضافة هذا الاستيراد
 
 class BloodCompatibilityPage extends StatefulWidget {
   const BloodCompatibilityPage({super.key});
@@ -57,6 +58,23 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     });
   }
 
+  // دالة موحدة لعرض الـ CustomExitDialog
+  Future<bool> _showExitDialog() async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => const CustomExitDialog(),
+    );
+    return confirm ?? false;
+  }
+
+  // معالجة الضغط على زر الرجوع (سواء زر النظام أو زر الـ AppBar)
+  Future<void> _handleBackPress() async {
+    final bool shouldPop = await _showExitDialog();
+    if (shouldPop && context.mounted) {
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentData = _bloodCompatibility[_selectedBloodType]!;
@@ -64,7 +82,9 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (!didPop) Navigator.pop(context);
+        if (!didPop) {
+          await _handleBackPress();
+        }
       },
       child: Directionality(
         textDirection: TextDirection.rtl,
@@ -88,6 +108,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     );
   }
 
+  // باقي الويدجتس زي ما هي بالضبط (بدون أي تغيير)
   Widget _buildBloodTypeSelector() {
     return Container(
       padding: EdgeInsets.all(16.w),

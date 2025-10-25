@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+
+import '../Utils/dimentions.dart';
 
 class SimpleDonationMessagesWidget extends StatefulWidget {
   const SimpleDonationMessagesWidget({Key? key}) : super(key: key);
@@ -9,10 +12,10 @@ class SimpleDonationMessagesWidget extends StatefulWidget {
 
 class _SimpleDonationMessagesWidgetState extends State<SimpleDonationMessagesWidget> {
   final List<String> _messages = [
-    "لا تيأس... الأمل موجود.",
+    "لا تيأس ... الأمل موجود.",
     "ومتبرعك المناسب موجود.",
-    "ونحن هنا علشان نوصلك ليه.",
-    "ابحث عن متبرعك الآن."
+    "وإحنا هنا علشان نوصلك ليه.",
+    "إبحث عن متبرعك الآن."
   ];
 
   int _currentMessageIndex = 0;
@@ -40,17 +43,18 @@ class _SimpleDonationMessagesWidgetState extends State<SimpleDonationMessagesWid
     return AnimatedContainer(
       duration: const Duration(milliseconds: 500),
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
-
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.favorite,
-            color: Colors.red[400],
-            size: 40,
+          SizedBox(
+            width: Dimensions.containerXS,
+            height: Dimensions.containerXS,
+            child: Lottie.asset(
+              'Assets/animations/BloodDrop.json',
+              fit: BoxFit.contain,
+              repeat: true,
+            ),
           ),
-          const SizedBox(height: 16),
 
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 500),
@@ -58,15 +62,15 @@ class _SimpleDonationMessagesWidgetState extends State<SimpleDonationMessagesWid
               _messages[_currentMessageIndex],
               key: ValueKey<int>(_currentMessageIndex),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 18,
+              style:  TextStyle(
+                fontSize: Dimensions.fontMedium,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
                 height: 1.5,
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: Dimensions.sizedBoxH8),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -78,12 +82,14 @@ class _SimpleDonationMessagesWidgetState extends State<SimpleDonationMessagesWid
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: _currentMessageIndex == index
-                      ? Colors.blue[600]!
+                      ? Colors.red[600]!
                       : Colors.grey[300]!,
                 ),
               );
             }),
           ),
+          SizedBox(height: Dimensions.sizedBoxH24),
+
         ],
       ),
     );

@@ -5,7 +5,7 @@ import '../../Model/user_model.dart';
 import '../../Services/auth_services.dart';
 import '../../Services/profile_servieces.dart';
 import '../../Utils/dimentions.dart';
-import '../../Widgets/custom_exit_dialog.dart';
+import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

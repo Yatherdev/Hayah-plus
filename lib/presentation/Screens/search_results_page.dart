@@ -13,7 +13,7 @@ class SearchResultsPage extends StatelessWidget {
   Future<void> _handleCall(UserData donor, BuildContext context) async {
     final communicationService = CommunicationService();
     final success = await communicationService.makePhoneCall(donor.phone);
-    
+
     if (!success && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -29,7 +29,7 @@ class SearchResultsPage extends StatelessWidget {
   /// معالج إرسال طلب تبرع
   Future<void> _handleSendRequest(UserData donor, BuildContext context) async {
     final communicationService = CommunicationService();
-    
+
     // التحقق من تسجيل الدخول
     if (!communicationService.isLoggedIn()) {
       if (context.mounted) {
