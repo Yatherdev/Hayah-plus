@@ -5,6 +5,8 @@ import 'package:hayah/presentation/splash/splash_page.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:app_links/app_links.dart'; // ✅ مكتبة App Links الجديدة
+import 'package:intl/date_symbol_data_local.dart'; // ✅ عشان نهيأ اللغة العربية
+
 import 'Provider/app_provider.dart';
 import 'Provider/drawer_provider.dart';
 import 'Provider/requests_provider.dart';
@@ -12,6 +14,9 @@ import 'Provider/search_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // ✅ تهيئة Locale العربي لتنسيق التاريخ
+  await initializeDateFormatting('ar', null);
 
   // ✅ تهيئة Supabase
   await Supabase.initialize(
@@ -78,6 +83,7 @@ class _MyAppState extends State<MyApp> {
       }
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(

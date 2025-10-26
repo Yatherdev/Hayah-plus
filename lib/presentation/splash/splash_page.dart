@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hayah/Utils/dimentions.dart';
+import 'package:hayah/Utils/dimensions.dart';
 import 'package:lottie/lottie.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'; // ✅ بدل فايربيز
 import '../Auth/login_page.dart';

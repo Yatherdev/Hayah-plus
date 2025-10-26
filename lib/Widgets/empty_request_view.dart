@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-import '../Utils/dimentions.dart';
+import '../Utils/dimensions.dart';
 
 class EmptyRequestsView extends StatelessWidget {
   const EmptyRequestsView({super.key});

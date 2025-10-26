@@ -4,7 +4,9 @@ class Dimensions {
   // --------------------
   // 🧱 SPACING (SizedBox / Margins / Padding)
   // --------------------
-  static double spaceXXS = 4.h;
+  static  double spaceXXXXS = 2.h;
+  static double spaceXXXS = 4.h;
+  static  double spaceXXS = 6.h;
   static double spaceXS = 8.h;
   static double spaceS = 12.h;
   static double spaceM = 16.h;
@@ -33,6 +35,7 @@ class Dimensions {
   // --------------------
   // 🎯 ICON SIZES
   // --------------------
+  static double iconSizeXS = 14.w;
   static double iconXS = 16.w;
   static double iconS = 20.w;
   static double iconM = 24.w;
@@ -122,4 +125,16 @@ class Dimensions {
   static double bottomNavBarHeight = 60.h;
   static double bottomNavBarIconSize = 24.w;
   static double bottomNavBarFontSize = 12.sp;
+
+
+
+  //----------------------------------------------
+  // الحواف
+  static const double cardPaddingg = 12.0;
+  static const double radiusSS = 6.0;
+  static const double radiusMM = 8.0;
+  static const double radiusLL = 12.0;
+
+  // الأيقونات
+
 }

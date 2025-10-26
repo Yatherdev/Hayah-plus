@@ -6,6 +6,7 @@ class RequestModel {
   final String message;
   final String status;
   final DateTime timestamp;
+  final DateTime updatedAt; // ✅ جديد
   final String fromName;
   final String fromPhone;
   final String fromGovernorate;
@@ -25,6 +26,7 @@ class RequestModel {
     required this.message,
     required this.status,
     required this.timestamp,
+    required this.updatedAt, // ✅ مطلوب
     required this.fromName,
     required this.fromPhone,
     required this.fromGovernorate,
@@ -49,6 +51,11 @@ class RequestModel {
       timestamp: data['timestamp'] != null
           ? DateTime.parse(data['timestamp'])
           : DateTime.now(),
+      updatedAt: data['updated_at'] != null // ✅ جديد
+          ? DateTime.parse(data['updated_at'])
+          : (data['timestamp'] != null
+          ? DateTime.parse(data['timestamp'])
+          : DateTime.now()),
       fromName: data['from_name'] ?? '',
       fromPhone: data['from_phone'] ?? '',
       fromGovernorate: data['from_governorate'] ?? '',
@@ -71,6 +78,7 @@ class RequestModel {
       'message': message,
       'status': status,
       'timestamp': timestamp.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(), // ✅ جديد
       'from_name': fromName,
       'from_phone': fromPhone,
       'from_governorate': fromGovernorate,

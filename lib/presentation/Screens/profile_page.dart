@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../Model/user_model.dart';
 import '../../Services/auth_services.dart';
 import '../../Services/profile_servieces.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 
 class ProfilePage extends StatefulWidget {

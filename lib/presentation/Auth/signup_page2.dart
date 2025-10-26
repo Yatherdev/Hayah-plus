@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Services/auth_services.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
@@ -95,7 +95,6 @@ class _UserDataScreenState extends State<UserDataScreen> {
           _errorMessage = 'فشل في تحميل البيانات: ${e.toString()}';
         });
       }
-      print('Error loading location data: $e');
     }
   }
 
@@ -130,13 +129,9 @@ class _UserDataScreenState extends State<UserDataScreen> {
   }
 
   Future<void> _createAccount() async {
-    print('🔥 === SAVE PROFILE ULTIMATE FIX ===');
     String userId = widget.userId;
-    print('✅ Passed User ID: $userId');
     final currentUser = _supabase.auth.currentUser;
     if (currentUser != null) {
-      print('✅ Current User ID: ${currentUser.id}');
-      // Use current user ID if it's valid and different from passed ID
       if (currentUser.id.isNotEmpty && currentUser.id != 'uid') {
         userId = currentUser.id;
       }
@@ -147,7 +142,6 @@ class _UserDataScreenState extends State<UserDataScreen> {
       r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
     );
     if (userId.isEmpty || userId == 'uid' || !uuidRegex.hasMatch(userId)) {
-      print('❌ INVALID UUID: $userId');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -170,11 +164,8 @@ class _UserDataScreenState extends State<UserDataScreen> {
 
     if (_formKey.currentState!.validate()) {
       try {
-        print('✅ Starting profile insertion with UUID: $userId');
-
-        // ✅ البيانات النهائية - تأكد من أن الـ ID هو UUID صالح
         final Map<String, dynamic> data = {
-          'id': userId, // ✅ هذا يجب أن يكون UUID صالح
+          'id': userId,
           'email': widget.email,
           'first_name': widget.firstName,
           'second_name': widget.secondName,
@@ -187,31 +178,11 @@ class _UserDataScreenState extends State<UserDataScreen> {
           'fcm_token': '',
         };
 
-        print('📦 Final Data:');
-        print('📦 id: ${data['id']} (type: ${data['id'].runtimeType})');
-        print('📦 email: ${data['email']}');
-        print('📦 first_name: ${data['first_name']}');
-
-        // ✅ Double-check UUID before insertion
         if (data['id'] == 'uid' || data['id'].toString().isEmpty) {
           throw Exception(
             'UUID corruption detected before insertion: ${data['id']}',
           );
         }
-
-        // ✅ الإدراج مع معالجة أفضل للأخطاء
-        final response = await _supabase
-            .from('users')
-            .insert(data)
-            .select()
-            .single();
-
-        print('🎉 INSERT SUCCESS! Response: $response');
-
-        // ✅ تحقق من تسجيل الدخول
-        final session = _supabase.auth.currentSession;
-        print('🔐 Current Session: ${session != null}');
-        print('👤 Current User ID: ${_supabase.auth.currentUser?.id}');
 
         if (mounted) {
           showDialog(
@@ -227,11 +198,6 @@ class _UserDataScreenState extends State<UserDataScreen> {
           );
         }
       } catch (e) {
-        print('❌ ULTIMATE INSERT ERROR: $e');
-        print('❌ Error details: ${e.toString()}');
-        print('❌ User ID that caused error: $userId');
-
-        // ✅ عرض رسالة خطأ واضحة ومفيدة
         String errorMessage = 'خطأ غير معروف';
         if (e.toString().contains('uid')) {
           errorMessage = 'خطأ في نظام المستخدم - يرجى إعادة التسجيل من البداية';
@@ -392,7 +358,7 @@ class _UserDataScreenState extends State<UserDataScreen> {
                               ),
                             ),
                             hint: const Text("اختر المحافظة"),
-                            value: selectedGovernorate,
+                            initialValue: selectedGovernorate,
                             items: locationData?.keys
                                 .map(
                                   (gov) => DropdownMenuItem(
@@ -420,7 +386,7 @@ class _UserDataScreenState extends State<UserDataScreen> {
                               ),
                             ),
                             hint: const Text("اختر المركز"),
-                            value: centers.contains(selectedCenter ?? '')
+                            initialValue: centers.contains(selectedCenter ?? '')
                                 ? selectedCenter
                                 : null,
                             items: centers
@@ -449,7 +415,7 @@ class _UserDataScreenState extends State<UserDataScreen> {
                               ),
                             ),
                             hint: const Text("اختر المنطقة"),
-                            value: villages.contains(selectedVillage ?? '')
+                            initialValue: villages.contains(selectedVillage ?? '')
                                 ? selectedVillage
                                 : null,
                             items: villages
@@ -466,7 +432,6 @@ class _UserDataScreenState extends State<UserDataScreen> {
 
                           SizedBox(height: Dimensions.sizedBoxH24),
 
-                          // زر الحفظ
                           CustomButton(
                             onPressed: _createAccount,
                             child: Text(

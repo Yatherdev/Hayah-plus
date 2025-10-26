@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 
 class AboutAppPage extends StatefulWidget {

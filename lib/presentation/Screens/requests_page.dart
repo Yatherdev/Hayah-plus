@@ -3,23 +3,32 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/empty_request_view.dart';
-import '../../Widgets/request_card.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
+import '../../Widgets/requestsCard/request_card.dart';
 
-
-class RequestsPage extends StatelessWidget {
+// في RequestsPage
+class RequestsPage extends StatefulWidget {
   const RequestsPage({super.key});
 
   @override
+  State<RequestsPage> createState() => _RequestsPageState();
+}
+
+class _RequestsPageState extends State<RequestsPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true; // ⚠ مهم علشان الـ Stream يفضل شغال
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     final currentUser = Supabase.instance.client.auth.currentUser;
     if (currentUser == null) {
       return const Center(child: Text('يجب تسجيل الدخول'));
     }
 
-    final provider = Provider.of<RequestProvider>(context, listen: false);
     Future<bool> _onWillPop() async {
       bool canPop = Navigator.canPop(context);
       if (canPop) {
@@ -45,23 +54,35 @@ class RequestsPage extends StatelessWidget {
       },
       child: Directionality(
         textDirection: TextDirection.rtl,
-        child: StreamBuilder<List<RequestModel>>(
-          stream: provider.getRequestsToMeStream(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(child: Text('خطأ: ${snapshot.error}'));
-            }
+        child: Consumer<RequestProvider>(
+          builder: (context, provider, child) {
+            return StreamBuilder<List<RequestModel>>(
+              stream: provider.getRequestsToMeStream(),
+              initialData: provider.requestsToMe, // 💡 <--- السطر دا هو الحل
+              builder: (context, snapshot) {
+                // 🔽 تعديل لوجيك التحميل ليعمل مع initialData
+                final requests =
+                    snapshot.data ??
+                    []; // خد الداتا من الـ stream أو الـ initialData
 
-            final requests = snapshot.data ?? [];
-            if (requests.isEmpty) return const EmptyRequestsView();
+                if (snapshot.connectionState == ConnectionState.waiting &&
+                    requests.isEmpty) {
+                  // لو مفيش أي داتا خالص (لا مبدئية ولا من الـ stream) أظهر تحميل
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('خطأ: ${snapshot.error}'));
+                }
 
-            return ListView.builder(
-              padding: EdgeInsets.all(Dimensions.spaceM),
-              itemCount: requests.length,
-              itemBuilder: (context, i) => RequestCard(request: requests[i]),
+                if (requests.isEmpty) return const EmptyRequestsView();
+
+                return ListView.builder(
+                  padding: EdgeInsets.all(Dimensions.spaceM),
+                  itemCount: requests.length,
+                  itemBuilder: (context, i) =>
+                      IncomingRequestCard(request: requests[i]),
+                );
+              },
             );
           },
         ),

@@ -1,7 +1,8 @@
 // lib/presentation/Widgets/search_widgets.dart (unchanged)
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
-import '../Utils/dimentions.dart';
+import '../Utils/dimensions.dart';
 import '../Provider/search_provider.dart';
 import '../Model/user_model.dart';
 
@@ -364,17 +365,16 @@ class _UserCardWidget extends StatelessWidget {
             lastDonate: user.lastDonate,
           ),
           Padding(
-            padding: EdgeInsets.all(Dimensions.cardPadding),
+            padding: EdgeInsets.all(Dimensions.spaceXXS),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // معلومات المستخدم
                 Row(
                   children: [
                     Stack(
                       children: [
                         CircleAvatar(
-                          radius: Dimensions.sizedBoxH32,
+                          radius:Dimensions.sizedBoxW24,
                           backgroundImage: const AssetImage('Assets/images/person.webp') as ImageProvider,
                         ),
                       ],
@@ -406,7 +406,6 @@ class _UserCardWidget extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: Dimensions.spaceXXS),
-                // الأزرار
                 Row(
                   children: [
                     Expanded(
@@ -443,6 +442,8 @@ class _UserCardWidget extends StatelessWidget {
                     ),
                   ],
                 ),
+                SizedBox(height: Dimensions.spaceXS),
+
               ],
             ),
           ),
@@ -452,7 +453,6 @@ class _UserCardWidget extends StatelessWidget {
   }
 }
 
-// الهيدر بار المخصص - باللون الأحمر وفصيلة الدم + lastDonate
 class _HeaderBar extends StatelessWidget {
   final String bloodType;
   final String? lastDonate;
@@ -471,7 +471,7 @@ class _HeaderBar extends StatelessWidget {
         vertical: Dimensions.spaceXXS,
       ),
       decoration: BoxDecoration(
-        color: Colors.red, // اللون الأحمر كما طلبت
+        color: Colors.red,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(Dimensions.radiusL),
           topRight: Radius.circular(Dimensions.radiusL),
@@ -480,13 +480,11 @@ class _HeaderBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // فصيلة الدم في الجهة اليمنى
           Text(
               "فصيلة دم المتبرع : $bloodType",
               style: _headerStyle,
               textDirection: TextDirection.rtl
           ),
-          // lastDonate في الجهة اليسرى (إذا كان موجوداً)
           if (lastDonate != null && lastDonate!.isNotEmpty)
             Text(
               "تاريخ آخر تبرع : $lastDonate",

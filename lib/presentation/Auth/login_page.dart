@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hayah/presentation/Auth/signup_page1.dart';
 import '../../Utils/custom_color.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/Dialogs/failure_dialog_widget.dart';
 import '../../Widgets/gradiant_scaffold.dart';
-import '../../Widgets/login_button.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 import '../../Widgets/Dialogs/thanks_dialog_widget.dart';
 import '../Screens/main_layout.dart';
-import 'forgetpassword_page.dart';
 import '../../Services/auth_services.dart';
+import 'forgetPassword_page.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -26,7 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final AuthService _authService = AuthService(); // ✅ استخدمنا AuthService بدل FirebaseAuth
+  final AuthService _authService = AuthService();
 
   Future<void> _login() async {
     if (_formKey.currentState!.validate()) {

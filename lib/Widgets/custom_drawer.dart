@@ -1,7 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:hayah/Utils/dimentions.dart';
+import 'package:hayah/Utils/dimensions.dart';
+import 'package:hayah/presentation/Screens/privacy_policy_page.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
@@ -176,6 +177,22 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             drawerProv: drawerProv,
                           ),
                           CustomDrawerTile(
+                            icon: Icons.privacy_tip,
+                            label: 'سياسه الخصوصيه',
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const PrivacyPolicyPage(),
+                                ),
+                              );
+                              drawerProv.close();
+                            },
+                            index: 6,
+                            drawerProv: drawerProv,
+                          ),
+
+                          CustomDrawerTile(
                             icon: Icons.info_rounded,
                             label: 'عن التطبيق',
                             onTap: () {
@@ -190,6 +207,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             index: 5,
                             drawerProv: drawerProv,
                           ),
+
                         ],
                       ),
                     ),

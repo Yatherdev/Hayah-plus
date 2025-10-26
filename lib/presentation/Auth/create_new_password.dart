@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
 
 class CreateNewPasswordPage extends StatefulWidget {
   final String email;
-  final String accessToken; // ← مهم لتحديث الباسورد في Supabase
+  final String accessToken;
 
   const CreateNewPasswordPage({
     super.key,
@@ -33,7 +33,6 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
     super.dispose();
   }
 
-  /// ✅ تحديث كلمة المرور بعد التحقق
   Future<void> _resetPassword() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -41,10 +40,8 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
     try {
       final newPassword = _passwordController.text.trim();
 
-      // 🟢 أولاً: الدخول باستخدام الـ accessToken (session مؤقتة من verifyOTP)
       await supabase.auth.setSession(widget.accessToken);
 
-      // 🟢 ثانيًا: تحديث كلمة المرور
       final response = await supabase.auth.updateUser(
         UserAttributes(password: newPassword),
       );
@@ -60,7 +57,6 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
         ),
       );
 
-      // 🔹 بعد النجاح، رجّعه للصفحة الرئيسية أو صفحة تسجيل الدخول
       Navigator.popUntil(context, (route) => route.isFirst);
     } on AuthException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(

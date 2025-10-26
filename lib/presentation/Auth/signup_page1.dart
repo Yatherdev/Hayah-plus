@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hayah/presentation/Auth/signup_page2.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Utils/custom_color.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
@@ -30,37 +30,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       try {
-        print('🔥 === SUPABASE SIGNUP START ===');
 
-        // ✅ Sign Up
         final response = await _supabase.auth.signUp(
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
         );
 
-        print('✅ User Created: ${response.user?.id}');
 
         if (response.user != null) {
           final userId = response.user!.id;
           
-          // ✅ Enhanced UUID validation
           final uuidRegex = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
           if (userId.isEmpty || userId == 'uid' || !uuidRegex.hasMatch(userId)) {
-            print('❌ Invalid UUID detected: $userId');
             throw Exception('معرف المستخدم غير صالح - يرجى المحاولة مرة أخرى');
           }
 
-          // ✅ Wait for session to be fully established
           await Future.delayed(const Duration(milliseconds: 500));
           
-          // ✅ Verify current user session
           final currentUser = _supabase.auth.currentUser;
           if (currentUser == null || currentUser.id != userId) {
             print('❌ Session not established properly');
             throw Exception('فشل في إنشاء الجلسة - يرجى المحاولة مرة أخرى');
           }
-
-          print('✅ Auto Sign In Success: ${currentUser.id}');
 
           if (mounted) {
             Navigator.push(

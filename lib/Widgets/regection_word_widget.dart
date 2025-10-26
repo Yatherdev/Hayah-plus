@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
 
-import 'package:hayah/Utils/dimentions.dart';
+import 'package:hayah/Utils/dimensions.dart';
 
 class RejectionWordWidget extends StatefulWidget {
   const RejectionWordWidget({super.key});

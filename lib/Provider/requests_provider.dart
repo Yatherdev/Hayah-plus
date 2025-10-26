@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/requests_model.dart';
@@ -13,37 +14,122 @@ class RequestProvider with ChangeNotifier {
   bool isLoading = false;
   String? errorMessage;
 
+  // 🔽 تعديل: تعريف الـ Controllers والـ Subscriptions كمتغيرات في الكلاس
+  final StreamController<List<RequestModel>> _requestsToMeController;
+  final StreamController<List<RequestModel>> _myRequestsController;
+
+  StreamSubscription? _requestsToMeSubscription;
+  StreamSubscription? _myRequestsSubscription;
+
   List<RequestModel> get myRequests => _myRequests;
   List<RequestModel> get requestsToMe => _requestsToMe;
 
-  // ✅ دالة مساعدة للحصول على ID المستخدم الحالي
   String? get _currentUserId => _supabase.auth.currentUser?.id;
 
-  // ✅ Get requests sent TO me (incoming requests)
-  Stream<List<RequestModel>> getRequestsToMeStream() {
+  // 🔽 تعديل: إنشاء الـ Controllers مرة واحدة في الـ Constructor
+  RequestProvider()
+      : _requestsToMeController = StreamController<List<RequestModel>>.broadcast(),
+        _myRequestsController = StreamController<List<RequestModel>>.broadcast() {
+    print('🚀 RequestProvider Initialized. Setting up auth listener...');
+    // 🔽 إضافة: الاستماع لحالات تسجيل الدخول والخروج
+    _supabase.auth.onAuthStateChange.listen((data) {
+      final session = data.session;
+      if (session != null) {
+        print('🔑 Auth change: User logged in. Initializing streams for ${session.user.id}');
+        _initializeStreams(session.user.id);
+      } else {
+        print('🔑 Auth change: User logged out. Stopping streams.');
+        _stopStreams();
+      }
+    });
+
+    // 🔽 إضافة: التحقق مما إذا كان المستخدم مسجلاً دخوله بالفعل عند إنشاء الـ Provider
     final currentUserId = _currentUserId;
-    if (currentUserId == null) {
+    if (currentUserId != null) {
+      print('🚀 RequestProvider: User $currentUserId found on init. Initializing streams.');
+      _initializeStreams(currentUserId);
+    }
+  }
+
+  // 🔽 إضافة: دالة لبدء الاستماع للـ Streams (مرة واحدة)
+  void _initializeStreams(String userId) {
+    // إيقاف أي streams قديمة أولاً (احتياطي)
+    _stopStreams();
+
+    print('🔍 Starting to listen for requests TO me (uid: $userId)');
+    _requestsToMeSubscription = _supabaseService.getRequestsToUser(userId).listen(
+          (requests) {
+        _requestsToMe = requests;
+        _requestsToMeController.add(requests); // إرسال البيانات للـ StreamBuilder
+      },
+      onError: (error) {
+        print('❌ Stream error in _requestsToMeSubscription: $error');
+        _requestsToMeController.addError(error);
+      },
+    );
+
+    print('🔍 Starting to listen for requests FROM me (uid: $userId)');
+    _myRequestsSubscription = _supabaseService.getRequestsFromUser(userId).listen(
+          (requests) {
+        _myRequests = requests;
+        _myRequestsController.add(requests); // إرسال البيانات للـ StreamBuilder
+      },
+      onError: (error) {
+        print('❌ Stream error in _myRequestsSubscription: $error');
+        _myRequestsController.addError(error);
+      },
+    );
+  }
+
+  // 🔽 إضافة: دالة لإيقاف وإلغاء الـ Subscriptions
+  void _stopStreams() {
+    print('🛑 Stopping all request streams...');
+    _requestsToMeSubscription?.cancel();
+    _myRequestsSubscription?.cancel();
+    _requestsToMeSubscription = null;
+    _myRequestsSubscription = null;
+  }
+
+  // 🔽 تعديل: الدالة الآن فقط تُرجع الـ stream الموجود
+  Stream<List<RequestModel>> getRequestsToMeStream() {
+    if (_currentUserId == null) {
       print('❌ No current user for getRequestsToMeStream');
       return Stream.value([]);
     }
-
-    print('🔍 Getting requests TO me (uid: $currentUserId)');
-    return _supabaseService.getRequestsToUser(currentUserId);
+    // احتياطي: لو الـ subscription مش شغال لسبب ما، شغله
+    if (_requestsToMeSubscription == null) {
+      print('⚠ getRequestsToMeStream: Subscription was null. Re-initializing.');
+      _initializeStreams(_currentUserId!);
+    }
+    return _requestsToMeController.stream;
   }
 
-  // ✅ Get requests sent BY me (outgoing requests)
+  // 🔽 تعديل: الدالة الآن فقط تُرجع الـ stream الموجود
   Stream<List<RequestModel>> getMyRequestsStream() {
-    final currentUserId = _currentUserId;
-    if (currentUserId == null) {
+    if (_currentUserId == null) {
       print('❌ No current user for getMyRequestsStream');
       return Stream.value([]);
     }
-
-    print('🔍 Getting requests FROM me (uid: $currentUserId)');
-    return _supabaseService.getRequestsFromUser(currentUserId);
+    // احتياطي: لو الـ subscription مش شغال لسبب ما، شغله
+    if (_myRequestsSubscription == null) {
+      print('⚠ getMyRequestsStream: Subscription was null. Re-initializing.');
+      _initializeStreams(_currentUserId!);
+    }
+    return _myRequestsController.stream;
   }
 
-  // ✅ Send request with complete user data
+  // ... (باقي الدوال: sendRequest, updateStatus... تبقى كما هي) ...
+
+  // في RequestProvider أضف هذه الدالة
+  Future<UserData?> getUserData(String userId) async {
+    try {
+      return await _supabaseService.getUserById(userId);
+    } catch (e) {
+      print('❌ خطأ في جلب بيانات اليوزر: $e');
+      return null;
+    }
+  }
+
   Future<void> sendRequest({
     required String toUid,
     required String bloodType,
@@ -56,20 +142,13 @@ class RequestProvider with ChangeNotifier {
     try {
       final fromUid = _currentUserId;
       if (fromUid == null) throw Exception('يجب تسجيل الدخول لإرسال الطلب');
-
       print('📤 Sending request from $fromUid to $toUid');
-
-      // ✅ Get sender's data
       final fromUser = await _supabaseService.getUserById(fromUid);
       if (fromUser == null) throw Exception('لم يتم العثور على بيانات المرسل');
-
-      // ✅ Get receiver's data
       final toUser = await _supabaseService.getUserById(toUid);
       if (toUser == null) throw Exception('لم يتم العثور على بيانات المستقبل');
-
-      // ✅ Create request model باستخدام الموديل الموجود
       final request = RequestModel(
-        id: '', // سيتم توليده تلقائياً من Supabase
+        id: '',
         fromUid: fromUid,
         toUid: toUid,
         bloodType: bloodType,
@@ -86,11 +165,10 @@ class RequestProvider with ChangeNotifier {
         toGovernorate: toUser.governorate,
         toCenter: toUser.center,
         toVillage: toUser.village,
+        updatedAt: DateTime.now(),
       );
-
       await _supabaseService.addRequest(request);
       print('✅ تم إرسال الطلب بنجاح');
-
     } catch (e) {
       print('❌ خطأ في إرسال الطلب: $e');
       errorMessage = e.toString();
@@ -101,7 +179,6 @@ class RequestProvider with ChangeNotifier {
     }
   }
 
-  // ✅ Update request status - نفس الحقول تماماً
   Future<void> updateStatus({
     required String requestId,
     required String status,
@@ -111,22 +188,16 @@ class RequestProvider with ChangeNotifier {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
-
     try {
       final currentUserId = _currentUserId;
       if (currentUserId == null) throw Exception('يجب تسجيل الدخول لتحديث الحالة');
-
       print('🔄 Updating request $requestId to status: $status');
       print('📝 From UID: $fromUid, Blood Type: $bloodType');
-
-      // استخدام الـ Service الموجود
       await _supabaseService.updateRequestStatus(
         requestId: requestId,
         status: status,
       );
-
       print('✅ تم تحديث حالة الطلب إلى: $status');
-
     } catch (e) {
       print('❌ خطأ في تحديث الحالة: $e');
       errorMessage = e.toString();
@@ -137,18 +208,40 @@ class RequestProvider with ChangeNotifier {
     }
   }
 
-  // ✅ Delete request
   Future<void> deleteRequest(String requestId) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
 
     try {
+      final existingRequestList = await _supabase
+          .from('requests')
+          .select('status')
+          .eq('id', requestId);
+
+      if (existingRequestList.isEmpty) {
+        throw Exception('الطلب غير موجود للحذف');
+      }
+
       await _supabaseService.deleteRequest(requestId);
-      print('✅ تم حذف الطلب بنجاح: $requestId');
+      print('✅ تم حذف الطلب من قاعدة البيانات');
+
+      // 🔽 تعديل بسيط: تأكد أن الـ Controllers موجودة قبل الإضافة إليها
+      _myRequests.removeWhere((r) => r.id == requestId);
+      if (!_myRequestsController.isClosed) {
+        _myRequestsController.add(_myRequests);
+      }
+
+      _requestsToMe.removeWhere((r) => r.id == requestId);
+      if (!_requestsToMeController.isClosed) {
+        _requestsToMeController.add(_requestsToMe);
+      }
+
+      notifyListeners();
+      print('✅ تم تحديث القوائم بعد الحذف');
     } catch (e) {
-      print('❌ خطأ في حذف الطلب: $e');
       errorMessage = e.toString();
+      print('❌ خطأ أثناء حذف الطلب: $e');
       rethrow;
     } finally {
       isLoading = false;
@@ -156,24 +249,20 @@ class RequestProvider with ChangeNotifier {
     }
   }
 
-  // ✅ Get all requests
+  // ... (باقي الدوال: loadAllRequests, getRequestsByBloodType... تبقى كما هي) ...
+
   Future<void> loadAllRequests() async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
-
     try {
       final requests = await _supabaseService.getAllRequests();
       final currentUserId = _currentUserId;
-
       if (currentUserId != null) {
         _myRequests = requests.where((req) => req.fromUid == currentUserId).toList();
         _requestsToMe = requests.where((req) => req.toUid == currentUserId).toList();
       }
-
-      print('📊 Loaded ${_myRequests.length} my requests, ${_requestsToMe.length} requests to me');
     } catch (e) {
-      print('❌ خطأ في جلب الطلبات: $e');
       errorMessage = e.toString();
     } finally {
       isLoading = false;
@@ -181,60 +270,46 @@ class RequestProvider with ChangeNotifier {
     }
   }
 
-  // ✅ Get requests by blood type
   Future<List<RequestModel>> getRequestsByBloodType(String bloodType) async {
     try {
       final requests = await _supabaseService.getRequestsByBloodType(bloodType);
-      print('🔍 Found ${requests.length} requests for blood type: $bloodType');
       return requests;
     } catch (e) {
-      print('❌ خطأ في جلب الطلبات حسب فصيلة الدم: $e');
       return [];
     }
   }
 
-  // ✅ Search donors
-  Future<List<UserData>> searchDonors({
-    required String bloodType,
-    String? governorate,
-    String? center,
-    String? village,
-    String? locationQuery,
-  }) async {
-    try {
-      final donors = await _supabaseService.searchDonors(
-        bloodType: bloodType,
-        governorate: governorate,
-        center: center,
-        village: village,
-        locationQuery: locationQuery,
-      );
-
-      // استبعاد المستخدم الحالي من النتائج
-      final currentUserId = _currentUserId;
-      final filteredDonors = donors.where((donor) => donor.id != currentUserId).toList();
-
-      print('🔍 Found ${filteredDonors.length} donors (excluding current user)');
-      return filteredDonors;
-    } catch (e) {
-      print('❌ خطأ في البحث عن متبرعين: $e');
-      return [];
-    }
-  }
-
-  // ✅ Listen to all requests in real-time
   Stream<List<RequestModel>> listenToAllRequests() {
     return _supabaseService.listenToRequests();
   }
 
-  // ✅ دالة مساعدة لتحديث الـ UI
   void refreshRequests() {
     notifyListeners();
   }
 
-  // ✅ دالة لمسح الأخطاء
+  // 🔽 تعديل: الدالة دي ممكن نخليها تعيد تشغيل الـ Streams فعلاً لو احتجت
+  void forceRefreshStreams() {
+    print('🔄 Forcing stream refresh...');
+    final currentUserId = _currentUserId;
+    if (currentUserId != null) {
+      _initializeStreams(currentUserId); // إعادة تشغيل الـ Streams
+    } else {
+      print('⚠ Cannot force refresh, no user logged in.');
+    }
+  }
+
   void clearError() {
     errorMessage = null;
     notifyListeners();
+  }
+
+  // 🔽 تعديل: التأكد من إغلاق كل شيء عند إغلاق الـ Provider
+  @override
+  void dispose() {
+    print('🗑 Disposing RequestProvider...');
+    _stopStreams(); // 1. إيقاف الـ Subscriptions
+    _requestsToMeController.close(); // 2. إغلاق الـ Controllers
+    _myRequestsController.close();
+    super.dispose();
   }
 }

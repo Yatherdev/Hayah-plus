@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
@@ -31,11 +31,9 @@ class _ForgetPasswordPageState extends State<ForgetPasswordPage> {
     try {
       final email = _emailController.text.trim();
 
-      // ✅ إرسال إيميل إعادة التعيين من خلال Supabase
       await supabase.auth.resetPasswordForEmail(
         email,
-        // لما المستخدم يضغط على اللينك هيعيد توجيهه للتطبيق أو صفحة معينة:
-        redirectTo: 'io.supabase.hayah://reset-password', // عدّلها حسب الـ deeplink بتاعك
+        redirectTo: 'io.supabase.hayah://reset-password',
       );
 
       ScaffoldMessenger.of(context).showSnackBar(

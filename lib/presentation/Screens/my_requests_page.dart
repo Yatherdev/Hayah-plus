@@ -1,23 +1,37 @@
 // lib/presentation/Screens/my_requests_page.dart
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:hayah/Widgets/requestsCard/my_requests_card.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../Utils/custom_color.dart';
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
-import '../../Utils/dimentions.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 import '../../Widgets/empty_request_view.dart';
-import '../../Widgets/request_card.dart';
+import '../../Widgets/requestsCard/request_card.dart';
 
-class MyRequestsPage extends StatelessWidget {
+// في MyRequestsPage
+class MyRequestsPage extends StatefulWidget {
   const MyRequestsPage({super.key});
 
   @override
+  State<MyRequestsPage> createState() => _MyRequestsPageState();
+}
+
+class _MyRequestsPageState extends State<MyRequestsPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true; // ⚠ مهم علشان الـ Stream يفضل شغال
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final current = Supabase.instance.client.auth.currentUser;
+    if (current == null) {
+      return const Center(child: Text('يجب تسجيل الدخول'));
+    }
+
     Future<bool> _onWillPop() async {
       bool canPop = Navigator.canPop(context);
       if (canPop) {
@@ -29,11 +43,6 @@ class MyRequestsPage extends StatelessWidget {
         );
         return confirmExit ?? false;
       }
-    }
-
-    final current = Supabase.instance.client.auth.currentUser;
-    if (current == null) {
-      return const Center(child: Text('يجب تسجيل الدخول'));
     }
 
     final prov = Provider.of<RequestProvider>(context);
@@ -49,16 +58,25 @@ class MyRequestsPage extends StatelessWidget {
       },
       child: StreamBuilder<List<RequestModel>>(
         stream: prov.getMyRequestsStream(),
+        initialData: prov.myRequests, // 💡 <--- السطر دا هو الحل
         builder: (context, snap) {
-          if (snap.connectionState == ConnectionState.waiting && !snap.hasData) {
+          // 🔽 تعديل لوجيك التحميل ليعمل مع initialData
+          final requests =
+              snap.data ?? []; // خد الداتا من الـ stream أو الـ initialData
+
+          if (snap.connectionState == ConnectionState.waiting &&
+              requests.isEmpty) {
+            // لو مفيش أي داتا خالص (لا مبدئية ولا من الـ stream) أظهر تحميل
             return const Center(child: CircularProgressIndicator());
           }
           if (snap.hasError) {
             print('⚠ خطأ في StreamBuilder: ${snap.error}');
             return Center(child: Text('خطأ: ${snap.error}'));
           }
-          final requests = snap.data ?? [];
-          print('✅ جلب ${requests.length} طلبات في MyRequestsPage لـ ${current.id}');
+
+          print(
+            '✅ جلب ${requests.length} طلبات في MyRequestsPage لـ ${current.id}',
+          );
 
           if (requests.isEmpty) {
             return const Center(child: EmptyRequestsView());
@@ -71,10 +89,9 @@ class MyRequestsPage extends StatelessWidget {
               itemCount: requests.length,
               itemBuilder: (context, idx) {
                 final req = requests[idx];
-                return RequestCard(request: req, isIncoming: false)
-                    .animate()
-                    .fade(duration: 300.ms)
-                    .slideY(begin: 0.2, end: 0);
+                return MyRequestCard(
+                  request: req,
+                ).animate().fade(duration: 300.ms).slideY(begin: 0.2, end: 0);
               },
             ),
           );
