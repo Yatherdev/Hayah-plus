@@ -7,7 +7,7 @@ class AuthService {
   final ProfileService _profileService = ProfileService();
 
   // ----------------------------------------
-  // 1) تسجيل حساب جديد
+  // 1) تسجيل حساب جديد - زي ما كان
   // ----------------------------------------
   Future<User> signUpAuth({
     required String email,
@@ -25,7 +25,7 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 2) إنشاء بروفايل جديد في Supabase
+  // 2) إنشاء بروفايل جديد في Supabase - معدل
   // ----------------------------------------
   Future<UserData> createProfile({
     required String uid,
@@ -42,37 +42,14 @@ class AuthService {
     try {
       print('🔥 Creating profile for UID: $uid');
 
-      // ✅ Enhanced UUID validation
-      if (uid.isEmpty || uid == 'uid') {
-        throw Exception('Invalid UID: $uid - UID cannot be empty or "uid"');
-      }
-
-      // ✅ تأكد من أن الـ ID هو UUID صالح
+      // ✅ UUID validation
       final uuidRegex = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
       if (!uuidRegex.hasMatch(uid)) {
         throw Exception('Invalid UUID format: $uid');
       }
 
-      // ✅ Double-check current user session
-      final currentUser = _supabase.auth.currentUser;
-      if (currentUser == null) {
-        throw Exception('No authenticated user found');
-      }
-
-      // ✅ Verify the UID matches current user
-      if (currentUser.id != uid) {
-        print('⚠️ UID mismatch: passed=$uid, current=${currentUser.id}');
-        // Use current user ID if it's valid
-        if (currentUser.id.isNotEmpty && currentUser.id != 'uid' && uuidRegex.hasMatch(currentUser.id)) {
-          uid = currentUser.id;
-          print('✅ Using current user ID: $uid');
-        } else {
-          throw Exception('UID mismatch and current user ID is invalid');
-        }
-      }
-
       final data = {
-        'id': uid,  // ✅ هذا يجب أن يكون UUID صالح
+        'id': uid,
         'email': email,
         'first_name': firstName,
         'second_name': secondName,
@@ -83,16 +60,11 @@ class AuthService {
         'village': village,
         'last_donate': lastDonate,
         'fcm_token': '',
-        // ✅ Don't set created_at manually - let Supabase handle it
+        'created_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toIso8601String(),
       };
 
       print('📦 Inserting profile data with ID: $uid');
-      print('📦 Full data: $data');
-
-      // ✅ Final UUID check before insertion
-      if (data['id'] == 'uid' || data['id'].toString().isEmpty) {
-        throw Exception('UUID corruption detected in final data: ${data['id']}');
-      }
 
       final response = await _supabase
           .from('users')
@@ -110,7 +82,7 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 3) تسجيل الدخول (Sign In)
+  // 3) تسجيل الدخول (Sign In) - زي ما كان
   // ----------------------------------------
   Future<UserData?> signIn({
     required String email,
@@ -136,21 +108,21 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 4) تسجيل الخروج
+  // 4) تسجيل الخروج - زي ما كان
   // ----------------------------------------
   Future<void> signOut() async {
     await _supabase.auth.signOut();
   }
 
   // ----------------------------------------
-  // 5) إعادة تعيين كلمة المرور
+  // 5) إعادة تعيين كلمة المرور - زي ما كان
   // ----------------------------------------
   Future<void> resetPassword({required String email}) async {
     await _supabase.auth.resetPasswordForEmail(email);
   }
 
   // ----------------------------------------
-  // 6) المستخدم الحالي
+  // 6) المستخدم الحالي - زي ما كان
   // ----------------------------------------
   User? get currentUser => _supabase.auth.currentUser;
 
@@ -159,7 +131,7 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 7) جلب بروفايل المستخدم الحالي
+  // 7) جلب بروفايل المستخدم الحالي - معدل
   // ----------------------------------------
   Future<UserData?> getCurrentUserProfile() async {
     final user = _supabase.auth.currentUser;
@@ -176,7 +148,7 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 8) تحديث بيانات البروفايل
+  // 8) تحديث بيانات البروفايل - معدل
   // ----------------------------------------
   Future<void> updateProfile({
     required String uid,
@@ -189,21 +161,35 @@ class AuthService {
     String? village,
     String? lastDonate,
   }) async {
-    await _profileService.updateProfile(
-      uid: uid,
-      firstName: firstName,
-      secondName: secondName,
-      phone: phone,
-      bloodType: bloodType,
-      governorate: governorate,
-      center: center,
-      village: village,
-      lastDonate: lastDonate,
-    );
+    try {
+      print('🔄 Updating profile for: $uid');
+
+      final updateData = {
+        if (firstName != null) 'first_name': firstName,
+        if (secondName != null) 'second_name': secondName,
+        if (phone != null) 'phone': phone,
+        if (bloodType != null) 'blood_type': bloodType,
+        if (governorate != null) 'governorate': governorate,
+        if (center != null) 'center': center,
+        if (village != null) 'village': village,
+        if (lastDonate != null) 'last_donate': lastDonate,
+        'updated_at': DateTime.now().toIso8601String(),
+      };
+
+      await _supabase
+          .from('users')
+          .update(updateData)
+          .eq('id', uid);
+
+      print('✅ Profile updated successfully for: $uid');
+    } catch (e) {
+      print('❌ Profile update error: $e');
+      rethrow;
+    }
   }
 
   // ----------------------------------------
-  // 9) حذف الحساب
+  // 9) حذف الحساب - زي ما كان
   // ----------------------------------------
   Future<void> deleteAccount() async {
     final user = _supabase.auth.currentUser;
