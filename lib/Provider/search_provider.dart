@@ -2,13 +2,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
-import '../Services/search_service.dart'; // استيراد الـ Service الموجود
+import '../Services/search_service.dart';
+import '../Services/communication_service.dart';
+import '../Utils/custom_toast.dart';
 
-/// Provider مخصص لإدارة البحث عن المتبرعين
 class SearchProvider with ChangeNotifier {
-  final SearchService _searchService = SearchService(); // استخدام الـ Service الموجود
+  final SearchService _searchService = SearchService();
+  final CommunicationService _communicationService = CommunicationService();
 
-  // Search state
+  // الحالة الحالية للبحث
   String? _selectedBloodType;
   String _locationQuery = '';
   Stream<List<UserData>>? _resultsStream;
@@ -45,7 +47,6 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
-  /// مسح رسالة الخطأ
   void _clearError() {
     if (_errorMessage != null) {
       _errorMessage = null;
@@ -53,13 +54,22 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
-  /// تعيين رسالة خطأ
   void _setError(String error) {
     _errorMessage = error;
     notifyListeners();
   }
 
-  /// البحث عن المتبرعين
+  /// التحقق من صلاحية البحث
+  bool get canSearch => _selectedBloodType != null;
+
+  String? get validationError {
+    if (_selectedBloodType == null) {
+      return 'من فضلك اختر فصيلة الدم';
+    }
+    return null;
+  }
+
+  /// الدالة الأصلية اللي بتجهز الـ Stream من السيرفر
   Future<void> searchDonors() async {
     if (_selectedBloodType == null) {
       _setError('من فضلك اختر فصيلة الدم');
@@ -71,18 +81,12 @@ class SearchProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      print('🔍 SearchProvider: Searching for blood type: $_selectedBloodType, location: $_locationQuery');
-
-      // استخدام الـ SearchService الموجود
       _resultsStream = _searchService.searchDonors(
         bloodType: _selectedBloodType!,
         locationQuery: _locationQuery.isNotEmpty ? _locationQuery : null,
       );
-
       notifyListeners();
-
     } catch (e) {
-      print('❌ SearchProvider: Error in searchDonors: $e');
       _setError('حدث خطأ أثناء البحث: $e');
     } finally {
       _isSearching = false;
@@ -90,7 +94,14 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
-  /// البحث المتقدم مع فلاتر إضافية
+  /// لإعادة البحث (موجودة عندك أصلاً)
+  Future<void> refreshSearch() async {
+    if (_selectedBloodType != null) {
+      await searchDonors();
+    }
+  }
+
+  /// البحث المتقدم لو بتستخدمه في حتة تانية
   Future<void> advancedSearch({
     String? governorate,
     String? center,
@@ -106,9 +117,6 @@ class SearchProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      print('🔍 SearchProvider: Advanced search - bloodType: $_selectedBloodType, governorate: $governorate, center: $center, village: $village');
-
-      // استخدام الـ SearchService الموجود
       _resultsStream = _searchService.advancedSearch(
         bloodType: _selectedBloodType!,
         governorate: governorate,
@@ -116,11 +124,8 @@ class SearchProvider with ChangeNotifier {
         village: village,
         locationQuery: _locationQuery.isNotEmpty ? _locationQuery : null,
       );
-
       notifyListeners();
-
     } catch (e) {
-      print('❌ SearchProvider: Error in advancedSearch: $e');
       _setError('حدث خطأ أثناء البحث المتقدم: $e');
     } finally {
       _isSearching = false;
@@ -128,21 +133,124 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
-  /// إعادة البحث
-  Future<void> refreshSearch() async {
-    if (_selectedBloodType != null) {
+  /// هل المستخدم الحالي موجود في النتائج
+  bool isCurrentUserInResults(List<UserData> users) {
+    return _searchService.isCurrentUserInResults(users);
+  }
+
+  // -------------------------------------------------
+  // 👇 الإضافات الجديدة عشان تبقى زي ProfileProvider 👇
+  // -------------------------------------------------
+
+  /// 1) دالة موحدة عشان زر "عرض سجل المتبرعين"
+  /// - تتحقق من اختيار الفصيلة
+  /// - تعمل البحث الحقيقي
+  /// - تعلن للمستخدم بـ Toast (تحذير/نجاح/خطأ)
+  /// - ترجع true لو جاهز نروح SearchResultsPage
+  Future<bool> runSearch(BuildContext context) async {
+    // validation
+    if (validationError != null) {
+      AnimatedToast.show(
+        context,
+        message: validationError!,
+        type: ToastType.warning,
+      );
+      return false;
+    }
+
+    try {
       await searchDonors();
+
+      AnimatedToast.show(
+        context,
+        message: 'جاري عرض المتبرعين المتاحين ✅',
+        type: ToastType.success,
+      );
+
+      return true;
+    } catch (e) {
+      AnimatedToast.show(
+        context,
+        message: 'حدث خطأ أثناء البحث: $e',
+        type: ToastType.error,
+      );
+      return false;
     }
   }
 
-  /// مسح النتائج
-  void clearResults() {
-    _resultsStream = null;
-    _clearError();
-    notifyListeners();
+  /// 2) دالة الريفريش اللي تستعملها صفحة النتائج (سحب لتحت أو زر الريفريش)
+  Future<void> doRefresh(BuildContext context) async {
+    try {
+      await refreshSearch();
+      AnimatedToast.show(
+        context,
+        message: 'تم تحديث النتائج بنجاح 🔄',
+        type: ToastType.success,
+      );
+    } catch (e) {
+      AnimatedToast.show(
+        context,
+        message: 'تعذر تحديث النتائج، حاول مرة أخرى',
+        type: ToastType.error,
+      );
+    }
   }
 
-  /// إعادة تعيين البحث
+  /// 3) محاولة الاتصال بالمتبرع + Toast للحالة
+  Future<void> callDonor(UserData donor, BuildContext context) async {
+    final ok = await _communicationService.makePhoneCall(donor.phone);
+
+    if (!ok) {
+      AnimatedToast.show(
+        context,
+        message: 'غير قادر على إجراء المكالمة',
+        type: ToastType.error,
+      );
+    } else {
+      AnimatedToast.show(
+        context,
+        message: 'جاري الاتصال بالمتبرع 📞',
+        type: ToastType.info,
+      );
+    }
+  }
+
+  /// 4) إرسال طلب تبرع + Toasts للحالات (مش شرط نروح DB هنا لو مش لوجيكك، إحنا بنستعمل service بتاعك)
+  Future<void> requestDonation(UserData donor, BuildContext context) async {
+    if (!_communicationService.isLoggedIn()) {
+      AnimatedToast.show(
+        context,
+        message: 'يرجى تسجيل الدخول أولاً',
+        type: ToastType.warning,
+      );
+      return;
+    }
+
+    try {
+      final success = await _communicationService.sendDonationRequest(
+        toUid: donor.id,
+        bloodType: donor.bloodType,
+        message:
+        '${donor.firstName} ${donor.secondName}، تم إرسال طلب تبرع بفصيلة دم ${donor.bloodType}',
+      );
+
+      AnimatedToast.show(
+        context,
+        message: success
+            ? '✅ تم إرسال طلب التبرع بنجاح'
+            : 'حدث خطأ أثناء إرسال الطلب - اتصل بالمتبرع',
+        type: success ? ToastType.success : ToastType.error,
+      );
+    } catch (e) {
+      AnimatedToast.show(
+        context,
+        message: 'حدث خطأ أثناء إرسال الطلب - اتصل بالمتبرع',
+        type: ToastType.error,
+      );
+    }
+  }
+
+  /// 5) Reset لو حبيت تستخدمها تمسح البحث كله (نفس اللي عندك برضه)
   void resetSearch() {
     _selectedBloodType = null;
     _locationQuery = '';
@@ -152,19 +260,10 @@ class SearchProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// التحقق من صحة البحث
-  bool get canSearch => _selectedBloodType != null;
-
-  /// الحصول على رسالة الخطأ المناسبة
-  String? get validationError {
-    if (_selectedBloodType == null) {
-      return 'من فضلك اختر فصيلة الدم';
-    }
-    return null;
-  }
-
-  /// التحقق من وجود المستخدم الحالي في النتائج
-  bool isCurrentUserInResults(List<UserData> users) {
-    return _searchService.isCurrentUserInResults(users);
+  /// مسح النتائج يدويًا لو لزم
+  void clearResults() {
+    _resultsStream = null;
+    _clearError();
+    notifyListeners();
   }
 }
