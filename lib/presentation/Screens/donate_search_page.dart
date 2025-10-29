@@ -1,15 +1,17 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hayah/presentation/Screens/search_results_page.dart';
 import 'package:provider/provider.dart';
+import '../../../Utils/dimensions.dart';
+import '../../../Widgets/Dialogs/custom_exit_dialog.dart';
+import '../../../Widgets/custom_button.dart';
 import '../../Provider/search_provider.dart';
-import '../../Utils/dimensions.dart';
-import '../../Widgets/custom_button.dart';
-import '../../Widgets/Dialogs/custom_exit_dialog.dart';
-import '../../Widgets/donation_message_widget.dart';
-import '../../Widgets/search_widgets.dart';
-import 'search_results_page.dart';
+import '../../Widgets/search_widgets/blood_type_selector.dart';
+import '../../Widgets/search_widgets/search_text_field.dart';
+import '../../Widgets/search_widgets/sections/donation_messages_section.dart';
+import '../../Widgets/search_widgets/sections/search_button_section.dart';
 
-/// صفحة البحث عن المتبرعين
+
 class DonateSearchPage extends StatefulWidget {
   const DonateSearchPage({super.key});
 
@@ -35,61 +37,37 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
     super.dispose();
   }
 
-  /// معالج تغيير النص مع debounce
   void _onTextChanged() {
+    // debounce typing
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        final searchProvider = Provider.of<SearchProvider>(context, listen: false);
-        final query = _searchController.text.trim();
-        searchProvider.setLocationQuery(query);
-      }
+      if (!mounted) return;
+      final searchProvider =
+      Provider.of<SearchProvider>(context, listen: false);
+      final query = _searchController.text.trim();
+      searchProvider.setLocationQuery(query);
     });
   }
 
-  /// معالج الضغط على زر البحث
-  void _onSearchPressed() {
+  Future<void> _onSearchPressed() async {
     final searchProvider = Provider.of<SearchProvider>(context, listen: false);
-    
-    // التحقق من صحة البيانات
-    final validationError = searchProvider.validationError;
-    if (validationError != null) {
-      _showErrorSnackBar(validationError);
-      return;
+
+    final ok = await searchProvider.runSearch(context);
+
+    if (ok && mounted) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const SearchResultsPage()),
+      );
     }
-    
-    // بدء البحث
-    searchProvider.searchDonors().then((_) {
-      if (mounted) {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const SearchResultsPage())
-        );
-      }
-    }).catchError((error) {
-      if (mounted) {
-        _showErrorSnackBar('حدث خطأ أثناء البحث: $error');
-      }
-    });
   }
 
-  /// عرض رسالة خطأ
-  void _showErrorSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  /// معالج الضغط على زر الرجوع
   Future<bool> _onWillPop() async {
-    bool canPop = Navigator.canPop(context);
+    // نفس لوجيكك: لو مفيش رجوع في النافيجيتور اعمله exit dialog
+    final canPop = Navigator.canPop(context);
     if (canPop) {
       return true;
     } else {
-      bool? confirmExit = await showDialog<bool>(
+      final confirmExit = await showDialog<bool>(
         context: context,
         builder: (context) => const CustomExitDialog(),
       );
@@ -105,7 +83,7 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
         canPop: false,
         onPopInvokedWithResult: (bool didPop, Object? result) async {
           if (!didPop) {
-            bool canPop = await _onWillPop();
+            final canPop = await _onWillPop();
             if (canPop && context.mounted) {
               Navigator.pop(context);
             }
@@ -119,73 +97,45 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    const SimpleDonationMessagesWidget(),
+                    /// رسائل التوعية/التشجيع
+                    const DonationMessagesSection(),
                     SizedBox(height: Dimensions.sizedBoxH8),
-                    
-                    // Blood Type Selector
+
+                    /// اختيار فصيلة الدم
                     Consumer<SearchProvider>(
-                      builder: (context, searchProvider, child) {
+                      builder: (context, searchProvider, _) {
                         return BloodTypeSelector(
-                          selectedBloodType: searchProvider.selectedBloodType,
-                          onBloodTypeSelected: (bloodType) {
-                            searchProvider.setBloodType(bloodType);
-                          },
+                          selectedBloodType:
+                          searchProvider.selectedBloodType,
+                          onBloodTypeSelected: searchProvider.setBloodType,
                         );
                       },
                     ),
-                    
+
                     SizedBox(height: Dimensions.sizedBoxH8),
-                    
-                    // Search Text Field
+
+                    /// كتابة المكان (المحافظة/المركز...)
                     Consumer<SearchProvider>(
-                      builder: (context, searchProvider, child) {
+                      builder: (context, searchProvider, _) {
                         return SearchTextField(
                           controller: _searchController,
-                          onChanged: (query) {
-                            searchProvider.setLocationQuery(query);
-                          },
+                          onChanged: searchProvider.setLocationQuery,
                         );
                       },
                     ),
-                    
+
                     SizedBox(height: Dimensions.sizedBoxH24),
-                    
-                    // Search Button
+
+                    /// زرار "عرض سجل المتبرعين"
                     Consumer<SearchProvider>(
-                      builder: (context, searchProvider, child) {
-                        return CustomButton(
-                          onPressed: searchProvider.canSearch ? _onSearchPressed : () {},
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (searchProvider.isSearching)
-                                const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              else
-                                const Icon(Icons.search),
-                              SizedBox(width: Dimensions.sizedBoxW8),
-                              Text(
-                                searchProvider.isSearching 
-                                    ? "جاري البحث..." 
-                                    : "عرض سجل المتبرعين",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: Dimensions.fontMedium,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
+                      builder: (context, searchProvider, _) {
+                        return SearchButtonSection(
+                          isSearching: searchProvider.isSearching,
+                          onTap: _onSearchPressed,
                         );
                       },
                     ),
-                    
+
                     SizedBox(height: Dimensions.sizedBoxH8),
                   ],
                 ),

@@ -1,4 +1,3 @@
-// core/app_provider.dart
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
