@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hayah/Utils/custom_color.dart';
 import 'package:provider/provider.dart';
 import '../../Services/update_servieces.dart';
 import '../../Widgets/custom_drawer.dart';
@@ -75,7 +76,7 @@ class _MainLayoutState extends State<MainLayout> {
                 appBar: AppBar(
                   title: Text(_titleForIndex(appProv.currentIndex)),
                   centerTitle: true,
-                  backgroundColor: Colors.red,
+                  backgroundColor: CustomColors.mediumRed,
                   leading: IconButton(
                     icon: Icon(drawerProv.isOpen ? Icons.close : Icons.menu),
                     onPressed: () => drawerProv.toggle(),

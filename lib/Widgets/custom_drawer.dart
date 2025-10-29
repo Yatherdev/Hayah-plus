@@ -112,7 +112,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 2),
                               image: DecorationImage(
-                                image: const AssetImage('Assets/Images/person.webp') as ImageProvider,
+                                image: const AssetImage('Assets/Images/person.png') as ImageProvider,
                                 fit: BoxFit.cover,
                               ),
                               boxShadow: [

@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:hayah/presentation/Auth/signup_page2.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Utils/custom_color.dart';
+import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
@@ -24,32 +28,30 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
 
-  final _supabase = Supabase.instance.client; // ✅
+  final _supabase = Supabase.instance.client;
 
   Future<void> _signUp() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       try {
-
         final response = await _supabase.auth.signUp(
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
         );
 
-
         if (response.user != null) {
           final userId = response.user!.id;
-          
-          final uuidRegex = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+
+          final uuidRegex = RegExp(
+              r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
           if (userId.isEmpty || userId == 'uid' || !uuidRegex.hasMatch(userId)) {
             throw Exception('معرف المستخدم غير صالح - يرجى المحاولة مرة أخرى');
           }
 
           await Future.delayed(const Duration(milliseconds: 500));
-          
+
           final currentUser = _supabase.auth.currentUser;
           if (currentUser == null || currentUser.id != userId) {
-            print('❌ Session not established properly');
             throw Exception('فشل في إنشاء الجلسة - يرجى المحاولة مرة أخرى');
           }
 
@@ -62,7 +64,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   secondName: _secondNameController.text.trim(),
                   email: _emailController.text.trim(),
                   password: _passwordController.text.trim(),
-                  userId: userId, // ✅ Use validated userId
+                  userId: userId,
                 ),
               ),
             );
@@ -71,8 +73,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
           throw Exception('فشل إنشاء الحساب');
         }
       } catch (e) {
-        print('❌ Error: $e');
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+        print('❌ Error: $e'); // يظهر فقط في الكونسول للتتبع
+
+        String userFriendlyMessage = 'حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا.';
+        final error = e.toString().toLowerCase();
+
+        if (error.contains('network') || error.contains('socketexception')) {
+          userFriendlyMessage = 'تأكد من اتصالك بالإنترنت.';
+        } else if (error.contains('user already registered') ||
+            error.contains('duplicate') ||
+            error.contains('unique')) {
+          userFriendlyMessage = 'هذا البريد الإلكتروني مسجل بالفعل.';
+        } else if (error.contains('invalid email')) {
+          userFriendlyMessage = 'صيغة البريد الإلكتروني غير صحيحة.';
+        } else if (error.contains('auth')) {
+          userFriendlyMessage = 'حدث خطأ في نظام المصادقة. حاول مجددًا.';
+        } else if (error.contains('timeout')) {
+          userFriendlyMessage = 'انتهت مهلة الاتصال. تحقق من الإنترنت.';
+        } else if (error.contains('password')) {
+          userFriendlyMessage = 'كلمة المرور ضعيفة أو غير صالحة.';
+        }
+
+        if (mounted) {
+          AnimatedToast.show(
+            context,
+            message: userFriendlyMessage,
+            type: ToastType.error,
+          );
+        }
       } finally {
         setState(() => _isLoading = false);
       }

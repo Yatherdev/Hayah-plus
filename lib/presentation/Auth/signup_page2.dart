@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Services/auth_services.dart';
+import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
@@ -137,17 +138,14 @@ class _UserDataScreenState extends State<UserDataScreen> {
       }
     }
 
-    // ✅ Enhanced UUID validation
     final uuidRegex = RegExp(
       r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
     );
     if (userId.isEmpty || userId == 'uid' || !uuidRegex.hasMatch(userId)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'خطأ في نظام المصادقة: UUID غير صالح - يرجى إعادة التسجيل',
-          ),
-        ),
+      AnimatedToast.show(
+        context,
+        message: 'خطأ في نظام المصادقة: UUID غير صالح - يرجى إعادة التسجيل',
+        type: ToastType.error,
       );
       return;
     }
@@ -156,33 +154,28 @@ class _UserDataScreenState extends State<UserDataScreen> {
         selectedCenter == null ||
         selectedVillage == null ||
         selectedType == null) {
-      ScaffoldMessenger.of(
+      AnimatedToast.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text("يرجى اختيار جميع الحقول")));
+        message: "يرجى اختيار جميع الحقول",
+        type: ToastType.warning,
+      );
       return;
     }
 
     if (_formKey.currentState!.validate()) {
       try {
-        final Map<String, dynamic> data = {
-          'id': userId,
-          'email': widget.email,
-          'first_name': widget.firstName,
-          'second_name': widget.secondName,
-          'phone': _phoneController.text.trim(),
-          'blood_type': selectedType!,
-          'governorate': selectedGovernorate!,
-          'center': selectedCenter!,
-          'village': selectedVillage!,
-          'last_donate': null,
-          'fcm_token': '',
-        };
-
-        if (data['id'] == 'uid' || data['id'].toString().isEmpty) {
-          throw Exception(
-            'UUID corruption detected before insertion: ${data['id']}',
-          );
-        }
+        await auth.createProfile(
+          uid: userId,
+          email: widget.email,
+          firstName: widget.firstName,
+          secondName: widget.secondName,
+          phone: _phoneController.text.trim(),
+          bloodType: selectedType!,
+          governorate: selectedGovernorate!,
+          center: selectedCenter!,
+          village: selectedVillage!,
+          lastDonate: null,
+        );
 
         if (mounted) {
           showDialog(
@@ -198,33 +191,42 @@ class _UserDataScreenState extends State<UserDataScreen> {
           );
         }
       } catch (e) {
-        String errorMessage = 'خطأ غير معروف';
-        if (e.toString().contains('uid')) {
-          errorMessage = 'خطأ في نظام المستخدم - يرجى إعادة التسجيل من البداية';
-        } else if (e.toString().contains('uuid') ||
-            e.toString().contains('22P02')) {
-          errorMessage = 'خطأ في معرف المستخدم - يرجى إعادة التسجيل';
-        } else if (e.toString().contains('auth')) {
-          errorMessage = 'خطأ في المصادقة - يرجى إعادة تسجيل الدخول';
-        } else if (e.toString().contains('duplicate') ||
-            e.toString().contains('unique')) {
-          errorMessage = 'هذا الحساب موجود بالفعل';
+        print('❌ CreateAccount Error: $e'); // يظهر في الكونسول فقط
+
+        String errorMessage = 'حدث خطأ أثناء إنشاء الحساب.';
+        final errorStr = e.toString().toLowerCase();
+
+        if (errorStr.contains('socketexception')) {
+          errorMessage = 'تأكد من اتصالك بالإنترنت.';
+        } else if (errorStr.contains('duplicate') ||
+            errorStr.contains('unique')) {
+          errorMessage = 'هذا الحساب مسجل بالفعل.';
+        } else if (errorStr.contains('auth')) {
+          errorMessage = 'حدث خطأ في تسجيل الدخول.';
+        } else if (errorStr.contains('uuid') || errorStr.contains('22p02')) {
+          errorMessage = 'معرف المستخدم غير صالح. حاول التسجيل من جديد.';
+        } else if (errorStr.contains('timeoutexception')) {
+          errorMessage = 'الخادم لا يستجيب حالياً. حاول لاحقًا.';
+        } else if (errorStr.contains('network')) {
+          errorMessage = 'الإنترنت غير متصل.';
         }
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
-          ),
-        );
+        if (mounted) {
+          AnimatedToast.show(
+            context,
+            message: errorMessage,
+            type: ToastType.error,
+          );
+        }
       }
     }
   }
 
   Widget build(BuildContext context) {
-    if (_isLoading)
+    if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     if (_errorMessage != null) {
       return Scaffold(
         body: Center(
@@ -276,6 +278,8 @@ class _UserDataScreenState extends State<UserDataScreen> {
                             ),
                           ),
                           SizedBox(height: Dimensions.sizedBoxH24),
+
+                          // اختيار فصيلة الدم
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -331,7 +335,10 @@ class _UserDataScreenState extends State<UserDataScreen> {
                               );
                             },
                           ),
+
                           SizedBox(height: Dimensions.sizedBoxH24),
+
+                          // Phone
                           CustomTextFormField(
                             controller: _phoneController,
                             labelText: 'رقم الهاتف',
@@ -345,8 +352,10 @@ class _UserDataScreenState extends State<UserDataScreen> {
                             padding: Dimensions.textFieldPadding,
                             fontSize: Dimensions.textFieldFontSize,
                           ),
+
                           SizedBox(height: Dimensions.sizedBoxH24),
 
+                          // Governorate
                           DropdownButtonFormField<String>(
                             validator: (v) =>
                                 v == null ? "اختر المحافظة" : null,
@@ -373,11 +382,12 @@ class _UserDataScreenState extends State<UserDataScreen> {
                               selectedVillage = null;
                             }),
                           ),
+
                           SizedBox(height: Dimensions.sizedBoxH24),
 
+                          // Center
                           DropdownButtonFormField<String>(
-                            validator: (v) =>
-                                v == null ? "اختر المركز" : null,
+                            validator: (v) => v == null ? "اختر المركز" : null,
                             decoration: InputDecoration(
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(
@@ -402,11 +412,12 @@ class _UserDataScreenState extends State<UserDataScreen> {
                               selectedVillage = null;
                             }),
                           ),
+
                           SizedBox(height: Dimensions.sizedBoxH24),
 
+                          // Village
                           DropdownButtonFormField<String>(
-                            validator: (v) =>
-                                v == null ? "اختر المنطقة" : null,
+                            validator: (v) => v == null ? "اختر المنطقة" : null,
                             decoration: InputDecoration(
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(
@@ -415,7 +426,8 @@ class _UserDataScreenState extends State<UserDataScreen> {
                               ),
                             ),
                             hint: const Text("اختر المنطقة"),
-                            initialValue: villages.contains(selectedVillage ?? '')
+                            initialValue:
+                                villages.contains(selectedVillage ?? '')
                                 ? selectedVillage
                                 : null,
                             items: villages

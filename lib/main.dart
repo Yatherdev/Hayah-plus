@@ -9,16 +9,15 @@ import 'package:intl/date_symbol_data_local.dart'; // ✅ عشان نهيأ ال
 
 import 'Provider/app_provider.dart';
 import 'Provider/drawer_provider.dart';
+import 'Provider/profile_provider.dart';
 import 'Provider/requests_provider.dart';
 import 'Provider/search_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ✅ تهيئة Locale العربي لتنسيق التاريخ
   await initializeDateFormatting('ar', null);
 
-  // ✅ تهيئة Supabase
   await Supabase.initialize(
     url: 'https://ncbldoomeygxtyvwvldb.supabase.co',
     anonKey:
@@ -60,7 +59,6 @@ class _MyAppState extends State<MyApp> {
   }
 
   void _handleLink(Uri uri) {
-    debugPrint('🔗 تم استقبال الرابط: $uri');
 
     // تحقق من أنه رابط Supabase reset password
     if (uri.host == 'ncbldoomeygxtyvwvldb.supabase.co' &&
@@ -68,7 +66,6 @@ class _MyAppState extends State<MyApp> {
         uri.queryParameters['type'] == 'recovery') {
 
       final token = uri.queryParameters['token'];
-      debugPrint('توكن Supabase: $token');
 
       if (token != null) {
         Navigator.push(
@@ -94,6 +91,10 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (_) => RequestProvider()),
         ChangeNotifierProvider(create: (_) => DrawerProvider()),
         ChangeNotifierProvider(create: (_) => SearchProvider()),
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
+
+
+
       ],
       child: ScreenUtilInit(
         designSize: const Size(360, 800),
@@ -102,8 +103,6 @@ class _MyAppState extends State<MyApp> {
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            title: 'Hayah +',
-            theme: ThemeData(primarySwatch: Colors.red, useMaterial3: false),
             home: const SplashScreen(),
           );
         },
