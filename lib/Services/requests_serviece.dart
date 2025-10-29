@@ -7,12 +7,22 @@ class RequestsService {
 
   // ----------------------------------------
   // 1) إنشاء طلب جديد (Add Request)
+  //    ✅ نضمن وجود updated_at مع timestamp
   // ----------------------------------------
   Future<void> addRequest(RequestModel request) async {
     try {
       final data = request.toMap();
-      print('📦 Adding request: $data');
-      await _supabase.from('requests').insert(data);
+
+      // لو حد نسي يمرر updated_at من برة، نضيفه هنا احتياطي
+      final safeData = {
+        ...data,
+        'updated_at': (data['updated_at'] ??
+            DateTime.now().toIso8601String())
+            .toString(),
+      };
+
+      print('📦 Adding request: $safeData');
+      await _supabase.from('requests').insert(safeData);
       print('✅ Request added successfully');
     } catch (e) {
       print('❌ Error adding request: $e');
@@ -22,6 +32,7 @@ class RequestsService {
 
   // ----------------------------------------
   // 2) تحديث حالة الطلب (Update Request Status)
+  //    ✅ لازم نحدّث updated_at علشان واجهة الطلبات تعرض آخر تعديل
   // ----------------------------------------
   Future<void> updateRequestStatus({
     required String requestId,
@@ -29,10 +40,15 @@ class RequestsService {
   }) async {
     try {
       print('🔄 Updating request $requestId to status: $status');
+
       await _supabase
           .from('requests')
-          .update({'status': status})
+          .update({
+        'status': status,
+        'updated_at': DateTime.now().toIso8601String(),
+      })
           .eq('id', requestId);
+
       print('✅ Request status updated successfully');
     } catch (e) {
       print('❌ Error updating request status: $e');
@@ -92,34 +108,36 @@ class RequestsService {
 
   // ----------------------------------------
   // 7) متابعة الطلبات في الوقت الحقيقي (Realtime)
+  //    ✅ ما بنغيّرش الاسم/السلوك، بس ده حيقرأ updated_at
   // ----------------------------------------
   Stream<List<RequestModel>> listenToRequests() {
     return _supabase
         .from('requests')
         .stream(primaryKey: ['id'])
         .map((rows) {
-          print('📡 Received ${rows.length} requests in real-time');
-          return rows
-              .map((e) {
-                try {
-                  return RequestModel.fromMap(e);
-                } catch (error) {
-                  print('❌ Error parsing request in stream: $error');
-                  return null;
-                }
-              })
-              .where((r) => r != null)
-              .cast<RequestModel>()
-              .toList();
-        })
+      print('📡 Received ${rows.length} requests in real-time');
+      return rows
+          .map((e) {
+        try {
+          return RequestModel.fromMap(e);
+        } catch (error) {
+          print('❌ Error parsing request in stream: $error');
+          return null;
+        }
+      })
+          .where((r) => r != null)
+          .cast<RequestModel>()
+          .toList();
+    })
         .handleError((error) {
-          print('❌ Stream error in listenToRequests: $error');
-          return <RequestModel>[];
-        });
+      print('❌ Stream error in listenToRequests: $error');
+      return <RequestModel>[];
+    });
   }
 
   // ----------------------------------------
   // 8) جلب بيانات مستخدم واحد
+  //    (مهمة لعرض lastDonate وغيره على الكروت)
   // ----------------------------------------
   Future<UserData?> getUserById(String userId) async {
     try {

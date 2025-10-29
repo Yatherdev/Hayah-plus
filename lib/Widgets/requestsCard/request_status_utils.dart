@@ -53,16 +53,21 @@ IconData statusIcon(String status) {
   }
 }
 
-
-// دالة جديدة لتنسيق تاريخ آخر تبرع
+// ✅ دالة جديدة لتنسيق تاريخ آخر تبرع
 String formatLastDonateDate(DateTime? date) {
   if (date == null) return 'لم يتبرع من قبل';
 
   final now = DateTime.now();
   final diff = now.difference(date);
 
-  if (diff.inDays < 30) {
+  if (diff.inDays < 1) {
     return 'مؤخراً';
+  } else if (diff.inDays < 30) {
+    final days = diff.inDays;
+    if (days == 1) return 'منذ يوم';
+    if (days == 2) return 'منذ يومين';
+    if (days >= 3 && days <= 10) return 'منذ $days أيام';
+    return 'منذ $days يوماً';
   } else if (diff.inDays < 365) {
     final months = (diff.inDays / 30).floor();
     if (months == 1) return 'منذ شهر';
@@ -77,13 +82,10 @@ String formatLastDonateDate(DateTime? date) {
   }
 }
 
-// دالة جديدة تعتمد على updated_at بدل timestamp
+// ✅ دالة جديدة تعتمد على updated_at
 String formatUpdatedTime(DateTime updatedAt) {
   final now = DateTime.now();
   final diff = now.difference(updatedAt);
-
-  final timeFormat = DateFormat('hh:mm a', 'ar');
-  final dateFormat = DateFormat('yyyy/MM/dd', 'ar');
 
   if (diff.inSeconds < 60) {
     return 'الآن';
@@ -93,19 +95,19 @@ String formatUpdatedTime(DateTime updatedAt) {
     if (m == 2) return 'منذ دقيقتين';
     if (m >= 3 && m <= 10) return 'منذ $m دقائق';
     return 'منذ $m دقيقة';
-  } else if (diff.inHours < 24 && now.day == updatedAt.day) {
+  } else if (diff.inHours < 24) {
     final h = diff.inHours;
     if (h == 1) return 'منذ ساعة';
     if (h == 2) return 'منذ ساعتين';
     if (h >= 3 && h <= 10) return 'منذ $h ساعات';
     return 'منذ $h ساعة';
-  } else if (diff.inDays == 0) {
-    return 'اليوم ${timeFormat.format(updatedAt)}';
-  } else if (diff.inDays == 1) {
-    return 'أمس ${timeFormat.format(updatedAt)}';
   } else if (diff.inDays < 7) {
-    return 'منذ ${diff.inDays} أيام';
+    final d = diff.inDays;
+    if (d == 1) return 'منذ يوم';
+    if (d == 2) return 'منذ يومين';
+    return 'منذ $d أيام';
   } else {
+    final dateFormat = DateFormat('yyyy/MM/dd', 'ar');
     return dateFormat.format(updatedAt);
   }
 }

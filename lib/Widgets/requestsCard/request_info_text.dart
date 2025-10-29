@@ -44,7 +44,7 @@ class RequestInfoText extends StatelessWidget {
                       TextSpan(
                         text: '$label: ',
                         style: TextStyle(
-                          fontSize: Dimensions.fontSmall,
+                          fontSize: Dimensions.fontRegular,
                           fontWeight: FontWeight.w500,
                           color: Colors.grey[600],
                         ),
@@ -52,7 +52,7 @@ class RequestInfoText extends StatelessWidget {
                       TextSpan(
                         text: value,
                         style: TextStyle(
-                          fontSize: Dimensions.fontSmall,
+                          fontSize: Dimensions.fontRegular,
                           fontWeight: FontWeight.w600,
                           color: valueColor ?? Colors.grey[800],
                         ),
