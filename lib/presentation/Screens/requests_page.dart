@@ -6,7 +6,7 @@ import '../../Provider/requests_provider.dart';
 import '../../Utils/dimensions.dart';
 import '../../Widgets/empty_request_view.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
-import '../../Widgets/requestsCard/request_card.dart';
+import '../../Widgets/requests_widgets/request_card.dart';
 
 // في RequestsPage
 class RequestsPage extends StatefulWidget {

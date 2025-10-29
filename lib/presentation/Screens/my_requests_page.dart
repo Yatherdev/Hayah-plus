@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:hayah/Widgets/requestsCard/my_requests_card.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,6 +7,7 @@ import '../../Provider/requests_provider.dart';
 import '../../Utils/dimensions.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 import '../../Widgets/empty_request_view.dart';
+import '../../Widgets/requests_widgets/my_requests_card.dart';
 
 // في MyRequestsPage
 class MyRequestsPage extends StatefulWidget {
