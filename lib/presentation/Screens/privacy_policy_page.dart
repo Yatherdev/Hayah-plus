@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:hayah/Utils/custom_color.dart';
 import '../../Utils/dimensions.dart';
 import 'main_layout.dart';
 
@@ -43,8 +44,6 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage>
     }
   }
 
-  // --- دوال التنسيق الاحترافية ---
-
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(top: 24, bottom: 12),
@@ -54,7 +53,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage>
         style: TextStyle(
           fontSize: Dimensions.fontExtraLarge,
           fontWeight: FontWeight.bold,
-          color: Colors.red.shade700,
+          color: CustomColors.mediumRed,
           letterSpacing: 0.5,
         ),
       ),
