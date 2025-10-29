@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../Widgets/Dialogs/custom_exit_dialog.dart'; // تأكد من إضافة هذا الاستيراد
+import '../../Utils/custom_color.dart';
+import '../../Widgets/Dialogs/custom_exit_dialog.dart';
+import '../../utils/dimensions.dart';
 
 class BloodCompatibilityPage extends StatefulWidget {
   const BloodCompatibilityPage({super.key});
@@ -47,32 +49,21 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     },
   };
 
-  final double _cardWidth = 60.w;
-  final double _cardHeight = 40.h;
-  final double _innerCardWidth = 50.w;
-  final double _innerCardHeight = 40.h;
-
   void _selectBloodType(String bloodType) {
-    setState(() {
-      _selectedBloodType = bloodType;
-    });
+    setState(() => _selectedBloodType = bloodType);
   }
 
-  // دالة موحدة لعرض الـ CustomExitDialog
   Future<bool> _showExitDialog() async {
     final bool? confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => const CustomExitDialog(),
+      builder: (_) => const CustomExitDialog(),
     );
     return confirm ?? false;
   }
 
-  // معالجة الضغط على زر الرجوع (سواء زر النظام أو زر الـ AppBar)
   Future<void> _handleBackPress() async {
     final bool shouldPop = await _showExitDialog();
-    if (shouldPop && context.mounted) {
-      Navigator.pop(context);
-    }
+    if (shouldPop && context.mounted) Navigator.pop(context);
   }
 
   @override
@@ -81,23 +72,21 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (!didPop) {
-          await _handleBackPress();
-        }
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop) await _handleBackPress();
       },
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: Colors.grey.shade50,
+          backgroundColor: CustomColors.white,
           body: SafeArea(
             child: Padding(
-              padding: EdgeInsets.all(16.w),
+              padding: EdgeInsets.all(Dimensions.screenPadding),
               child: Column(
                 children: [
-                  SizedBox(height: 20.h),
+                  SizedBox(height: Dimensions.spaceL),
                   _buildBloodTypeSelector(),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: Dimensions.spaceL),
                   _buildMainCard(currentData),
                 ],
               ),
@@ -108,38 +97,36 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     );
   }
 
-  // باقي الويدجتس زي ما هي بالضبط (بدون أي تغيير)
+  // -------------------------------------------------
+  // Blood Type Selector (الجزء العلوي)
+  // -------------------------------------------------
   Widget _buildBloodTypeSelector() {
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(Dimensions.cardPadding),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade300,
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: CustomColors.white,
+        borderRadius: BorderRadius.circular(Dimensions.radiusL),
+        boxShadow: [Dimensions.shadowLight],
       ),
       child: Column(
         children: [
           Text(
             'إختر فصيلة الدم',
             style: TextStyle(
-              fontSize: 18.sp,
+              fontSize: Dimensions.fontLarge,
               fontWeight: FontWeight.bold,
-              color: Colors.red.shade700,
+              color: CustomColors.arterial,
             ),
           ),
           const Divider(),
-          SizedBox(height: 20.h),
+          SizedBox(height: Dimensions.spaceL),
           Wrap(
-            spacing: 8.w,
-            runSpacing: 8.h,
+            spacing: Dimensions.spaceS,
+            runSpacing: Dimensions.spaceS,
             alignment: WrapAlignment.center,
-            children: _bloodCompatibility.keys.map(_buildBloodTypeItem).toList(),
+            children: _bloodCompatibility.keys
+                .map(_buildBloodTypeItem)
+                .toList(),
           ),
         ],
       ),
@@ -152,25 +139,27 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     return GestureDetector(
       onTap: () => _selectBloodType(bloodType),
       child: Container(
-        width: _cardWidth,
-        height: _cardHeight,
-        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+        width: Dimensions.containerXS,
+        height: Dimensions.containerHeightBloodItem,
+        padding: EdgeInsets.symmetric(
+          horizontal: Dimensions.spaceXS,
+          vertical: Dimensions.spaceXXXS,
+        ),
         decoration: BoxDecoration(
-          gradient: isSelected ? _selectedGradient : null,
-          color: isSelected ? null : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? CustomColors.venous:Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(Dimensions.radiusM),
           border: Border.all(
-            color: isSelected ? Colors.red.shade700 : Colors.grey.shade300,
+            color: isSelected ? CustomColors.arterial : Colors.grey.shade300,
             width: isSelected ? 2 : 1,
           ),
-          boxShadow: isSelected ? [_selectedShadow] : null,
+          boxShadow: isSelected ? [Dimensions.shadowMedium] : null,
         ),
         child: Center(
           child: Text(
             bloodType,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.grey.shade800,
-              fontSize: 16.sp,
+              color: isSelected ? CustomColors.white : Colors.grey.shade800,
+              fontSize: Dimensions.fontMedium,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -179,13 +168,16 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     );
   }
 
+  // -------------------------------------------------
+  // Main Card (الجزء الأوسط)
+  // -------------------------------------------------
   Widget _buildMainCard(Map<String, List<String>> currentData) {
     return Container(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(Dimensions.spaceL),
       decoration: BoxDecoration(
-        gradient: _mainCardGradient,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [_mainCardShadow],
+        gradient: CustomColors.linearGradient,
+        borderRadius: BorderRadius.circular(Dimensions.radiusXL),
+        boxShadow: [Dimensions.shadowStrong],
       ),
       child: Column(
         children: [
@@ -194,7 +186,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
             icon: Icons.arrow_circle_up_rounded,
             bloodTypes: currentData['donates_to']!,
           ),
-          SizedBox(height: 30.h),
+          SizedBox(height: Dimensions.spaceXL),
           _buildBloodTypeSection(
             title: 'يستقبل من',
             icon: Icons.arrow_circle_down_rounded,
@@ -212,16 +204,16 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
   }) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(Dimensions.spaceM),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(Dimensions.radiusL),
         border: Border.all(color: Colors.white.withOpacity(0.3)),
       ),
       child: Column(
         children: [
           _buildSectionHeader(title, icon),
-          SizedBox(height: 15.h),
+          SizedBox(height: Dimensions.spaceM),
           _buildBloodTypeCards(bloodTypes),
         ],
       ),
@@ -232,13 +224,13 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: Colors.white, size: 22.w),
-        SizedBox(width: 8.w),
+        Icon(icon, color: CustomColors.white, size: Dimensions.iconS),
+        SizedBox(width: Dimensions.spaceS),
         Text(
           title,
           style: TextStyle(
-            color: Colors.white,
-            fontSize: 16.sp,
+            color: CustomColors.white,
+            fontSize: Dimensions.fontMedium,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -248,8 +240,8 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
 
   Widget _buildBloodTypeCards(List<String> bloodTypes) {
     return Wrap(
-      spacing: 10.w,
-      runSpacing: 10.h,
+      spacing: Dimensions.spaceM,
+      runSpacing: Dimensions.spaceS,
       alignment: WrapAlignment.center,
       children: bloodTypes.map(_buildSingleBloodTypeCard).toList(),
     );
@@ -257,20 +249,23 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
 
   Widget _buildSingleBloodTypeCard(String bloodType) {
     return Container(
-      width: _innerCardWidth,
-      height: _innerCardHeight,
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+      width: Dimensions.bloodCardWidth,
+      height: Dimensions.bloodCardHeight,
+      padding: EdgeInsets.symmetric(
+        horizontal: Dimensions.spaceXXS,
+        vertical: Dimensions.spaceXXXXS,
+      ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [_innerCardShadow],
+        color: CustomColors.white,
+        borderRadius: BorderRadius.circular(Dimensions.radiusM),
+        boxShadow: [Dimensions.shadowLight],
       ),
       child: Center(
         child: Text(
           bloodType,
           style: TextStyle(
-            color: Colors.red.shade700,
-            fontSize: 14.sp,
+            color: CustomColors.arterial,
+            fontSize: Dimensions.fontRegular,
             fontWeight: FontWeight.bold,
           ),
           textAlign: TextAlign.center,
@@ -278,43 +273,4 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
       ),
     );
   }
-
-  // Constants for reusable styles
-  LinearGradient get _selectedGradient => LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      Colors.red.shade700,
-      Colors.red.shade500,
-      Colors.red.shade400,
-    ],
-  );
-
-  BoxShadow get _selectedShadow => BoxShadow(
-    color: Colors.red.shade300.withOpacity(0.4),
-    blurRadius: 8,
-    offset: const Offset(0, 3),
-  );
-
-  LinearGradient get _mainCardGradient => LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      Colors.red.shade700,
-      Colors.red.shade500,
-      Colors.red.shade400,
-    ],
-  );
-
-  BoxShadow get _mainCardShadow => BoxShadow(
-    color: Colors.red.shade300.withOpacity(0.4),
-    blurRadius: 15,
-    offset: const Offset(0, 5),
-  );
-
-  BoxShadow get _innerCardShadow => BoxShadow(
-    color: Colors.black.withOpacity(0.15),
-    blurRadius: 6,
-    offset: const Offset(0, 3),
-  );
 }
