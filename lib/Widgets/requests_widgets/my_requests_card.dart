@@ -1,19 +1,23 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hayah/Widgets/requests_widgets/request_header_bar.dart';
+import 'package:hayah/Widgets/requests_widgets/request_info_text.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
+import '../../Utils/custom_color.dart';
 import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
-import '../../Widgets/Dialogs/custom_confirm_dialog.dart';
-import 'request_header_bar.dart';
-import 'request_info_text.dart';
+import '../Dialogs/delete_dialog.dart';
 import 'request_status_utils.dart';
+import 'animated_scroll.dart';
+import 'buttons.dart';
+import 'card_shell.dart';
 
 class MyRequestCard extends StatefulWidget {
   final RequestModel request;
-
   const MyRequestCard({super.key, required this.request});
 
   @override
@@ -21,81 +25,65 @@ class MyRequestCard extends StatefulWidget {
 }
 
 class _MyRequestCardState extends State<MyRequestCard> {
-  late Timer _timer;
   String _lastDonateText = 'جاري التحميل...';
+  Timer? _timer; // خليها nullable عشان مفيش late errors
 
   @override
   void initState() {
     super.initState();
     _loadLastDonate();
-    _timer = Timer.periodic(const Duration(seconds: 30), (timer) {
-      if (mounted) _loadLastDonate();
+    _timer = Timer.periodic(const Duration(seconds: 30), (Timer t) {
+      if (!mounted) {
+        t.cancel(); // احترازياً لو الويجت اتشال
+        return;
+      }
+      setState(() {}); // حدّث اللي انت عايزه
     });
   }
+
+  @override
+  void dispose() {
+    _timer?.cancel(); // مهم جداً
+    super.dispose();
+  }
+
 
   Future<void> _loadLastDonate() async {
     try {
       final provider = Provider.of<RequestProvider>(context, listen: false);
       final userData = await provider.getUserData(widget.request.toUid);
-
-      if (mounted) {
-        setState(() {
-          _lastDonateText = userData?.lastDonate != null
-              ? formatLastDonateDate(DateTime.tryParse(userData!.lastDonate!))
-              : 'لم يتبرع من قبل';
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _lastDonateText = 'غير معروف');
-      }
+      if (!mounted) return;
+      setState(() {
+        _lastDonateText = userData?.lastDonate != null
+            ? formatLastDonateDate(DateTime.tryParse(userData!.lastDonate!))
+            : 'لم يتبرع من قبل';
+      });
+    } catch (_) {
+      if (mounted) setState(() => _lastDonateText = 'غير معروف');
     }
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final address = '${widget.request.toGovernorate} - ${widget.request.toCenter} - ${widget.request.toVillage}';
-    final addressDisplay = address.isEmpty ? 'غير متوفر' : address;
+    final addressDisplay = address.trim().isEmpty ? 'غير متوفر' : address;
 
-    return Container(
-      margin: EdgeInsets.only(bottom: Dimensions.spaceL),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Dimensions.radiusL),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6, offset: const Offset(0, 1))],
-        border: Border.all(color: Colors.grey[200]!),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RequestHeaderBar(
-            status: widget.request.status,
-            rightText: "آخر تبرع: $_lastDonateText",
-          ),
-          Padding(
-            padding: EdgeInsets.all(Dimensions.cardPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RequestInfoText(label: "المتبرع", value: widget.request.toName),
-                RequestInfoText(label: "الموقع", value: addressDisplay),
-                RequestInfoText(
-                  label: "فصيلة الدم",
-                  value: widget.request.bloodType,
-                  valueColor: const Color(0xFFDC2626),
-                ),
-                SizedBox(height: Dimensions.spaceM),
-                _buildActions(),
-              ],
+    return FadeSlide(
+      child: FancyCardShell(
+        header: RequestHeaderBar(status: widget.request.status, rightText: "آخر تبرع: $_lastDonateText"),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RequestInfoText(label: "المتبرع", value: widget.request.toName, icon: Icons.person_outline),
+            RequestInfoText(label: "الموقع", value: addressDisplay, icon: Icons.place_outlined),
+            RequestInfoText(
+              label: "فصيلة الدم", value: widget.request.bloodType,
+              valueColor: CustomColors.oxygenated, icon: Icons.bloodtype_outlined,
             ),
-          ),
-        ],
+            SizedBox(height: Dimensions.spaceM),
+            _buildActions(),
+          ],
+        ),
       ),
     );
   }
@@ -105,60 +93,30 @@ class _MyRequestCardState extends State<MyRequestCard> {
     final status = widget.request.status;
 
     if (status == 'accepted') {
-      return _buildCallButton(phone);
+      return PrimaryButton(label: 'اتصال', icon: Icons.phone, onTap: () => _call(phone));
     } else if (status == 'pending' || status == 'rejected') {
       return Row(
         children: [
-          Expanded(child: _buildCallButton(phone)),
+          Expanded(child: PrimaryButton(label: 'اتصال', icon: Icons.phone, onTap: () => _call(phone))),
           SizedBox(width: Dimensions.spaceS),
-          _buildDeleteButton(),
+          IconChipButton(icon: Icons.delete_outline,color: Colors.red, onTap: _showDeleteConfirmation),
         ],
       );
     } else {
-      return _buildDeleteButton();
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: IconChipButton(icon: Icons.delete_outline,color: Colors.red, onTap: _showDeleteConfirmation),
+      );
     }
-  }
-
-  Widget _buildCallButton(String phone) {
-    return Container(
-      height: 28,
-      child: Material(
-        borderRadius: BorderRadius.circular(Dimensions.radiusM),
-        color: const Color(0xFF10B981),
-        child: InkWell(
-          onTap: () => _call(phone),
-          borderRadius: BorderRadius.circular(Dimensions.radiusM),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.phone, size: 12, color: Colors.white),
-              SizedBox(width: Dimensions.spaceXS),
-              Text('اتصال', style: TextStyle(color: Colors.white, fontSize: Dimensions.fontSmall, fontWeight: FontWeight.w600)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDeleteButton() {
-    return Container(
-      width: 28, height: 28,
-      child: Material(
-        borderRadius: BorderRadius.circular(Dimensions.radiusM),
-        color: Colors.grey[100],
-        child: InkWell(
-          onTap: _showDeleteConfirmation,
-          borderRadius: BorderRadius.circular(Dimensions.radiusM),
-          child: Icon(Icons.delete_outline, size: 14, color: Colors.grey[600]),
-        ),
-      ),
-    );
   }
 
   Future<void> _call(String phone) async {
     final uri = Uri.parse('tel:$phone');
-    if (await canLaunchUrl(uri)) await launchUrl(uri);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      AnimatedToast.show(context, message: 'تعذّر بدء المكالمة', type: ToastType.error);
+    }
   }
 
   Future<void> _showDeleteConfirmation() async {
@@ -166,32 +124,27 @@ class _MyRequestCardState extends State<MyRequestCard> {
 
     showDialog(
       context: context,
-      builder: (_) => CustomConfirmDialog(
+      builder: (_) => CustomDeleteDialog(
         title: 'تأكيد الحذف',
-        message: 'هل أنت متأكد من حذف هذا الطلب؟',
-        confirmText: 'حذف',
-        confirmColor: Colors.red.shade700,
+        message: 'هل أنت متأكد أنك تريد حذف هذا الطلب؟',
         onConfirm: () async {
           try {
             await provider.deleteRequest(widget.request.id);
-            if (mounted) {
-              AnimatedToast.show(
-                context,
-                message: 'تم الحذف بنجاح',
-                type: ToastType.success,
-              );
-            }
+            if (!mounted) return;
+            AnimatedToast.show(
+              context,
+              message: 'تم الحذف بنجاح',
+              type: ToastType.success,
+            );
           } catch (e) {
-            if (mounted) {
-              AnimatedToast.show(
-                context,
-                message: 'خطأ في الحذف: $e',
-                type: ToastType.error,
-              );
-            }
+            if (!mounted) return;
+            AnimatedToast.show(
+              context,
+              message: 'حدث خطأ أثناء الحذف: $e',
+              type: ToastType.error,
+            );
           }
         },
       ),
     );
-  }
-}
+  }}

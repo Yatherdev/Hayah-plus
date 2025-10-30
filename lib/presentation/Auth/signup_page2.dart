@@ -7,7 +7,7 @@ import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
-import '../../Widgets/Dialogs/thanks_dialog_widget.dart';
+import '../../Widgets/Dialogs/welcome_dialog_widget.dart';
 import '../../data/location_loader.dart';
 import '../Screens/main_layout.dart';
 

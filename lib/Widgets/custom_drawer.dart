@@ -217,24 +217,46 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       icon: Icons.logout_rounded,
                       label: 'تسجيل الخروج',
                       onTap: () async {
+                        // اقفل الدروج أولاً (اختياري)
+                        drawerProv.close();
+
+                        // اعرض الديالوچ فوق نفس الصفحة (نفس الـScaffold)
+                        final confirmed = await showDialog<bool>(
+                          context: context,
+                          barrierDismissible: false,               // ما يتقفلش بالضغط خارجاً
+                          barrierColor: Colors.black54,            // نفس النايلون لكن فوق نفس الصفحة
+                          builder: (_) => const CustomExitDialog(  // نفس الويجت بتاعك
+                            // ممكن تخليه قابل لتمرير نصوص لو حبيت
+                          ),
+                        ) ?? false;
+
+                        if (!confirmed) {
+                          // المستخدم ضغط "إلغاء" -> ولا حاجة تتعمل
+                          return;
+                        }
+
+                        // هنا فقط لو اختار "خروج"
                         try {
                           await Supabase.instance.client.auth.signOut();
-                          drawerProv.close();
+                          if (!context.mounted) return;
+
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('تم تسجيل الخروج بنجاح',textDirection: TextDirection.rtl,)),
-                          );
-                          Navigator.pushAndRemoveUntil(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const CustomExitDialog(),
+                            const SnackBar(
+                              content: Text(
+                                'تم تسجيل الخروج بنجاح',
+                                textDirection: TextDirection.rtl,
+                              ),
                             ),
+                          );
+
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (_) => const LoginScreen()), // غيّرها لصفحة الدخول عندك
                                 (route) => false,
                           );
                         } catch (e) {
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('خطأ أثناء تسجيل الخروج'),
-                            ),
+                            const SnackBar(content: Text('خطأ أثناء تسجيل الخروج')),
                           );
                         }
                       },

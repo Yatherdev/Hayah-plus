@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
-import '../Utils/dimensions.dart';
+import '../../Utils/dimensions.dart';
 
 class ThankYouWidget extends StatefulWidget {
   const ThankYouWidget({super.key});

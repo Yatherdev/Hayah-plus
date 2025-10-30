@@ -53,43 +53,25 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     setState(() => _selectedBloodType = bloodType);
   }
 
-  Future<bool> _showExitDialog() async {
-    final bool? confirm = await showDialog<bool>(
-      context: context,
-      builder: (_) => const CustomExitDialog(),
-    );
-    return confirm ?? false;
-  }
-
-  Future<void> _handleBackPress() async {
-    final bool shouldPop = await _showExitDialog();
-    if (shouldPop && context.mounted) Navigator.pop(context);
-  }
 
   @override
   Widget build(BuildContext context) {
     final currentData = _bloodCompatibility[_selectedBloodType]!;
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (!didPop) await _handleBackPress();
-      },
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          backgroundColor: CustomColors.white,
-          body: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(Dimensions.screenPadding),
-              child: Column(
-                children: [
-                  SizedBox(height: Dimensions.spaceL),
-                  _buildBloodTypeSelector(),
-                  SizedBox(height: Dimensions.spaceL),
-                  _buildMainCard(currentData),
-                ],
-              ),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: CustomColors.white,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(Dimensions.screenPadding),
+            child: Column(
+              children: [
+                SizedBox(height: Dimensions.spaceL),
+                _buildBloodTypeSelector(),
+                SizedBox(height: Dimensions.spaceL),
+                _buildMainCard(currentData),
+              ],
             ),
           ),
         ),
@@ -97,9 +79,6 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     );
   }
 
-  // -------------------------------------------------
-  // Blood Type Selector (الجزء العلوي)
-  // -------------------------------------------------
   Widget _buildBloodTypeSelector() {
     return Container(
       padding: EdgeInsets.all(Dimensions.cardPadding),
@@ -168,9 +147,6 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     );
   }
 
-  // -------------------------------------------------
-  // Main Card (الجزء الأوسط)
-  // -------------------------------------------------
   Widget _buildMainCard(Map<String, List<String>> currentData) {
     return Container(
       padding: EdgeInsets.all(Dimensions.spaceL),

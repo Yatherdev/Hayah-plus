@@ -29,63 +29,40 @@ class _RequestsPageState extends State<RequestsPage>
       return const Center(child: Text('يجب تسجيل الدخول'));
     }
 
-    Future<bool> _onWillPop() async {
-      bool canPop = Navigator.canPop(context);
-      if (canPop) {
-        return true;
-      } else {
-        bool? confirmExit = await showDialog<bool>(
-          context: context,
-          builder: (context) => const CustomExitDialog(),
-        );
-        return confirmExit ?? false;
-      }
-    }
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (!didPop) {
-          bool canPop = await _onWillPop();
-          if (canPop && context.mounted) {
-            Navigator.pop(context);
-          }
-        }
-      },
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Consumer<RequestProvider>(
-          builder: (context, provider, child) {
-            return StreamBuilder<List<RequestModel>>(
-              stream: provider.getRequestsToMeStream(),
-              initialData: provider.requestsToMe, // 💡 <--- السطر دا هو الحل
-              builder: (context, snapshot) {
-                // 🔽 تعديل لوجيك التحميل ليعمل مع initialData
-                final requests =
-                    snapshot.data ??
-                    []; // خد الداتا من الـ stream أو الـ initialData
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Consumer<RequestProvider>(
+        builder: (context, provider, child) {
+          return StreamBuilder<List<RequestModel>>(
+            stream: provider.getRequestsToMeStream(),
+            initialData: provider.requestsToMe, // 💡 <--- السطر دا هو الحل
+            builder: (context, snapshot) {
+              // 🔽 تعديل لوجيك التحميل ليعمل مع initialData
+              final requests =
+                  snapshot.data ??
+                  []; // خد الداتا من الـ stream أو الـ initialData
 
-                if (snapshot.connectionState == ConnectionState.waiting &&
-                    requests.isEmpty) {
-                  // لو مفيش أي داتا خالص (لا مبدئية ولا من الـ stream) أظهر تحميل
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return Center(child: Text('خطأ: ${snapshot.error}'));
-                }
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  requests.isEmpty) {
+                // لو مفيش أي داتا خالص (لا مبدئية ولا من الـ stream) أظهر تحميل
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('خطأ: ${snapshot.error}'));
+              }
 
-                if (requests.isEmpty) return const EmptyRequestsView();
+              if (requests.isEmpty) return const EmptyRequestsView();
 
-                return ListView.builder(
-                  padding: EdgeInsets.all(Dimensions.spaceM),
-                  itemCount: requests.length,
-                  itemBuilder: (context, i) =>
-                      IncomingRequestCard(request: requests[i]),
-                );
-              },
-            );
-          },
-        ),
+              return ListView.builder(
+                padding: EdgeInsets.all(Dimensions.spaceM),
+                itemCount: requests.length,
+                itemBuilder: (context, i) =>
+                    IncomingRequestCard(request: requests[i]),
+              );
+            },
+          );
+        },
       ),
     );
   }

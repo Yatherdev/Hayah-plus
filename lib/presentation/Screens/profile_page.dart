@@ -10,19 +10,6 @@ import '../../Widgets/profile_widgets/profile_info_section.dart';
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
-  Future<bool> _handleWillPop(
-      BuildContext context,
-      ProfileProvider provider,
-      ) async {
-    if (!provider.editMode) return true;
-
-    final shouldPop = await showDialog<bool>(
-      context: context,
-      builder: (_) => const CustomExitDialog(),
-    );
-
-    return shouldPop ?? false;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,30 +26,27 @@ class ProfilePage extends StatelessWidget {
             );
           }
 
-          return WillPopScope(
-            onWillPop: () => _handleWillPop(context, provider),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(
-                backgroundColor: Colors.grey.shade100,
-                body: RefreshIndicator(
-                  color: Colors.redAccent,
-                  onRefresh: () async => provider.refreshProfile(context),
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.all(Dimensions.screenPadding),
-                    child: Column(
-                      children: [
-                        ProfileHeader(userData: provider.userData),
-                        SizedBox(height: Dimensions.sizedBoxH8),
-                        ...ProfileInfoSection.buildInfoCards(
-                          context: context,
-                          provider: provider,
-                        ),
-                        SizedBox(height: Dimensions.sizedBoxH8),
-                        ProfileActionButton(provider: provider),
-                      ],
-                    ),
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              backgroundColor: Colors.grey.shade100,
+              body: RefreshIndicator(
+                color: Colors.redAccent,
+                onRefresh: () async => provider.refreshProfile(context),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.all(Dimensions.screenPadding),
+                  child: Column(
+                    children: [
+                      ProfileHeader(userData: provider.userData),
+                      SizedBox(height: Dimensions.sizedBoxH8),
+                      ...ProfileInfoSection.buildInfoCards(
+                        context: context,
+                        provider: provider,
+                      ),
+                      SizedBox(height: Dimensions.sizedBoxH8),
+                      ProfileActionButton(provider: provider),
+                    ],
                   ),
                 ),
               ),

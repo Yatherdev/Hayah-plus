@@ -30,71 +30,48 @@ class _MyRequestsPageState extends State<MyRequestsPage>
       return const Center(child: Text('يجب تسجيل الدخول'));
     }
 
-    Future<bool> _onWillPop() async {
-      bool canPop = Navigator.canPop(context);
-      if (canPop) {
-        return true;
-      } else {
-        bool? confirmExit = await showDialog<bool>(
-          context: context,
-          builder: (context) => const CustomExitDialog(),
-        );
-        return confirmExit ?? false;
-      }
-    }
 
     final prov = Provider.of<RequestProvider>(context);
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (bool didPop, Object? result) async {
-        if (!didPop) {
-          bool canPop = await _onWillPop();
-          if (canPop && context.mounted) {
-            Navigator.pop(context);
-          }
+    return StreamBuilder<List<RequestModel>>(
+      stream: prov.getMyRequestsStream(),
+      initialData: prov.myRequests, // 💡 <--- السطر دا هو الحل
+      builder: (context, snap) {
+        // 🔽 تعديل لوجيك التحميل ليعمل مع initialData
+        final requests =
+            snap.data ?? []; // خد الداتا من الـ stream أو الـ initialData
+
+        if (snap.connectionState == ConnectionState.waiting &&
+            requests.isEmpty) {
+          // لو مفيش أي داتا خالص (لا مبدئية ولا من الـ stream) أظهر تحميل
+          return const Center(child: CircularProgressIndicator());
         }
+        if (snap.hasError) {
+          print('⚠ خطأ في StreamBuilder: ${snap.error}');
+          return Center(child: Text('خطأ: ${snap.error}'));
+        }
+
+        print(
+          '✅ جلب ${requests.length} طلبات في MyRequestsPage لـ ${current.id}',
+        );
+
+        if (requests.isEmpty) {
+          return const Center(child: EmptyRequestsView());
+        }
+
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: ListView.builder(
+            padding: EdgeInsets.all(Dimensions.spaceS),
+            itemCount: requests.length,
+            itemBuilder: (context, idx) {
+              final req = requests[idx];
+              return MyRequestCard(
+                request: req,
+              ).animate().fade(duration: 300.ms).slideY(begin: 0.2, end: 0);
+            },
+          ),
+        );
       },
-      child: StreamBuilder<List<RequestModel>>(
-        stream: prov.getMyRequestsStream(),
-        initialData: prov.myRequests, // 💡 <--- السطر دا هو الحل
-        builder: (context, snap) {
-          // 🔽 تعديل لوجيك التحميل ليعمل مع initialData
-          final requests =
-              snap.data ?? []; // خد الداتا من الـ stream أو الـ initialData
-
-          if (snap.connectionState == ConnectionState.waiting &&
-              requests.isEmpty) {
-            // لو مفيش أي داتا خالص (لا مبدئية ولا من الـ stream) أظهر تحميل
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snap.hasError) {
-            print('⚠ خطأ في StreamBuilder: ${snap.error}');
-            return Center(child: Text('خطأ: ${snap.error}'));
-          }
-
-          print(
-            '✅ جلب ${requests.length} طلبات في MyRequestsPage لـ ${current.id}',
-          );
-
-          if (requests.isEmpty) {
-            return const Center(child: EmptyRequestsView());
-          }
-
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: ListView.builder(
-              padding: EdgeInsets.all(Dimensions.spaceS),
-              itemCount: requests.length,
-              itemBuilder: (context, idx) {
-                final req = requests[idx];
-                return MyRequestCard(
-                  request: req,
-                ).animate().fade(duration: 300.ms).slideY(begin: 0.2, end: 0);
-              },
-            ),
-          );
-        },
-      ),
     );
   }
 }

@@ -130,4 +130,15 @@ class Dimensions {
   static double cardBorderWidth = 1;
   static double bloodCircleBorderWidth = 1.2;
   static double actionButtonBorderWidth = 1.2;
+
+
+  // إضافات اختيارية:
+  static Duration fadeSlideDuration = const Duration(milliseconds: 320);
+  static double   listItemOffsetY   = .06;
+  static BoxShadow softCardShadow = BoxShadow(
+    color: Colors.black.withOpacity(0.05),
+    blurRadius: 14, offset: const Offset(0, 6),
+  );
+  static double btnHSmall = 36.h;
+  static double btnH      = 44.h;
 }

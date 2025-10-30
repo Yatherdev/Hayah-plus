@@ -7,7 +7,7 @@ import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/Dialogs/failure_dialog_widget.dart';
 import '../../Widgets/gradiant_scaffold.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
-import '../../Widgets/Dialogs/thanks_dialog_widget.dart';
+import '../../Widgets/Dialogs/welcome_dialog_widget.dart';
 import '../Screens/main_layout.dart';
 import '../../Services/auth_services.dart';
 import 'forgetPassword_page.dart';

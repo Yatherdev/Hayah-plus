@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:io';
 
 class CustomExitDialog extends StatelessWidget {
-  const CustomExitDialog({super.key});
+  final String title;
+  final String message;
+
+  const CustomExitDialog({
+    super.key,
+    this.title = 'تأكيد الخروج',
+    this.message = 'هل أنت متأكد أنك تريد الخروج من التطبيق؟',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -25,20 +31,14 @@ class CustomExitDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'تأكيد الخروج',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'هل أنت متأكد أنك تريد الخروج من التطبيق؟',
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.5,
-              ),
+            Text(
+              message,
+              style: const TextStyle(fontSize: 16, height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -46,7 +46,7 @@ class CustomExitDialog extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.pop(context, false),
+                  onPressed: () => Navigator.pop(context, false), // إلغاء
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
@@ -55,32 +55,21 @@ class CustomExitDialog extends StatelessWidget {
                     ),
                     child: const Text(
                       'إلغاء',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
                 TextButton(
-                  onPressed: () {
-                    Navigator.pop(context, true);
-                    exit(0); // Close the app
-                  },
+                  onPressed: () => Navigator.pop(context, true), // خروج
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade700,
+                      color: Colors.red,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Text(
                       'خروج',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -88,7 +77,10 @@ class CustomExitDialog extends StatelessWidget {
             ),
           ],
         ),
-      ).animate().fadeIn(duration: 300.ms).scale(delay: 100.ms, curve: Curves.easeOut),
+      )
+          .animate()
+          .fadeIn(duration: 300.ms)
+          .scale(delay: 100.ms, curve: Curves.easeOut),
     );
   }
 }

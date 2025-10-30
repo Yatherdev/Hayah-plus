@@ -16,10 +16,11 @@ class GradientScaffold extends StatelessWidget {
     this.gradientColors = const [
       Color(0xFFFFEBEE),
       Color(0xFFEF9A9A),
-      Color(0xFFE57373),
-      Color(0xFFFF4C4C)
+      Color(0xFFFF4C4C),
+      Color(0xFFCC0000)
 
-    ],
+
+  ],
     this.appBar,
     this.floatingActionButton,
   });
@@ -43,8 +44,8 @@ class GradientScaffold extends StatelessWidget {
           gradient: LinearGradient(
             stops: [0.0, 0.3, 0.7, 1.0],
             colors: gradientColors,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
         ),
         child: body,

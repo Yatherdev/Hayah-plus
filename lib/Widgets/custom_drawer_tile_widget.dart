@@ -36,13 +36,13 @@ class CustomDrawerTile extends StatelessWidget {
             color: Colors.white.withOpacity(0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: Colors.white, size: 26),
+          child: Icon(icon, color: Colors.white, size: 20),
         ),
         title: Text(
           label,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: isLogout ? FontWeight.w500 : FontWeight.w400,
           ),
         ),

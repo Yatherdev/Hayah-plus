@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../Utils/custom_color.dart';
 import '../../Utils/dimensions.dart';
+
 
 class RequestInfoText extends StatelessWidget {
   final String label;
@@ -17,50 +19,38 @@ class RequestInfoText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Padding(
       padding: EdgeInsets.symmetric(vertical: Dimensions.spaceXXXS),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // الأيقونة
           if (icon != null) ...[
-            Icon(
-              icon,
-              size: Dimensions.iconSizeXS,
-              color: Colors.grey[500],
-            ),
+            Icon(icon, size: Dimensions.iconSizeXS, color: CustomColors.textSecondary),
             SizedBox(width: Dimensions.spaceS),
           ],
-
-          // المحتوى
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Label و Value في سطر واحد
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '$label: ',
-                        style: TextStyle(
-                          fontSize: Dimensions.fontRegular,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                      TextSpan(
-                        text: value,
-                        style: TextStyle(
-                          fontSize: Dimensions.fontRegular,
-                          fontWeight: FontWeight.w600,
-                          color: valueColor ?? Colors.grey[800],
-                        ),
-                      ),
-                    ],
+            child: RichText(
+              textDirection: TextDirection.rtl,
+              text: TextSpan(children: [
+                TextSpan(
+                  text: '$label: ',
+                  style: TextStyle(
+                    fontSize: Dimensions.fontRegular,
+                    fontWeight: FontWeight.w600,
+                    color: CustomColors.textSecondary,
+                    height: 1.05,
                   ),
                 ),
-              ],
+                TextSpan(
+                  text: value,
+                  style: TextStyle(
+                    fontSize: Dimensions.fontRegular,
+                    fontWeight: FontWeight.w700,
+                    color: valueColor ?? CustomColors.textPrimary,
+                    height: 1.05,
+                  ),
+                ),
+              ]),
             ),
           ),
         ],

@@ -61,84 +61,59 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
     }
   }
 
-  Future<bool> _onWillPop() async {
-    // نفس لوجيكك: لو مفيش رجوع في النافيجيتور اعمله exit dialog
-    final canPop = Navigator.canPop(context);
-    if (canPop) {
-      return true;
-    } else {
-      final confirmExit = await showDialog<bool>(
-        context: context,
-        builder: (context) => const CustomExitDialog(),
-      );
-      return confirmExit ?? false;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (bool didPop, Object? result) async {
-          if (!didPop) {
-            final canPop = await _onWillPop();
-            if (canPop && context.mounted) {
-              Navigator.pop(context);
-            }
-          }
-        },
-        child: Scaffold(
-          resizeToAvoidBottomInset: true,
-          body: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(Dimensions.screenPadding),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    /// رسائل التوعية/التشجيع
-                    const DonationMessagesSection(),
-                    SizedBox(height: Dimensions.sizedBoxH8),
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(Dimensions.screenPadding),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  /// رسائل التوعية/التشجيع
+                  const DonationMessagesSection(),
+                  SizedBox(height: Dimensions.sizedBoxH8),
 
-                    /// اختيار فصيلة الدم
-                    Consumer<SearchProvider>(
-                      builder: (context, searchProvider, _) {
-                        return BloodTypeSelector(
-                          selectedBloodType:
-                          searchProvider.selectedBloodType,
-                          onBloodTypeSelected: searchProvider.setBloodType,
-                        );
-                      },
-                    ),
+                  /// اختيار فصيلة الدم
+                  Consumer<SearchProvider>(
+                    builder: (context, searchProvider, _) {
+                      return BloodTypeSelector(
+                        selectedBloodType:
+                        searchProvider.selectedBloodType,
+                        onBloodTypeSelected: searchProvider.setBloodType,
+                      );
+                    },
+                  ),
 
-                    SizedBox(height: Dimensions.sizedBoxH8),
+                  SizedBox(height: Dimensions.sizedBoxH8),
 
-                    /// كتابة المكان (المحافظة/المركز...)
-                    Consumer<SearchProvider>(
-                      builder: (context, searchProvider, _) {
-                        return SearchTextField(
-                          controller: _searchController,
-                          onChanged: searchProvider.setLocationQuery,
-                        );
-                      },
-                    ),
+                  /// كتابة المكان (المحافظة/المركز...)
+                  Consumer<SearchProvider>(
+                    builder: (context, searchProvider, _) {
+                      return SearchTextField(
+                        controller: _searchController,
+                        onChanged: searchProvider.setLocationQuery,
+                      );
+                    },
+                  ),
 
-                    SizedBox(height: Dimensions.sizedBoxH24),
+                  SizedBox(height: Dimensions.sizedBoxH24),
 
-                    /// زرار "عرض سجل المتبرعين"
-                    Consumer<SearchProvider>(
-                      builder: (context, searchProvider, _) {
-                        return SearchButtonSection(
-                          isSearching: searchProvider.isSearching,
-                          onTap: _onSearchPressed,
-                        );
-                      },
-                    ),
+                  /// زرار "عرض سجل المتبرعين"
+                  Consumer<SearchProvider>(
+                    builder: (context, searchProvider, _) {
+                      return SearchButtonSection(
+                        isSearching: searchProvider.isSearching,
+                        onTap: _onSearchPressed,
+                      );
+                    },
+                  ),
 
-                    SizedBox(height: Dimensions.sizedBoxH8),
-                  ],
-                ),
+                  SizedBox(height: Dimensions.sizedBoxH8),
+                ],
               ),
             ),
           ),
