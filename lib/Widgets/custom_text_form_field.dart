@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hayah/Utils/dimensions.dart';
 
 class CustomTextFormField extends StatefulWidget {
   final TextEditingController controller;
@@ -41,7 +42,15 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         labelText: widget.labelText,
         hintText: widget.hintText,
         prefixIcon: Icon(widget.prefixIcon),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        contentPadding: EdgeInsets.all(Dimensions.textFieldPadding),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
+        ),
+enabledBorder:OutlineInputBorder(
+
+  borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
+
+) ,
         suffixIcon:
             widget.isPassword
                 ? IconButton(

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import '../Utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
@@ -33,7 +34,7 @@ class AppProvider with ChangeNotifier {
   // Load governorates from assets
   Future<void> loadGovernoratesFromAsset() async {
     try {
-      final rawJson = await rootBundle.loadString('Assets/Data/governorates.json');
+      final rawJson = await rootBundle.loadString('assets/data/governorates.json');
       govJson = json.decode(rawJson) as Map<String, dynamic>;
       governorates =
           (govJson!['المحافظات'] as List).map((e) => e['المحافظة'] as String).toList();
@@ -100,7 +101,7 @@ class AppProvider with ChangeNotifier {
   // Set results stream based on blood type and location query (client-side filter)
   void setResultsStreamByQuery(String bloodType, String locationQuery) {
     try {
-      print('🔍 Searching for blood type: $bloodType, location: $locationQuery');
+      AppLogger.d('🔍 Searching for blood type: $bloodType, location: $locationQuery');
       
       selectedBloodType = bloodType;
       
@@ -111,14 +112,14 @@ class AppProvider with ChangeNotifier {
           .eq('blood_type', bloodType);
 
       resultsStream = query.map((rows) {
-        print('📊 Received ${rows.length} users from database');
+        AppLogger.d('📊 Received ${rows.length} users from database');
         
         final allUsers = rows.map((r) {
           try {
             return UserData.fromMap(r);
           } catch (e) {
-            print('❌ Error parsing user data: $e');
-            print('❌ Problematic data: $r');
+            AppLogger.e('❌ Error parsing user data: $e');
+            AppLogger.e('❌ Problematic data: $r');
             return null;
           }
         }).where((user) => user != null).cast<UserData>().toList();
@@ -126,7 +127,7 @@ class AppProvider with ChangeNotifier {
         // ✅ Apply location filter on client side if provided
         if (locationQuery.isNotEmpty) {
           final queryLower = locationQuery.toLowerCase().trim();
-          print('🔍 Applying client-side location filter: $queryLower');
+          AppLogger.d('🔍 Applying client-side location filter: $queryLower');
           
           final filteredUsers = allUsers.where((user) {
             return user.governorate.toLowerCase().contains(queryLower) ||
@@ -134,20 +135,20 @@ class AppProvider with ChangeNotifier {
                 user.village.toLowerCase().contains(queryLower);
           }).toList();
           
-          print('✅ Filtered to ${filteredUsers.length} users by location');
+          AppLogger.d('✅ Filtered to ${filteredUsers.length} users by location');
           return filteredUsers;
         }
 
-        print('✅ Returning ${allUsers.length} users (no location filter)');
+        AppLogger.d('✅ Returning ${allUsers.length} users (no location filter)');
         return allUsers;
       }).handleError((error) {
-        print('❌ Stream error: $error');
+        AppLogger.e('❌ Stream error: $error');
         return <UserData>[];
       });
 
       notifyListeners();
     } catch (e) {
-      print('❌ Error in setResultsStreamByQuery: $e');
+      AppLogger.e('❌ Error in setResultsStreamByQuery: $e');
       resultsStream = Stream.value(<UserData>[]);
       notifyListeners();
     }

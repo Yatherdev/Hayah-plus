@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../Utils/app_logger.dart';
 import '../Model/requests_model.dart';
 import '../Model/user_model.dart';
 import '../Services/supabase_services.dart';
@@ -46,17 +47,17 @@ class RequestProvider with ChangeNotifier {
   String? _activeUserId;
 
   RequestProvider() {
-    debugPrint('🚀 RequestProvider Initialized. Setting up auth listener...');
+    AppLogger.d('🚀 RequestProvider Initialized. Setting up auth listener...');
 
     // Listen to auth state changes ONCE
     _authSubscription = _supabase.auth.onAuthStateChange.listen((authState) {
       final session = authState.session;
-      if (session != null && session.user != null) {
+      if (session != null) {
         final uid = session.user.id;
-        debugPrint('🔑 Auth change: User logged in. Initializing streams for $uid');
+        AppLogger.d('🔑 Auth change: User logged in. Initializing streams for $uid');
         _initializeStreams(uid);
       } else {
-        debugPrint('🔑 Auth change: User logged out. Stopping streams.');
+        AppLogger.d('🔑 Auth change: User logged out. Stopping streams.');
         _stopStreams();
         _activeUserId = null;
         _myRequests = [];
@@ -75,7 +76,7 @@ class RequestProvider with ChangeNotifier {
     // Handle already logged-in user at provider init
     final existingUserId = _currentUserId;
     if (existingUserId != null) {
-      debugPrint(
+      AppLogger.d(
           '🚀 RequestProvider: User $existingUserId found on init. Initializing streams.');
       _initializeStreams(existingUserId);
     }
@@ -90,7 +91,7 @@ class RequestProvider with ChangeNotifier {
     final alreadyActive = _requestsToMeSubscription != null || _myRequestsSubscription != null;
 
     if (sameUser && alreadyActive) {
-      debugPrint('ℹ Streams already active for $userId, skipping re-init.');
+      AppLogger.d('ℹ Streams already active for $userId, skipping re-init.');
       return;
     }
 
@@ -98,7 +99,7 @@ class RequestProvider with ChangeNotifier {
     _stopStreams();
     _activeUserId = userId;
 
-    debugPrint('🔍 Starting to listen for requests TO me (uid: $userId)');
+    AppLogger.d('🔍 Starting to listen for requests TO me (uid: $userId)');
     _requestsToMeSubscription = _supabaseService
         .getRequestsToUser(userId)
         .listen((requests) {
@@ -108,13 +109,13 @@ class RequestProvider with ChangeNotifier {
       }
       notifyListeners();
     }, onError: (error) {
-      debugPrint('❌ Stream error in _requestsToMeSubscription: $error');
+      AppLogger.e('❌ Stream error in _requestsToMeSubscription: $error');
       if (!_requestsToMeController.isClosed) {
         _requestsToMeController.addError(error);
       }
     });
 
-    debugPrint('🔍 Starting to listen for requests FROM me (uid: $userId)');
+    AppLogger.d('🔍 Starting to listen for requests FROM me (uid: $userId)');
     _myRequestsSubscription = _supabaseService
         .getRequestsFromUser(userId)
         .listen((requests) {
@@ -124,7 +125,7 @@ class RequestProvider with ChangeNotifier {
       }
       notifyListeners();
     }, onError: (error) {
-      debugPrint('❌ Stream error in _myRequestsSubscription: $error');
+      AppLogger.e('❌ Stream error in _myRequestsSubscription: $error');
       if (!_myRequestsController.isClosed) {
         _myRequestsController.addError(error);
       }
@@ -135,7 +136,7 @@ class RequestProvider with ChangeNotifier {
   // Stop / cancel realtime streams (but DON'T close controllers here)
   // ---------------------------------
   void _stopStreams() {
-    debugPrint('🛑 Stopping all request streams...');
+    AppLogger.d('🛑 Stopping all request streams...');
 
     _requestsToMeSubscription?.cancel();
     _myRequestsSubscription?.cancel();
@@ -150,13 +151,13 @@ class RequestProvider with ChangeNotifier {
   Stream<List<RequestModel>> getRequestsToMeStream() {
     final uid = _currentUserId;
     if (uid == null) {
-      debugPrint('❌ No current user for getRequestsToMeStream');
+      AppLogger.e('❌ No current user for getRequestsToMeStream');
       return Stream.value(<RequestModel>[]);
     }
 
     // safety net: لو لسبب ما مفيش subscription شغال رجّع نشّطه
     if (_requestsToMeSubscription == null) {
-      debugPrint(
+      AppLogger.d(
           '⚠ getRequestsToMeStream: Subscription was null. Re-initializing.');
       _initializeStreams(uid);
     }
@@ -167,12 +168,12 @@ class RequestProvider with ChangeNotifier {
   Stream<List<RequestModel>> getMyRequestsStream() {
     final uid = _currentUserId;
     if (uid == null) {
-      debugPrint('❌ No current user for getMyRequestsStream');
+      AppLogger.e('❌ No current user for getMyRequestsStream');
       return Stream.value(<RequestModel>[]);
     }
 
     if (_myRequestsSubscription == null) {
-      debugPrint(
+      AppLogger.d(
           '⚠ getMyRequestsStream: Subscription was null. Re-initializing.');
       _initializeStreams(uid);
     }
@@ -188,7 +189,7 @@ class RequestProvider with ChangeNotifier {
     try {
       return await _supabaseService.getUserById(userId);
     } catch (e) {
-      debugPrint('❌ خطأ في جلب بيانات اليوزر: $e');
+      AppLogger.e('❌ خطأ في جلب بيانات اليوزر: $e');
       return null;
     }
   }
@@ -208,7 +209,7 @@ class RequestProvider with ChangeNotifier {
         throw Exception('يجب تسجيل الدخول لإرسال الطلب');
       }
 
-      debugPrint('📤 Sending request from $fromUid to $toUid');
+      AppLogger.d('📤 Sending request from $fromUid to $toUid');
 
       final fromUser = await _supabaseService.getUserById(fromUid);
       if (fromUser == null) {
@@ -243,9 +244,9 @@ class RequestProvider with ChangeNotifier {
       );
 
       await _supabaseService.addRequest(request);
-      debugPrint('✅ تم إرسال الطلب بنجاح');
+      AppLogger.d('✅ تم إرسال الطلب بنجاح');
     } catch (e) {
-      debugPrint('❌ خطأ في إرسال الطلب: $e');
+      AppLogger.e('❌ خطأ في إرسال الطلب: $e');
       errorMessage = e.toString();
       rethrow;
     } finally {
@@ -270,17 +271,17 @@ class RequestProvider with ChangeNotifier {
         throw Exception('يجب تسجيل الدخول لتحديث الحالة');
       }
 
-      debugPrint('🔄 Updating request $requestId to status: $status');
-      debugPrint('📝 From UID: $fromUid, Blood Type: $bloodType');
+      AppLogger.d('🔄 Updating request $requestId to status: $status');
+      AppLogger.d('📝 From UID: $fromUid, Blood Type: $bloodType');
 
       await _supabaseService.updateRequestStatus(
         requestId: requestId,
         status: status,
       );
 
-      debugPrint('✅ تم تحديث حالة الطلب إلى: $status');
+      AppLogger.d('✅ تم تحديث حالة الطلب إلى: $status');
     } catch (e) {
-      debugPrint('❌ خطأ في تحديث الحالة: $e');
+      AppLogger.e('❌ خطأ في تحديث الحالة: $e');
       errorMessage = e.toString();
       rethrow;
     } finally {
@@ -305,7 +306,7 @@ class RequestProvider with ChangeNotifier {
       }
 
       await _supabaseService.deleteRequest(requestId);
-      debugPrint('✅ تم حذف الطلب من قاعدة البيانات');
+      AppLogger.d('✅ تم حذف الطلب من قاعدة البيانات');
 
       // Sync local cached lists + push to controllers so UI updates instantly
       _myRequests.removeWhere((r) => r.id == requestId);
@@ -319,10 +320,10 @@ class RequestProvider with ChangeNotifier {
       }
 
       notifyListeners();
-      debugPrint('✅ تم تحديث القوائم بعد الحذف');
+      AppLogger.d('✅ تم تحديث القوائم بعد الحذف');
     } catch (e) {
       errorMessage = e.toString();
-      debugPrint('❌ خطأ أثناء حذف الطلب: $e');
+      AppLogger.e('❌ خطأ أثناء حذف الطلب: $e');
       rethrow;
     } finally {
       isLoading = false;
@@ -377,12 +378,12 @@ class RequestProvider with ChangeNotifier {
 
   // إعادة تشغيل الـ Streams يدويًا لو احتجت
   void forceRefreshStreams() {
-    debugPrint('🔄 Forcing stream refresh...');
+    AppLogger.d('🔄 Forcing stream refresh...');
     final uid = _currentUserId;
     if (uid != null) {
       _initializeStreams(uid);
     } else {
-      debugPrint('⚠ Cannot force refresh, no user logged in.');
+      AppLogger.d('⚠ Cannot force refresh, no user logged in.');
     }
   }
 
@@ -393,7 +394,7 @@ class RequestProvider with ChangeNotifier {
 
   @override
   void dispose() {
-    debugPrint('🗑 Disposing RequestProvider...');
+    AppLogger.d('🗑 Disposing RequestProvider...');
 
     // أوقف الـ Supabase streams
     _stopStreams();

@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
 import '../../Utils/dimensions.dart';
-import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 import '../../Widgets/empty_request_view.dart';
 import '../../Widgets/requests_widgets/my_requests_card.dart';
 
@@ -46,13 +45,10 @@ class _MyRequestsPageState extends State<MyRequestsPage>
           return const Center(child: CircularProgressIndicator());
         }
         if (snap.hasError) {
-          print('⚠ خطأ في StreamBuilder: ${snap.error}');
+          // Avoid noisy logging in release
           return Center(child: Text('خطأ: ${snap.error}'));
         }
 
-        print(
-          '✅ جلب ${requests.length} طلبات في MyRequestsPage لـ ${current.id}',
-        );
 
         if (requests.isEmpty) {
           return const Center(child: EmptyRequestsView());

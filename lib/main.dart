@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hayah/presentation/Auth/create_new_password.dart';
 import 'package:hayah/presentation/splash/splash_page.dart';
@@ -6,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:app_links/app_links.dart'; // ✅ مكتبة App Links الجديدة
 import 'package:intl/date_symbol_data_local.dart'; // ✅ عشان نهيأ اللغة العربية
+import 'Utils/app_theme.dart';
 
 import 'Provider/app_provider.dart';
 import 'Provider/drawer_provider.dart';
@@ -16,15 +19,23 @@ import 'Provider/search_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.dumpErrorToConsole(details);
+  };
+
   await initializeDateFormatting('ar', null);
 
   await Supabase.initialize(
     url: 'https://ncbldoomeygxtyvwvldb.supabase.co',
     anonKey:
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jYmxkb29tZXlneHR5dnd2bGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1NTQzNTksImV4cCI6MjA3NjEzMDM1OX0.eZ0S8HiO1BD1x4d8uQDAef8UCn70lcZSBpENi0Ipknc',
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jYmxkb29tZXlneHR5dnd2bGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1NTQzNTksImV4cCI6MjA3NjEzMDM1OX0.eZ0S8HiO1BD1x4d8uQDAef8UCn70lcZSBpENi0Ipknc',
   );
 
-  runApp(const MyApp());
+  runZonedGuarded(() {
+    runApp(const MyApp());
+  }, (error, stack) {
+    debugPrint('Uncaught zone error: $error');
+  });
 }
 
 class MyApp extends StatefulWidget {
@@ -44,18 +55,22 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _initDeepLinks() async {
-    _appLinks = AppLinks();
+    try {
+      _appLinks = AppLinks();
 
-    // ✅ أول رابط فتح التطبيق
-    final initialLink = await _appLinks.getInitialLink();
-    if (initialLink != null) {
-      _handleLink(initialLink);
+      final initialLink = await _appLinks.getInitialLink();
+      if (initialLink != null) {
+        _handleLink(initialLink);
+      }
+
+      _appLinks.uriLinkStream.listen((uri) {
+        _handleLink(uri);
+      }, onError: (e, _) {
+        debugPrint('AppLinks stream error: $e');
+      });
+    } catch (e) {
+      debugPrint('AppLinks init failed: $e');
     }
-
-    // ✅ روابط أثناء تشغيل التطبيق
-    _appLinks.uriLinkStream.listen((uri) {
-      _handleLink(uri);
-    });
   }
 
   void _handleLink(Uri uri) {
@@ -103,6 +118,7 @@ class _MyAppState extends State<MyApp> {
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
             home: const SplashScreen(),
           );
         },

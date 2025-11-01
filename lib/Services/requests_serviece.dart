@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../Utils/app_logger.dart';
 import '../Model/requests_model.dart';
 import '../Model/user_model.dart';
 
@@ -21,11 +22,11 @@ class RequestsService {
             .toString(),
       };
 
-      print('📦 Adding request: $safeData');
+      AppLogger.d('📦 Adding request: $safeData');
       await _supabase.from('requests').insert(safeData);
-      print('✅ Request added successfully');
+      AppLogger.d('✅ Request added successfully');
     } catch (e) {
-      print('❌ Error adding request: $e');
+      AppLogger.e('❌ Error adding request: $e');
       rethrow;
     }
   }
@@ -39,7 +40,7 @@ class RequestsService {
     required String status,
   }) async {
     try {
-      print('🔄 Updating request $requestId to status: $status');
+      AppLogger.d('🔄 Updating request $requestId to status: $status');
 
       await _supabase
           .from('requests')
@@ -49,9 +50,9 @@ class RequestsService {
       })
           .eq('id', requestId);
 
-      print('✅ Request status updated successfully');
+      AppLogger.d('✅ Request status updated successfully');
     } catch (e) {
-      print('❌ Error updating request status: $e');
+      AppLogger.e('❌ Error updating request status: $e');
       rethrow;
     }
   }
@@ -67,12 +68,12 @@ class RequestsService {
           .eq('id', requestId);
 
       if (response == null) {
-        print('⚠ لم يتم العثور على الطلب لحذفه');
+        AppLogger.d('⚠ لم يتم العثور على الطلب لحذفه');
       } else {
-        print('✅ تم حذف الطلب بنجاح من قاعدة البيانات');
+        AppLogger.d('✅ تم حذف الطلب بنجاح من قاعدة البيانات');
       }
     } catch (e) {
-      print('❌ خطأ أثناء حذف الطلب: $e');
+      AppLogger.e('❌ خطأ أثناء حذف الطلب: $e');
       rethrow;
     }
   }
@@ -85,7 +86,7 @@ class RequestsService {
       final response = await _supabase.from('requests').select();
       return (response as List).map((e) => RequestModel.fromMap(e)).toList();
     } catch (e) {
-      print('❌ Error getting all requests: $e');
+      AppLogger.e('❌ Error getting all requests: $e');
       return [];
     }
   }
@@ -101,7 +102,7 @@ class RequestsService {
           .eq('blood_type', bloodType);
       return (response as List).map((e) => RequestModel.fromMap(e)).toList();
     } catch (e) {
-      print('❌ Error getting requests by blood type: $e');
+      AppLogger.e('❌ Error getting requests by blood type: $e');
       return [];
     }
   }
