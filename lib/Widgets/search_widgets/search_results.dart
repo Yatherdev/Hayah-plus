@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:hayah/Widgets/search_widgets/user_card.dart';
 import 'package:lottie/lottie.dart';
+
 import '../../../Utils/dimensions.dart';
 import '../../../Model/user_model.dart';
 import 'animated_item_wrapper.dart';
-
 
 class SearchResultsWidget extends StatelessWidget {
   final Stream<List<UserData>>? stream;
@@ -65,26 +65,43 @@ class SearchResultsWidget extends StatelessWidget {
   }
 }
 
+///
+/// Scroll wrapper that ensures vertical centering when content is shorter than viewport.
+///
 class _ScrollableWrapper extends StatelessWidget {
   final Widget child;
   const _ScrollableWrapper({required this.child, super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(
-        decelerationRate: ScrollDecelerationRate.fast,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: Dimensions.spaceXS,
-        vertical: Dimensions.spaceXS,
-      ),
-      child: Center(child: child),
+    final padding = EdgeInsets.symmetric(
+      horizontal: Dimensions.spaceXS,
+      vertical: Dimensions.spaceXS,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // نحسب أقل ارتفاع لازم يكون نفس ارتفاع الشاشة تقريبًا
+        final double minH = (constraints.maxHeight - padding.vertical).toDouble();
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(
+            decelerationRate: ScrollDecelerationRate.fast,
+          ),
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: minH < 0 ? 0 : minH,
+            ),
+            child: Center(child: child),
+          ),
+        );
+      },
     );
   }
 }
-
+///
 /// UI state widgets (empty / loading / error)
+///
 
 class NoSearchStartedWidget extends StatelessWidget {
   const NoSearchStartedWidget({super.key});
@@ -95,7 +112,7 @@ class NoSearchStartedWidget extends StatelessWidget {
       duration: const Duration(milliseconds: 300),
       opacity: 1,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.search,
@@ -124,28 +141,14 @@ class LoadingResultsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: Dimensions.containerL,
-          height: Dimensions.containerM,
-          child: Lottie.asset(
-            'Assets/animations/searchProcessing.json',
-            fit: BoxFit.contain,
-            repeat: true,
-          ),
-        ),
-        SizedBox(height: Dimensions.spaceM),
-        Text(
-          'جاري تحميل النتائج...',
-          style: TextStyle(
-            fontSize: Dimensions.fontRegular,
-            height: 1.3,
-          ),
-        ),
-      ],
+    return SizedBox(
+      width: Dimensions.containerL,
+      height: Dimensions.containerM,
+      child: Lottie.asset(
+        'assets/animations/search_processing.json',
+        fit: BoxFit.contain,
+        repeat: true,
+      ),
     );
   }
 }
@@ -167,12 +170,13 @@ class ErrorResultsWidget extends StatelessWidget {
       scale: 1,
       curve: Curves.easeOutBack,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
             width: Dimensions.containerL,
             height: Dimensions.containerM,
             child: Lottie.asset(
-              'Assets/animations/Error.json',
+              'assets/animations/error.json',
               fit: BoxFit.contain,
               repeat: true,
             ),
@@ -218,6 +222,7 @@ class NoResultsWidget extends StatelessWidget {
       curve: Curves.easeOutQuad,
       offset: const Offset(0, 0),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.search_off_outlined,

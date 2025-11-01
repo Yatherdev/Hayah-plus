@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:hayah/Utils/custom_color.dart';
 import 'package:hayah/Utils/dimensions.dart';
 import 'package:hayah/presentation/Screens/privacy_policy_page.dart';
 import 'package:provider/provider.dart';
@@ -75,17 +76,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
               child: Container(
                 width: Dimensions.containerDrawer,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.red.shade900.withOpacity(0.9),
-                      Colors.red.shade800.withOpacity(0.7),
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
+                  gradient: CustomColors.GRADIENT_DRAWER,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: CustomColors.COLOR_SHADOW,
                       blurRadius: 10,
                       offset: const Offset(2, 0),
                     ),
@@ -99,45 +93,45 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   children: [
                     // Header
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 24,
-                        horizontal: 16,
+                      padding: EdgeInsets.symmetric(
+                        vertical: Dimensions.spaceXL,
+                        horizontal: Dimensions.spaceM,
                       ),
                       child: Column(
                         children: [
                           Container(
-                            width: 80,
-                            height: 80,
+                            width: Dimensions.imageProfile,
+                            height: Dimensions.imageProfile,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                              border: Border.all(color: CustomColors.COLOR_WHITE, width: 2),
                               image: DecorationImage(
-                                image: const AssetImage('Assets/Images/person.png') as ImageProvider,
+                                image: const AssetImage('assets/images/person.png') as ImageProvider,
                                 fit: BoxFit.cover,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.3),
+                                  color: CustomColors.COLOR_SHADOW,
                                   blurRadius: 8,
                                   offset: const Offset(0, 2),
                                 ),
                               ],
                             ),
                           ).animate().fadeIn(duration: 600.ms).scale(delay: 200.ms),
-                          const SizedBox(height: 12),
+                          SizedBox(height: Dimensions.spaceS),
                           Text(
                             '${userData?.firstName ?? ''} ${userData?.secondName ?? ''}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
+                            style: TextStyle(
+                              color: CustomColors.COLOR_WHITE,
+                              fontSize: Dimensions.fontExtraLarge,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.5,
                             ),
                           ).animate().fadeIn(duration: 600.ms, delay: 300.ms),
-                          const SizedBox(height: 4),
+                          SizedBox(height: Dimensions.spaceXXXXS),
                           Text(
                             userData?.phone ?? '',
-                            style: const TextStyle(color: Colors.white70, fontSize: 14),
+                            style: TextStyle(color: Colors.white70, fontSize: Dimensions.fontSmall),
                           ).animate().fadeIn(duration: 600.ms, delay: 400.ms),
                         ],
                       ),
@@ -146,7 +140,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                     // Menu items
                     Expanded(
                       child: ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: EdgeInsets.symmetric(horizontal: Dimensions.spaceXS),
                         children: [
                           CustomDrawerTile(
                             icon: Icons.search_rounded,

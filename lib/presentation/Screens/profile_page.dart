@@ -35,7 +35,7 @@ class ProfilePage extends StatelessWidget {
                 onRefresh: () async => provider.refreshProfile(context),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.all(Dimensions.screenPadding),
+                  padding: EdgeInsets.all(Dimensions.cardPadding),
                   child: Column(
                     children: [
                       ProfileHeader(userData: provider.userData),

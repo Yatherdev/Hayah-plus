@@ -61,7 +61,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: CustomColors.white,
+        backgroundColor: CustomColors.COLOR_WHITE,
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.all(Dimensions.screenPadding),
@@ -83,7 +83,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     return Container(
       padding: EdgeInsets.all(Dimensions.cardPadding),
       decoration: BoxDecoration(
-        color: CustomColors.white,
+        color: CustomColors.COLOR_WHITE,
         borderRadius: BorderRadius.circular(Dimensions.radiusL),
         boxShadow: [Dimensions.shadowLight],
       ),
@@ -94,7 +94,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
             style: TextStyle(
               fontSize: Dimensions.fontLarge,
               fontWeight: FontWeight.bold,
-              color: CustomColors.arterial,
+              color: CustomColors.COLOR_SECONDARY,
             ),
           ),
           const Divider(),
@@ -125,10 +125,10 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
           vertical: Dimensions.spaceXXXS,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? CustomColors.venous:Colors.grey.shade100,
+          color: isSelected ? CustomColors.COLOR_PRIMARY:Colors.grey.shade100,
           borderRadius: BorderRadius.circular(Dimensions.radiusM),
           border: Border.all(
-            color: isSelected ? CustomColors.arterial : Colors.grey.shade300,
+            color: isSelected ? CustomColors.COLOR_PRIMARY : Colors.grey.shade300,
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isSelected ? [Dimensions.shadowMedium] : null,
@@ -137,7 +137,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
           child: Text(
             bloodType,
             style: TextStyle(
-              color: isSelected ? CustomColors.white : Colors.grey.shade800,
+              color: isSelected ? CustomColors.COLOR_WHITE : Colors.grey.shade800,
               fontSize: Dimensions.fontMedium,
               fontWeight: FontWeight.bold,
             ),
@@ -151,7 +151,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     return Container(
       padding: EdgeInsets.all(Dimensions.spaceL),
       decoration: BoxDecoration(
-        gradient: CustomColors.linearGradient,
+        gradient: CustomColors.GRADIENT_DRAWER,
         borderRadius: BorderRadius.circular(Dimensions.radiusXL),
         boxShadow: [Dimensions.shadowStrong],
       ),
@@ -200,12 +200,12 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: CustomColors.white, size: Dimensions.iconS),
+        Icon(icon, color: CustomColors.COLOR_WHITE, size: Dimensions.iconS),
         SizedBox(width: Dimensions.spaceS),
         Text(
           title,
           style: TextStyle(
-            color: CustomColors.white,
+            color: CustomColors.COLOR_WHITE,
             fontSize: Dimensions.fontMedium,
             fontWeight: FontWeight.bold,
           ),
@@ -232,7 +232,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
         vertical: Dimensions.spaceXXXXS,
       ),
       decoration: BoxDecoration(
-        color: CustomColors.white,
+        color: CustomColors.COLOR_WHITE,
         borderRadius: BorderRadius.circular(Dimensions.radiusM),
         boxShadow: [Dimensions.shadowLight],
       ),
@@ -240,7 +240,7 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
         child: Text(
           bloodType,
           style: TextStyle(
-            color: CustomColors.arterial,
+            color: CustomColors.COLOR_SECONDARY,
             fontSize: Dimensions.fontRegular,
             fontWeight: FontWeight.bold,
           ),

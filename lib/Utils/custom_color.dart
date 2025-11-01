@@ -1,65 +1,83 @@
 import 'package:flutter/material.dart';
 
+///====== ألوان الثيم الرئيسية (Theme Core) ======///
 class CustomColors {
-  // ألوانك الأصلية
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color oxygenated = Color(0xFFFF4C4C);
-  static const Color red1 = Color(0xFFFEE2E2);
-  static const Color red2 = Color(0xFFFEC1C1);
-  static const Color red3 = Color(0xFFFFA1A1);
-  static const Color arterial = Color(0xFFB22222);
-  static const Color venous = Color(0xFF8A0303);
-  static const Color clotted = Color(0xFF5C0000);
-  static const Color dried = Color(0xFF3B0A0A);
+  /// اللون الرئيسي - (زر، عناصر بارزة)
+  static const Color COLOR_PRIMARY = Color(0xFFCC0000);
+  /// اللون الثانوي - (زر ثانوي، accent)
+  static const Color COLOR_SECONDARY = Color(0xFFB22222);
+  /// اللون الأسود والأبيض الرئيسيَين
+  static const Color COLOR_WHITE = Color(0xFFFFFFFF);
+  static const Color COLOR_BLACK = Color(0xFF000000);
+  /// خلفية التطبيق (scaffold)
+  static const Color COLOR_BACKGROUND = Color(0xFFF8F8F8);
+  static const Color COLOR_SURFACE = Color(0xFFFFFFFF);
+  /// ألوان شريط التطبيق السفلي
+  static const Color COLOR_NAVBAR_ACTIVE = COLOR_PRIMARY;
+  static const Color COLOR_NAVBAR_INACTIVE = Color(0xFF6B7280);
+  /// شريط التطبيق العلوي (AppBar)
+  static const Color COLOR_APPBAR_BG = COLOR_PRIMARY;
+  static const Color COLOR_APPBAR_TITLE = COLOR_WHITE;
 
-  static const Color mediumRed = Color(0xFFCC0000);
-  static const Color darkRed = Color(0xFF990000);
-  static const Color maroon = Color(0xFF800000);
+  // ====== ألوان النصوص والحدود الأساسية ====== //
+  static const Color COLOR_TEXT_PRIMARY = Color(0xFF1F2937);
+  static const Color COLOR_TEXT_SECONDARY = Color(0xFF6B7280);
+  static const Color COLOR_DIVIDER = Color(0xFFE5E7EB);
+  static const Color COLOR_BORDER = Color(0xFFE0E0E0);
+  static const Color COLOR_LIGHT_GREY = Color(0xFFEEEEEE);
+  static const Color COLOR_DARK_GREY = Color(0xFF333333);
+  static const Color COLOR_SHADOW = Color(0x1A000000);
 
-  static const LinearGradient linearGradient = LinearGradient(
-    colors: [oxygenated, arterial, venous, clotted, dried],
-    begin: Alignment.topLeft, end: Alignment.bottomRight,
+  // ====== حالات (نجاح/تحذير/خطأ) ====== //
+  static const Color COLOR_SUCCESS = Color(0xFF4CAF50);
+  static const Color COLOR_WARNING = Color(0xFFFFC107);
+  static const Color COLOR_ERROR = Color(0xFFE53935);
+  static const Color COLOR_SUCCESS_LIGHT = Color(0xFFD1FAE5);
+  static const Color COLOR_WARNING_LIGHT = Color(0xFFFEF3C7);
+  static const Color COLOR_ERROR_LIGHT = Color(0xFFFEE2E2);
+
+  // ====== ألوان حيادية وإضافية شائعة الاستخدام ====== //
+  static const Color COLOR_NEUTRAL_LIGHT = Color(0xFFF3F4F6);
+
+  // ====== تدرجات أساسية حسب الصفحة ====== //
+  /// تدرج splash/الويدجت المهمة
+  static const LinearGradient GRADIENT_SPLASH = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xFFFFEBEE),
+      Color(0xFFFFCDD2),
+      Color(0xFFEF9A9A),
+      Color(0xFFCC0000),
+    ],
+    stops: [0.0, 0.3, 0.7, 1.0],
   );
-  static const RadialGradient radialGradient = RadialGradient(
-    colors: [oxygenated, arterial, venous, clotted, dried],
-    center: Alignment.center, radius: .8,
-  );
-  static const LinearGradient softRedGradient = LinearGradient(
-    begin: Alignment.topLeft, end: Alignment.bottomRight,
-    colors: [Color(0xFFFF6B6B), Color(0xFFE63946)],
-  );
-  static const LinearGradient darkRedGradient = LinearGradient(
-    begin: Alignment.topCenter, end: Alignment.bottomCenter,
-    colors: [Color(0xFFB22222), Color(0xFF8A0303)],
-  );
-  static const LinearGradient bloodCardGradient = LinearGradient(
-    colors: [oxygenated, arterial, venous],
-    begin: Alignment.topLeft, end: Alignment.bottomRight,
+  /// تدرج الدرج الجانبي
+  static const LinearGradient GRADIENT_DRAWER = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [COLOR_SECONDARY, Color(0xFF8A0303)],
   );
 
-  // عامة
-  static const Color background = Color(0xFFF8F8F8);
-  static const Color lightGrey  = Color(0xFFEEEEEE);
-  static const Color darkGrey   = Color(0xFF333333);
-  static const Color shadow     = Color(0x1A000000);
-
-  // حالات
-  static const Color success = Color(0xFF4CAF50);
-  static const Color warning = Color(0xFFFFC107);
-  static const Color error   = Color(0xFFE53935);
-
-  // إضافات منظمة للاستخدام في النصوص/الهيدر/الحدود
-  static const Color textPrimary   = Color(0xFF1F2937);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color divider       = Color(0xFFE5E7EB);
-
-  static const Color successLight = Color(0xFFD1FAE5);
-  static const Color warningLight = Color(0xFFFEF3C7);
-  static const Color errorLight   = Color(0xFFFEE2E2);
-  static const Color neutralLight = Color(0xFFF3F4F6);
-
-  static const LinearGradient cardHeaderGradient = LinearGradient(
-    begin: Alignment.topLeft, end: Alignment.bottomRight,
-    colors: [neutralLight, white],
+  /// تدرج زر رئيسي إن لزم
+  static const LinearGradient GRADIENT_BUTTON = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [COLOR_PRIMARY, COLOR_SECONDARY],
   );
+
+  /// تدرج كارت أو هيدر إن وجد
+  static const LinearGradient GRADIENT_CARD_HEADER = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [COLOR_NEUTRAL_LIGHT, COLOR_WHITE],
+  );
+
+  // ====== ألوان خاصة للتخصيص (مثلاً لـ Splash أو Drawer Widget) ====== //
+  /// خلفية الدرج (Drawer)
+  static const Color COLOR_DRAWER_BG = Color(0xFF8A0303);
+
+  // ====== Deprecated/غير مستخدم حالياً ====== //
+  /// أي لون غامض أو غير مؤكد الاستخدام يبقى هنا للفحص ثم الحذف
+  static const Color COLOR_LEGACY_RED = Color(0xFFB22222); // احتمال حذف لاحقاً
 }

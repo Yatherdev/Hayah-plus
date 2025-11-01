@@ -15,12 +15,13 @@ class GradientScaffold extends StatelessWidget {
     this.title,
     this.gradientColors = const [
       Color(0xFFFFEBEE),
-      Color(0xFFEF9A9A),
-      Color(0xFFFF4C4C),
-      Color(0xFFCC0000)
+      Color(0xFFFFCDD2),
+      Color(0xFFC44444),
+      Color(0xFFCC2110),
 
 
-  ],
+
+    ],
     this.appBar,
     this.floatingActionButton,
   });

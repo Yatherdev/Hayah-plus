@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hayah/Utils/dimensions.dart';
 import 'package:lottie/lottie.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'; // ✅ بدل فايربيز
@@ -41,9 +42,16 @@ class _SplashScreenState extends State<SplashScreen>
       parent: _controller,
       curve: const Interval(0.5, 1.0, curve: Curves.easeInOut),
     ));
-
-    _controller.forward();
-    _checkAuthentication();
+    // ابدأ بعد الإطار الأول وتأكد من تحميل ملف اللوتي
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await rootBundle.load('assets/animations/blood_drop.json');
+      } catch (_) {}
+      if (mounted) {
+        _controller.forward();
+        _checkAuthentication();
+      }
+    });
   }
 
   @override
@@ -105,8 +113,8 @@ class _SplashScreenState extends State<SplashScreen>
               colors: [
                 Color(0xFFFFEBEE),
                 Color(0xFFFFCDD2),
-                Color(0xFFEF9A9A),
-                Color(0xFFE57373),
+                Color(0xFFC44444),
+                Color(0xFFCC2110),
               ],
               stops: [0.0, 0.3, 0.7, 1.0],
             ),
@@ -123,11 +131,12 @@ class _SplashScreenState extends State<SplashScreen>
                       child: SizedBox(
                         width: Dimensions.containerM,
                         height: Dimensions.containerM,
-                        child: Lottie.asset(
-                          'Assets/animations/BloodDrop.json',
+                        child: RepaintBoundary(child: Lottie.asset(
+                          'assets/animations/blood_drop.json',
                           fit: BoxFit.contain,
                           repeat: true,
-                        ),
+                          frameRate: FrameRate.max,
+                        )),
                       ),
                     );
                   },

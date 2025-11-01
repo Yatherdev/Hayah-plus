@@ -78,7 +78,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
             RequestInfoText(label: "الموقع", value: addressDisplay, icon: Icons.place_outlined),
             RequestInfoText(
               label: "فصيلة الدم", value: widget.request.bloodType,
-              valueColor: CustomColors.oxygenated, icon: Icons.bloodtype_outlined,
+              valueColor: CustomColors.COLOR_SECONDARY, icon: Icons.bloodtype_outlined,
             ),
             SizedBox(height: Dimensions.spaceM),
             _buildActions(),

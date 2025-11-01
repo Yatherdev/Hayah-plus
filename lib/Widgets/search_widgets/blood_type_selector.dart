@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hayah/Utils/custom_color.dart';
 import '../../../Utils/dimensions.dart';
 import '../../../Provider/search_provider.dart';
 
@@ -39,12 +40,12 @@ class BloodTypeSelector extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,
               decoration: BoxDecoration(
-                color: isSelected ? Colors.red : Colors.grey.shade100,
+                color: isSelected ? CustomColors.COLOR_PRIMARY : Colors.grey.shade300,
                 borderRadius: BorderRadius.circular(Dimensions.radiusM),
                 border: Border.all(
                   color: isSelected
                       ? Colors.red.shade700
-                      : Colors.red.withOpacity(.15),
+                      : Colors.grey.shade400,
                   width: Dimensions.cardBorderWidth,
                 ),
                 boxShadow: [

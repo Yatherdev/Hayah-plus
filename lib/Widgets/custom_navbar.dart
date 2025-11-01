@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hayah/Utils/custom_color.dart';
 
 class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -12,8 +13,8 @@ class CustomBottomNav extends StatelessWidget {
       onTap: (i) {
         if (onTap != null) onTap!(i);
       },
-      selectedItemColor: Colors.redAccent,
-      unselectedItemColor: Colors.grey,
+      selectedItemColor: CustomColors.COLOR_NAVBAR_ACTIVE,
+      unselectedItemColor: CustomColors.COLOR_NAVBAR_INACTIVE,
       type: BottomNavigationBarType.fixed,
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.list_alt), label: " طلبات التبرع"),

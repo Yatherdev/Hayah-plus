@@ -20,7 +20,7 @@ class ProfileHeader extends StatelessWidget {
           horizontal: Dimensions.screenPadding,
         ),
         decoration: BoxDecoration(
-          color: CustomColors.mediumRed,
+          color: CustomColors.COLOR_PRIMARY,
           borderRadius: BorderRadius.circular(Dimensions.radiusL),
           boxShadow: [
             BoxShadow(
@@ -35,7 +35,7 @@ class ProfileHeader extends StatelessWidget {
             CircleAvatar(
               radius: Dimensions.sizedBoxH32,
               backgroundImage:
-              const AssetImage('Assets/images/person.png'),
+              const AssetImage('assets/images/person.png'),
             ),
             SizedBox(height: Dimensions.sizedBoxH8),
             Text(

@@ -4,7 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../Provider/profile_provider.dart';
 import '../../../Utils/dimensions.dart';
-import 'last_donate_sheet.dart';
+import '../../../Utils/custom_color.dart';
+// ← عدّل المسار ده لو ملف الشيت في مكان مختلف عندك
+import '../../Widgets/Sheets/last_donate_sheet.dart';
 
 class ProfileInfoSection {
   static List<Widget> buildInfoCards({
@@ -34,7 +36,7 @@ class ProfileInfoSection {
         isDateField: false,
       ),
       ProfileInfoTile(
-        title: "المنطقه",
+        title: "المنطقة",
         fieldKey: 'village',
         icon: Icons.home,
         provider: provider,
@@ -76,6 +78,7 @@ class ProfileInfoTile extends StatelessWidget {
       duration: const Duration(milliseconds: 400),
       child: Card(
         elevation: Dimensions.cardElevation,
+        color: CustomColors.COLOR_WHITE,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Dimensions.cardRadius),
         ),
@@ -85,7 +88,7 @@ class ProfileInfoTile extends StatelessWidget {
             backgroundColor: Colors.red.shade100,
             child: Icon(
               icon,
-              color: Colors.redAccent,
+              color: CustomColors.COLOR_PRIMARY,
               size: Dimensions.iconM,
             ),
           ),
@@ -107,32 +110,56 @@ class ProfileInfoTile extends StatelessWidget {
       BuildContext context,
       TextEditingController controller,
       ) {
-    // لو مش في وضع تعديل: نص ثابت
+    // عرض ثابت لو مش في وضع تعديل
     if (!provider.editMode) {
-      return Text(
-        controller.text.isNotEmpty ? controller.text : 'غير محدد',
-        textAlign: TextAlign.right,
-        style: TextStyle(fontSize: Dimensions.fontRegular),
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 160.w),
+        child: Text(
+          controller.text.isNotEmpty ? controller.text : 'غير محدد',
+          textAlign: TextAlign.right,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: Dimensions.fontRegular),
+        ),
       );
     }
 
-    // في وضع تعديل:
     if (isDateField) {
-      // lastDonate: يفتح BottomSheet
       return _LastDonatePickerButton(
         currentValue: controller.text,
-        onTap: () => LastDonateSheet.show(context, provider),
+        onTap: () async {
+          final picked = await LastDonateSheet.pick(context);
+          if (picked != null && picked.isNotEmpty) {
+            controller.text = picked;
+            provider.notifyListeners();
+          }
+        },
       );
     }
 
-    // الحقول العادية
+    // الحقول النصية العادية
     return SizedBox(
-      width: 140.w,
+      width: 150.w,
       child: TextField(
         controller: controller,
         textAlign: TextAlign.left,
-        decoration: const InputDecoration(
-          border: InputBorder.none,
+        decoration: InputDecoration(
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: Dimensions.textFieldPadding * .8,
+            vertical: 10,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
+            borderSide: BorderSide(color: CustomColors.COLOR_WHITE),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
+            borderSide: const BorderSide(color: CustomColors.COLOR_PRIMARY, width: 1.2),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
+            borderSide: BorderSide(color: CustomColors.COLOR_WHITE),
+          ),
           hintText: 'أدخل القيمة',
         ),
         style: TextStyle(fontSize: Dimensions.textFieldFontSize),
@@ -143,7 +170,7 @@ class ProfileInfoTile extends StatelessWidget {
 
 class _LastDonatePickerButton extends StatelessWidget {
   final String currentValue;
-  final VoidCallback onTap;
+  final Future<void> Function() onTap;
 
   const _LastDonatePickerButton({
     required this.currentValue,
@@ -152,31 +179,38 @@ class _LastDonatePickerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(Dimensions.radiusS),
       onTap: onTap,
       child: Container(
-        width: 140.w,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        width: 150.w,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: Colors.white,
           borderRadius: BorderRadius.circular(Dimensions.radiusS),
-          border: Border.all(color: Colors.grey[300]!),
+          border: Border.all(color: Colors.redAccent.withOpacity(.15)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(.04),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(Icons.arrow_drop_down, color: Colors.grey[600]),
+            Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey[600], size: 20),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
                 currentValue.isNotEmpty ? currentValue : 'اختر التاريخ',
                 textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: Dimensions.fontSmall,
-                  color: currentValue.isNotEmpty
-                      ? Colors.black
-                      : Colors.grey[500],
+                  color: currentValue.isNotEmpty ? Colors.black87 : Colors.grey[500],
+                  fontWeight: FontWeight.w500,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

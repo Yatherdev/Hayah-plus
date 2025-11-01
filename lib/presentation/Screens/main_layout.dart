@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; // ل SystemNavigator.pop()
-import 'package:hayah/Utils/custom_color.dart'; // نفس مسارك الحالي للألوان
 import 'package:provider/provider.dart';
 
 import '../../Services/update_servieces.dart';
@@ -108,8 +107,6 @@ class _MainLayoutState extends State<MainLayout> {
                 child: Scaffold(
                   appBar: AppBar(
                     title: Text(_titleForIndex(appProv.currentIndex)),
-                    centerTitle: true,
-                    backgroundColor: CustomColors.mediumRed,
                     leading: IconButton(
                       icon: Icon(drawerProv.isOpen ? Icons.close : Icons.menu),
                       onPressed: () => drawerProv.toggle(),

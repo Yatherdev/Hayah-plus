@@ -28,7 +28,7 @@ class ThanksDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(height: 80,width: 80,child: Lottie.asset(
-              'Assets/animations/CheckSuccess.json',
+              'assets/animations/check_success.json',
               fit: BoxFit.contain,
             ),),
             const SizedBox(height: 8),

@@ -20,7 +20,7 @@ class SearchResultsPage extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: CustomColors.mediumRed,
+        backgroundColor: CustomColors.COLOR_PRIMARY,
 
         elevation: 2,
         leading: IconButton(

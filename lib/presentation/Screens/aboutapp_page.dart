@@ -56,11 +56,11 @@ class _AboutAppPageState extends State<AboutAppPage>
             size: Dimensions.iconM,
           ),
         ),
-        backgroundColor: CustomColors.mediumRed,
+        backgroundColor: CustomColors.COLOR_PRIMARY,
         title: Text(
           "عن التطبيق",
           style: TextStyle(
-            color: Colors.white,
+            color: CustomColors.COLOR_BLACK,
             fontWeight: FontWeight.bold,
             fontSize: Dimensions.fontLarge,
           ),
@@ -132,7 +132,7 @@ class _AboutAppPageState extends State<AboutAppPage>
                 width: double.infinity,
                 padding: EdgeInsets.all(Dimensions.spaceM),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade700,
+                  color: CustomColors.COLOR_PRIMARY,
                   borderRadius: BorderRadius.circular(Dimensions.radiusM),
                 ),
                 child: Text(

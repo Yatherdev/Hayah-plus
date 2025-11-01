@@ -72,14 +72,14 @@ class _CustomButtonState extends State<CustomButton> with TickerProviderStateMix
           scale: _isAnimating ? _pulseAnimation.value : 1.0,
           child: SizedBox(
             width: double.infinity,
-            height: Dimensions.sizedBoxH55,
+            height: Dimensions.buttonHeight,
             child: GestureDetector(
               onTap: () {
                 _startAnimation();
                 widget.onPressed();
               },
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(Dimensions.radiusM),
+                borderRadius: BorderRadius.circular(Dimensions.buttonRadius),
                 child: ShaderMask(
                   shaderCallback: (Rect bounds) {
                     return LinearGradient(
@@ -87,15 +87,15 @@ class _CustomButtonState extends State<CustomButton> with TickerProviderStateMix
                       end: Alignment.topCenter,
                       stops: [0, _fillAnimation.value],
                       colors: [
-                        Colors.red,
-                        CustomColors.dried.withOpacity(0.1),
+                        CustomColors.COLOR_PRIMARY,
+                        CustomColors.COLOR_BLACK.withOpacity(0.2),
                       ],
                     ).createShader(bounds);
                   },
                   blendMode: BlendMode.srcATop,
                   child: Container(
                     alignment: Alignment.center,
-                    color: Colors.grey.shade200,
+                    color: CustomColors.COLOR_LIGHT_GREY,
                     child: widget.child,
                   ),
                 ),
