@@ -3,142 +3,138 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class Dimensions {
-  static double spaceXXXXS = 2.h;
-  static double spaceXXXS = 4.h;
-  static double spaceXXS = 6.h;
-  static double spaceXS = 8.h;
-  static double spaceS = 12.h;
-  static double spaceM = 16.h;
-  static double spaceL = 24.h;
-  static double spaceXL = 32.h;
-  static double spaceXXL = 48.h;
-  static double spaceXXXL = 70.h;
+  static double get spaceXXXXS => 2.h;
+  static double get spaceXXXS => 4.h;
+  static double get spaceXXS => 6.h;
+  static double get spaceXS => 8.h;
+  static double get spaceS => 12.h;
+  static double get spaceM => 16.h;
+  static double get spaceL => 24.h;
+  static double get spaceXL => 32.h;
+  static double get spaceXXL => 48.h;
+  static double get spaceXXXL => 70.h;
 
-  static double screenPadding = 16.w;
+  static double get screenPadding => 16.w;
 
-  static double fontTiny = 10.sp;
-  static double fontSmall = 12.sp;
-  static double fontRegular = 14.sp;
-  static double fontMedium = 16.sp;
-  static double fontLarge = 18.sp;
-  static double fontExtraLarge = 20.sp;
-  static double fontTitle = 24.sp;
-  static double fontBigTitle = 28.sp;
-  static double fontHero = 32.sp;
+  static double get fontTiny => 10.sp;
+  static double get fontSmall => 12.sp;
+  static double get fontRegular => 14.sp;
+  static double get fontMedium => 16.sp;
+  static double get fontLarge => 18.sp;
+  static double get fontExtraLarge => 20.sp;
+  static double get fontTitle => 24.sp;
+  static double get fontBigTitle => 28.sp;
+  static double get fontHero => 32.sp;
 
-  static double iconSizeXS = 14.w;
-  static double iconXS = 16.w;
-  static double iconS = 20.w;
-  static double iconM = 24.w;
-  static double iconL = 32.w;
-  static double iconXL = 40.w;
+  static double get iconSizeXS => 14.w;
+  static double get iconXS => 16.w;
+  static double get iconS => 20.w;
+  static double get iconM => 24.w;
+  static double get iconL => 32.w;
+  static double get iconXL => 40.w;
 
-  static double containerXS = 60.w;
-  static double containerS = 100.w;
-  static double containerSS = 125.w;
-  static double containerM = 150.w;
-  static double containerL = 200.w;
-  static double containerXL = 300.w;
-  static double containerXXL = 360.w;
-  static double containerDrawer = 240.w;
+  static double get containerXS => 60.w;
+  static double get containerS => 100.w;
+  static double get containerSS => 125.w;
+  static double get containerM => 150.w;
+  static double get containerL => 200.w;
+  static double get containerXL => 300.w;
+  static double get containerXXL => 360.w;
+  static double get containerDrawer => 240.w;
 
-  static double cardElevation = 4;
-  static double cardRadius = 12.r;
-  static double cardPadding = 16.w;
-  static double cardHeight = 40.h;
-  static double innerCardHeight = 40.h;
-  static double cardH40 = 40.h;
-  static double cardH50 = 50.h;
-  static double cardH60 = 60.h;
+  static double get cardPaddingL => 12.0;
 
-  static double imageProfile = 80.w;
-  static double imageThumbnail = 60.w;
-  static double imageBannerHeight = 180.h;
+  static double get cardElevation => 4;
+  static double get cardRadius => 12.r;
+  static double get cardPadding => 6.w;
+  static double get cardHeight => 40.h;
+  static double get innerCardHeight => 40.h;
+  static double get cardH40 => 40.h;
+  static double get cardH50 => 50.h;
+  static double get cardH60 => 60.h;
 
-  static double buttonHeight = 48.h;
-  static double buttonWidth = 200.w;
-  static double buttonRadius = 12.r;
-  static double buttonPadding = 16.w;
-  static double buttonIconSize = 20.w;
+  static double get imageProfile => 80.w;
+  static double get imageThumbnail => 60.w;
+  static double get imageBannerHeight => 180.h;
 
-  static double radiusXS = 6.r;
-  static double radiusS = 8.r;
-  static double radiusM = 12.r;
-  static double radiusL = 16.r;
-  static double radiusXL = 24.r;
+  static double get buttonHeight => 55.h;
+  static double get buttonWidth => 200.w;
+  static double get buttonRadius => 12.r;
+  static double get buttonPadding => 16.w;
+  static double get buttonIconSize => 20.w;
 
-  static double sizedBoxH4 = 4.h;
-  static double sizedBoxH8 = 8.h;
-  static double sizedBoxH16 = 16.h;
-  static double sizedBoxH24 = 24.h;
-  static double sizedBoxH32 = 32.h;
-  static double sizedBoxH55 = 60.h;
+  static double get radiusXS => 6.r;
+  static double get radiusS => 8.r;
+  static double get radiusM => 12.r;
+  static double get radiusL => 16.r;
+  static double get radiusXL => 24.r;
 
-  static double sizedBoxW4 = 4.w;
-  static double sizedBoxW8 = 8.w;
-  static double sizedBoxW16 = 16.w;
-  static double sizedBoxW24 = 24.w;
-  static double sizedBoxW32 = 32.w;
+  static double get sizedBoxH4 => 4.h;
+  static double get sizedBoxH8 => 8.h;
+  static double get sizedBoxH16 => 16.h;
+  static double get sizedBoxH24 => 24.h;
+  static double get sizedBoxH32 => 32.h;
+  static double get sizedBoxH55 => 60.h;
 
-  static double appBarHeight = 56.h;
-  static double appBarIconSize = 24.w;
-  static double appBarTitleSize = 20.sp;
+  static double get sizedBoxW4 => 4.w;
+  static double get sizedBoxW8 => 8.w;
+  static double get sizedBoxW16 => 16.w;
+  static double get sizedBoxW24 => 24.w;
+  static double get sizedBoxW32 => 32.w;
 
-  static double textFieldHeight = 50.h;
-  static double textFieldRadius = 10.r;
-  static double textFieldPadding = 16.w;
-  static double textFieldFontSize = 14.sp;
+  static double get appBarHeight => 56.h;
+  static double get appBarIconSize => 24.w;
+  static double get appBarTitleSize => 20.sp;
 
-  static double bottomNavBarHeight = 60.h;
-  static double bottomNavBarIconSize = 24.w;
-  static double bottomNavBarFontSize = 12.sp;
+  static double get textFieldHeight => 50.h;
+  static double get textFieldRadius => 10.r;
+  static double get textFieldPadding => 12.w;
+  static double get textFieldFontSize => 14.sp;
 
-  static const double cardPaddingg = 12.0;
-  static const double radiusSS = 6.0;
-  static const double radiusMM = 8.0;
-  static const double radiusLL = 12.0;
+  static double get bottomNavBarHeight => 60.h;
+  static double get bottomNavBarIconSize => 24.w;
+  static double get bottomNavBarFontSize => 12.sp;
 
-  static BoxShadow shadowLight = BoxShadow(
+  static BoxShadow get shadowLight => BoxShadow(
     color: Colors.black54,
     blurRadius: 6,
     offset: const Offset(0, 3),
   );
 
-  static BoxShadow shadowMedium = BoxShadow(
+  static BoxShadow get shadowMedium => BoxShadow(
     color: Colors.black87,
     blurRadius: 10,
     offset: const Offset(0, 4),
   );
 
-  static BoxShadow shadowStrong = BoxShadow(
+  static BoxShadow get shadowStrong => BoxShadow(
     color: Colors.black,
     blurRadius: 15,
     offset: const Offset(0, 5),
   );
 
-  static double containerHeightBloodItem = 40.h;
-  static double bloodCardWidth = 50.w;
-  static double bloodCardHeight = 40.h;
+  static double get containerHeightBloodItem => 40.h;
+  static double get bloodCardWidth => 50.w;
+  static double get bloodCardHeight => 40.h;
 
-  static double bloodCircleSize = 46.w;
-  static double actionButtonWidth = 40.w;
-  static double actionButtonHeight = 36.h;
-  static double listItemAnimOffsetY = .08;
-  static Duration listItemAnimDuration = const Duration(milliseconds: 320);
-  static Duration cardPressAnimDuration = const Duration(milliseconds: 120);
-  static Duration hoverAnimDuration = const Duration(milliseconds: 200);
-  static double cardBorderWidth = 1;
-  static double bloodCircleBorderWidth = 1.2;
-  static double actionButtonBorderWidth = 1.2;
+  static double get bloodCircleSize => 46.w;
+  static double get actionButtonWidth => 40.w;
+  static double get actionButtonHeight => 36.h;
+  static double get listItemAnimOffsetY => .08;
+  static Duration get listItemAnimDuration => const Duration(milliseconds: 320);
+  static Duration get cardPressAnimDuration => const Duration(milliseconds: 120);
+  static Duration get hoverAnimDuration => const Duration(milliseconds: 200);
+  static double get cardBorderWidth => 1;
+  static double get bloodCircleBorderWidth => 1.2;
+  static double get actionButtonBorderWidth => 1.2;
 
 
-  // إضافات اختيارية:
-  static Duration fadeSlideDuration = const Duration(milliseconds: 320);
-  static double   listItemOffsetY   = .06;
-  static BoxShadow softCardShadow = BoxShadow(
+  static Duration get fadeSlideDuration => const Duration(milliseconds: 320);
+  static double   get listItemOffsetY   => .06;
+  static BoxShadow get softCardShadow => BoxShadow(
     color: Colors.black.withOpacity(0.05),
     blurRadius: 14, offset: const Offset(0, 6),
   );
-  static double btnHSmall = 36.h;
-  static double btnH      = 44.h;
+  static double get btnHSmall => 36.h;
+  static double get btnH      => 44.h;
 }
