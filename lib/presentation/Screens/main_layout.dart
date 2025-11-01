@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // ل SystemNavigator.pop()
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-
 import '../../Services/update_servieces.dart';
+import '../../Widgets/Dialogs/app_dialog.dart';
+import '../../Widgets/Dialogs/exit_dialog.dart';
+import '../../Widgets/Dialogs/update_dialog.dart';
 import '../../Widgets/custom_drawer.dart';
 import '../../Widgets/custom_navbar.dart';
-import '../../Widgets/Dialogs/update_dialog_widget.dart';
-import '../../Widgets/Dialogs/custom_exit_dialog.dart'; // استدعاء الديالوچ
 import 'donate_search_page.dart';
 import 'requests_page.dart';
 import 'my_requests_page.dart';
@@ -44,14 +44,18 @@ class _MainLayoutState extends State<MainLayout> {
 
       if (isAvailable) {
         _updateChecked = true;
-        showDialog(
-          context: context,
-          barrierDismissible: !isMandatory,
-          builder: (context) => UpdateDialog(
-            newVersion: latestVersion,
-            isMandatory: isMandatory,
-          ),
+
+        // ✅ استخدم الديالوج الموحد
+        final res = await showUpdateDialog(
+          context,
+          releaseNotes: latestVersion.releaseNotes, // تأكد من الاسم الصحيح للحقل
+          isMandatory: isMandatory,
+          androidPackageId: 'com.ahmedyatherdev.hayah', // عدّل
+          iosAppId: '123456789',                        // عدّل
         );
+
+        // لو عايز تتصرف مع النتيجة:
+        // if (res == DialogResult.confirmed) { ... }
       }
     }
   }
@@ -63,35 +67,22 @@ class _MainLayoutState extends State<MainLayout> {
 
     return WillPopScope(
       onWillPop: () async {
-        // 1) لو الدرج مفتوح، اقفله بدل الخروج
         if (drawerProv.isOpen) {
           drawerProv.close();
           return false;
         }
 
-        // 2) اعرض دايلوج الخروج فوق نفس الصفحة
-        final confirmed = await showDialog<bool>(
-          context: context,
-          barrierDismissible: false,
-          barrierColor: Colors.black54,
-          builder: (_) => const CustomExitDialog(
-            title: 'تأكيد الخروج',
-            message: 'هل أنت متأكد أنك تريد الخروج من التطبيق؟',
-          ),
-        ) ?? false;
+        // ✅ استخدم الديالوج الموحد للخروج
+        final result = await showExitDialog(
+          context,
+          title: 'تأكيد الخروج',
+          message: 'هل أنت متأكد أنك تريد الخروج من التطبيق؟',
+        );
 
-        if (confirmed) {
-          // خروج بدون SignOut — الجلسة محفوظة
-          // يقفل/ينزّل التطبيق (حسب نظام التشغيل)
+        if (result == DialogResult.confirmed) {
           SystemNavigator.pop();
-
-          // لو تحب "تنزيل للخلفية" بدل إغلاق:
-          // import 'package:minimize_app/minimize_app.dart';
-          // MinimizeApp.minimizeApp();
         }
-
-        // امنع السلوك الافتراضي مهما كان
-        return false;
+        return false; // نفس سلوكك السابق
       },
       child: Scaffold(
         body: Stack(

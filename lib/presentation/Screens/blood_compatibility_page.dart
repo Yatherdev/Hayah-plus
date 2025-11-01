@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../Utils/custom_color.dart';
-import '../../Widgets/Dialogs/custom_exit_dialog.dart';
+import '../../Widgets/Dialogs/exit_dialog.dart';
 import '../../utils/dimensions.dart';
 
 class BloodCompatibilityPage extends StatefulWidget {

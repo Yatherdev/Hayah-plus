@@ -6,12 +6,13 @@ import '../../Utils/custom_color.dart';
 import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
 import '../../Utils/error_mapper.dart';
+import '../../Widgets/Dialogs/app_dialog.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
-import '../../Widgets/Dialogs/failure_dialog_widget.dart';
+import '../../Widgets/Dialogs/failure_dialog.dart';
 import '../../Widgets/gradiant_scaffold.dart';
-import '../../Widgets/Dialogs/custom_exit_dialog.dart';
-import '../../Widgets/Dialogs/welcome_dialog_widget.dart';
+import '../../Widgets/Dialogs/exit_dialog.dart';
+import '../../Widgets/Dialogs/welcome_dialog.dart';
 import '../../core/app_transition.dart';
 import '../Screens/main_layout.dart';
 import '../../Services/auth_services.dart';
@@ -58,14 +59,19 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
   Future<bool> _onWillPop() async {
-    bool canPop = Navigator.canPop(context);
+    final canPop = Navigator.canPop(context);
     if (canPop) return true;
-    bool? confirmExit = await showDialog<bool>(
-      context: context, builder: (context) => const CustomExitDialog(),
-    );
-    return (confirmExit ?? false);
-  }
 
+    // بدل CustomExitDialog -> استخدم الدالة الجاهزة
+    final result = await showExitDialog(
+      context,
+      title: 'تأكيد الخروج',
+      message: 'هل أنت متأكد أنك تريد الخروج من التطبيق؟',
+    );
+
+    // نخلي النتيجة Boolean زي ما كان قبل كده
+    return result == DialogResult.confirmed;
+  }
   @override
   void dispose() { _emailController.dispose(); _passwordController.dispose(); super.dispose(); }
 

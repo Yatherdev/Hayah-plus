@@ -1,10 +1,67 @@
+import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hayah/Widgets/search_widgets/user_card.dart';
 import 'package:lottie/lottie.dart';
-
 import '../../../Utils/dimensions.dart';
 import '../../../Model/user_model.dart';
+import '../../Utils/custom_toast.dart';
 import 'animated_item_wrapper.dart';
+
+enum _NetworkKind { offline, weak, server, generic }
+
+_NetworkKind _classifyError(Object error) {
+  final msg = error.toString().toLowerCase();
+  if (error is SocketException) return _NetworkKind.offline;
+  if (error is TimeoutException) return _NetworkKind.weak;
+  // دلالات أخطاء خادم شائعة
+  if (msg.contains('500') ||
+      msg.contains('503') ||
+      msg.contains('502') ||
+      msg.contains('gateway') ||
+      msg.contains('server')) {
+    return _NetworkKind.server;
+  }
+  return _NetworkKind.generic;
+}
+
+void _showErrorToast(BuildContext context, Object error, {String? fallback}) {
+  final kind = _classifyError(error);
+  switch (kind) {
+    case _NetworkKind.offline:
+      AnimatedToast.show(
+        context,
+        message: 'لا يوجد اتصال بالإنترنت',
+        type: ToastType.error,
+        duration: const Duration(seconds: 2),
+      );
+      break;
+    case _NetworkKind.weak:
+      AnimatedToast.show(
+        context,
+        message: 'اتصال الإنترنت ضعيف، حاول مجددًا',
+        type: ToastType.warning,
+        duration: const Duration(seconds: 2),
+      );
+      break;
+    case _NetworkKind.server:
+      AnimatedToast.show(
+        context,
+        message: 'مشكلة في الخادم، حاول لاحقًا',
+        type: ToastType.error,
+        duration: const Duration(seconds: 2),
+      );
+      break;
+    case _NetworkKind.generic:
+      AnimatedToast.show(
+        context,
+        message: fallback ?? 'حدث خطأ غير متوقع',
+        type: ToastType.error,
+        duration: const Duration(seconds: 2),
+      );
+      break;
+  }
+}
 
 class SearchResultsWidget extends StatelessWidget {
   final Stream<List<UserData>>? stream;
@@ -23,7 +80,8 @@ class SearchResultsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (stream == null) {
-      return const _ScrollableWrapper(
+      return const _PageBodyWrapper(
+        hasResults: false,
         child: NoSearchStartedWidget(),
       );
     }
@@ -31,23 +89,47 @@ class SearchResultsWidget extends StatelessWidget {
     return StreamBuilder<List<UserData>>(
       stream: stream,
       builder: (context, snapshot) {
-        Widget body;
+        late final Widget body;
+        bool hasResults = false;
 
         if (snapshot.connectionState == ConnectionState.waiting) {
           body = const LoadingResultsWidget();
         } else if (snapshot.hasError) {
+          // توست مختصر للحالة + واجهة خطأ
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _showErrorToast(context, snapshot.error!, fallback: 'تعذر جلب النتائج');
+          });
           body = ErrorResultsWidget(
             error: snapshot.error.toString(),
-            onRetry: onRefresh,
+            onRetry: () {
+              AnimatedToast.show(
+                context,
+                message: 'جارٍ المحاولة مرة أخرى…',
+                type: ToastType.info,
+                duration: const Duration(seconds: 2),
+              );
+              onRefresh();
+            },
           );
         } else {
           final users = snapshot.data ?? [];
-          body = users.isEmpty
-              ? NoResultsWidget(onRetry: onRefresh)
-              : ResultsListWidget(
+          hasResults = users.isNotEmpty;
+          body = hasResults
+              ? ResultsListWidget(
             users: users,
             onCall: onCall,
             onSendRequest: onSendRequest,
+          )
+              : NoResultsWidget(
+            onRetry: () {
+              AnimatedToast.show(
+                context,
+                message: 'جارٍ إعادة البحث…',
+                type: ToastType.info,
+                duration: const Duration(seconds: 2),
+              );
+              onRefresh();
+            },
           );
         }
 
@@ -55,8 +137,9 @@ class SearchResultsWidget extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           switchInCurve: Curves.easeOutQuad,
           switchOutCurve: Curves.easeInQuad,
-          child: _ScrollableWrapper(
-            key: ValueKey(body.runtimeType.toString()),
+          child: _PageBodyWrapper(
+            key: ValueKey('${body.runtimeType}-${hasResults ? "1" : "0"}'),
+            hasResults: hasResults,
             child: body,
           ),
         );
@@ -65,12 +148,15 @@ class SearchResultsWidget extends StatelessWidget {
   }
 }
 
-///
-/// Scroll wrapper that ensures vertical centering when content is shorter than viewport.
-///
-class _ScrollableWrapper extends StatelessWidget {
+class _PageBodyWrapper extends StatelessWidget {
   final Widget child;
-  const _ScrollableWrapper({required this.child, super.key});
+  final bool hasResults;
+
+  const _PageBodyWrapper({
+    required this.child,
+    required this.hasResults,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +165,14 @@ class _ScrollableWrapper extends StatelessWidget {
       vertical: Dimensions.spaceXS,
     );
 
+    if (hasResults) {
+      // بدون ScrollView أو Center: الليست تبدأ من أول الشاشة
+      return Padding(padding: padding, child: child);
+    }
+
+    // حالة “بداية/تحميل/لا نتائج/خطأ” => توسيط رأسي مريح
     return LayoutBuilder(
       builder: (context, constraints) {
-        // نحسب أقل ارتفاع لازم يكون نفس ارتفاع الشاشة تقريبًا
         final double minH = (constraints.maxHeight - padding.vertical).toDouble();
         return SingleChildScrollView(
           physics: const BouncingScrollPhysics(
@@ -99,9 +190,6 @@ class _ScrollableWrapper extends StatelessWidget {
     );
   }
 }
-///
-/// UI state widgets (empty / loading / error)
-///
 
 class NoSearchStartedWidget extends StatelessWidget {
   const NoSearchStartedWidget({super.key});
@@ -278,7 +366,6 @@ class ResultsListWidget extends StatelessWidget {
         decelerationRate: ScrollDecelerationRate.fast,
       ),
       padding: EdgeInsets.zero,
-      shrinkWrap: true,
       itemCount: users.length,
       itemBuilder: (context, index) {
         final user = users[index];

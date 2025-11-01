@@ -12,7 +12,7 @@ import '../../Utils/error_mapper.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/drop_down_form_field.dart'; // AnimatedDropdownFormField (لسه بنستخدمه في باقي الحقول)
 import '../../Widgets/gradiant_scaffold.dart';
-import '../../Widgets/Dialogs/welcome_dialog_widget.dart';
+import '../../Widgets/Dialogs/welcome_dialog.dart';
 import '../../core/app_transition.dart';
 import '../../data/location_loader.dart';
 import '../Screens/main_layout.dart';
@@ -122,15 +122,34 @@ class _UserDataScreenState extends State<UserDataScreen> {
   }
 
   Future<void> _createAccount() async {
-    if (selectedType == null || selectedGovernorate == null || selectedCenter == null || selectedVillage == null || selectedLastDonateIso == null) {
-      AnimatedToast.show(context, message: "يرجى اختيار جميع الحقول المطلوبة.", type: ToastType.warning);
-      return;
-    }
-    if (!_formKey.currentState!.validate()) {
-      AnimatedToast.show(context, message: "تحقق من صحة البيانات المدخلة.", type: ToastType.warning);
+    // منع الضغط المتكرر (اختياري لو عندك _submitting في الحالة)
+    if (mounted && (/* _submitting ?? */ false)) return;
+
+    // ✅ 1) تحقّق الحقول المطلوبة
+    if (selectedType == null ||
+        selectedGovernorate == null ||
+        selectedCenter == null ||
+        selectedVillage == null ||
+        selectedLastDonateIso == null) {
+      AnimatedToast.show(
+        context,
+        message: "يرجى اختيار جميع الحقول المطلوبة.",
+        type: ToastType.warning,
+      );
       return;
     }
 
+    // ✅ 2) تحقّق صحة النموذج
+    if (!_formKey.currentState!.validate()) {
+      AnimatedToast.show(
+        context,
+        message: "تحقق من صحة البيانات المدخلة.",
+        type: ToastType.warning,
+      );
+      return;
+    }
+
+    // ✅ 3) تحقّق هوية المستخدم من Supabase
     String userId = widget.userId;
     final currentUser = _supabase.auth.currentUser;
     if (currentUser != null && currentUser.id.isNotEmpty && currentUser.id != 'uid') {
@@ -139,11 +158,19 @@ class _UserDataScreenState extends State<UserDataScreen> {
 
     final uuidRegex = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
     if (userId.isEmpty || userId == 'uid' || !uuidRegex.hasMatch(userId)) {
-      AnimatedToast.show(context, message: 'خطأ بالمصادقة: معرّف المستخدم غير صالح. أعد تسجيل الدخول.', type: ToastType.error);
+      AnimatedToast.show(
+        context,
+        message: 'خطأ بالمصادقة: معرّف المستخدم غير صالح. أعد تسجيل الدخول.',
+        type: ToastType.error,
+      );
       return;
     }
 
+    // (اختياري) لو عندك متغير تحميل
+    // setState(() => _submitting = true);
+
     try {
+      // ✅ 4) إنشاء البروفايل
       await auth.createProfile(
         uid: userId,
         email: widget.email,
@@ -154,24 +181,41 @@ class _UserDataScreenState extends State<UserDataScreen> {
         governorate: selectedGovernorate!,
         center: selectedCenter!,
         village: selectedVillage!,
-        lastDonate: selectedLastDonateIso, // ✅ ISO فقط
+        lastDonate: selectedLastDonateIso, // ISO-8601 فقط
       );
 
       if (!mounted) return;
-      AnimatedToast.show(context, message: '✅ تم حفظ بياناتك بنجاح.', type: ToastType.success);
+      AnimatedToast.show(
+        context,
+        message: '✅ تم حفظ بياناتك بنجاح.',
+        type: ToastType.success,
+      );
+      showThanksDialog(
+        context,
+        title: 'شكراً لانضمامك ❤',
+        message: 'تم إنشاء حسابك بنجاح.',
+      );
 
-      showDialog(context: context, barrierDismissible: false, builder: (_) => const ThanksDialog());
       await Future.delayed(const Duration(seconds: 2));
       if (!mounted) return;
-      Navigator.pop(context);
-      Navigator.pushReplacement(context, appPageRoute(MainLayout(), transition: AppTransition.fade));
+      Navigator.of(context).pop(); // إغلاق Dialog الشكر
+
+      Navigator.pushReplacement(
+        context,
+        appPageRoute(MainLayout(), transition: AppTransition.fade),
+      );
     } catch (e) {
       try {
         await Supabase.instance.client.functions.invoke('cleanup_user', body: {'uid': userId});
         await Supabase.instance.client.auth.signOut();
       } catch (_) {}
+
       if (!mounted) return;
-      AnimatedToast.show(context, message: friendlyError(e), type: ToastType.error);
+      AnimatedToast.show(
+        context,
+        message: friendlyError(e),
+        type: ToastType.error,
+      );
     }
   }
 

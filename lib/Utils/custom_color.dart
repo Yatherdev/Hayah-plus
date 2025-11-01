@@ -28,6 +28,13 @@ class CustomColors {
   static const Color COLOR_DARK_GREY = Color(0xFF333333);
   static const Color COLOR_SHADOW = Color(0x1A000000);
 
+  // ====== ICONS_COLOR ====== //
+
+  static const Color COLOR_CALL_ICON = Color(0xFF4CAF20);
+  static const Color COLOR_DELETE_ICON = Color(0xFFCC2222);
+
+
+
   // ====== حالات (نجاح/تحذير/خطأ) ====== //
   static const Color COLOR_SUCCESS = Color(0xFF4CAF50);
   static const Color COLOR_WARNING = Color(0xFFFFC107);

@@ -15,7 +15,7 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.icon,
-    this.color = CustomColors.COLOR_SUCCESS,
+    required this.color,
     this.height = 0, // 0 => استخدم Dimensions.btnH
   });
 
@@ -66,9 +66,9 @@ class IconChipButton extends StatelessWidget {
     super.key,
     required this.icon,
     required this.onTap,
-    this.bg = CustomColors.COLOR_WHITE,
-    this.fg = CustomColors.COLOR_TEXT_SECONDARY,
-    this.size = 32,
+    this.bg = CustomColors.COLOR_ERROR_LIGHT,
+    this.fg = CustomColors.COLOR_PRIMARY,
+    this.size = 45,
     this.color
   });
 

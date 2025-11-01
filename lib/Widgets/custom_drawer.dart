@@ -13,8 +13,9 @@ import '../Services/auth_services.dart';
 import '../presentation/Auth/login_page.dart';
 import '../presentation/Screens/aboutapp_page.dart';
 import '../presentation/Screens/main_layout.dart';
+import 'Dialogs/app_dialog.dart';
 import 'custom_drawer_tile_widget.dart';
-import 'Dialogs/custom_exit_dialog.dart'; // Import MainLayout
+import 'Dialogs/exit_dialog.dart'; // Import MainLayout
 
 class CustomDrawer extends StatefulWidget {
   const CustomDrawer({super.key});
@@ -211,29 +212,19 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       icon: Icons.logout_rounded,
                       label: 'تسجيل الخروج',
                       onTap: () async {
-                        // اقفل الدروج أولاً (اختياري)
+                        final drawerProv = Provider.of<DrawerProvider>(context, listen: false);
                         drawerProv.close();
 
-                        // اعرض الديالوچ فوق نفس الصفحة (نفس الـScaffold)
-                        final confirmed = await showDialog<bool>(
-                          context: context,
-                          barrierDismissible: false,               // ما يتقفلش بالضغط خارجاً
-                          barrierColor: Colors.black54,            // نفس النايلون لكن فوق نفس الصفحة
-                          builder: (_) => const CustomExitDialog(  // نفس الويجت بتاعك
-                            // ممكن تخليه قابل لتمرير نصوص لو حبيت
-                          ),
-                        ) ?? false;
+                        // استدعاء الديالوج الموحد
+                        final result = await showExitDialog(context);
 
-                        if (!confirmed) {
-                          // المستخدم ضغط "إلغاء" -> ولا حاجة تتعمل
-                          return;
-                        }
+                        // لو المستخدم ما أكدش الخروج
+                        if (result != DialogResult.confirmed) return;
 
-                        // هنا فقط لو اختار "خروج"
                         try {
                           await Supabase.instance.client.auth.signOut();
-                          if (!context.mounted) return;
 
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
@@ -244,21 +235,22 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           );
 
                           Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(builder: (_) => const LoginScreen()), // غيّرها لصفحة الدخول عندك
+                            MaterialPageRoute(builder: (_) => const LoginScreen()),
                                 (route) => false,
                           );
                         } catch (e) {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('خطأ أثناء تسجيل الخروج')),
+                            const SnackBar(
+                              content: Text('حدث خطأ أثناء تسجيل الخروج'),
+                            ),
                           );
                         }
                       },
                       index: 6,
                       drawerProv: drawerProv,
                       isLogout: true,
-                    ),
-                  ],
+                    ),                  ],
                 ),
               ),
             ),

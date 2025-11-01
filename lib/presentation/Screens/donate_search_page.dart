@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hayah/presentation/Screens/search_results_page.dart';
 import 'package:provider/provider.dart';
 import '../../../Utils/dimensions.dart';
-import '../../../Widgets/Dialogs/custom_exit_dialog.dart';
+import '../../../Widgets/Dialogs/exit_dialog.dart';
 import '../../../Widgets/custom_button.dart';
 import '../../Provider/search_provider.dart';
 import '../../Widgets/search_widgets/blood_type_selector.dart';

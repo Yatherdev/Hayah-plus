@@ -83,6 +83,14 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
     if (widget.request.status == 'pending') {
       return Row(
         children: [
+          Expanded(
+            child: PrimaryButton(
+              label: 'اتصال', icon: Icons.phone,color : CustomColors.COLOR_CALL_ICON, height: Dimensions.btnH,
+              onTap: () => _call(phone),
+            ),
+          ),
+          SizedBox(width: Dimensions.spaceS),
+
           IconChipButton(
             icon: Icons.check, bg: CustomColors.COLOR_SUCCESS_LIGHT, fg: const Color(0xFF065F46),
             onTap: () => provider.updateStatus(
@@ -98,18 +106,11 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
               fromUid: widget.request.fromUid, bloodType: widget.request.bloodType,
             ),
           ),
-          SizedBox(width: Dimensions.spaceS),
-          Expanded(
-            child: PrimaryButton(
-              label: 'اتصال', icon: Icons.phone, color: Colors.blue, height: Dimensions.btnHSmall,
-              onTap: () => _call(phone),
-            ),
-          ),
         ],
       );
     } else {
       return PrimaryButton(
-        label: 'اتصال', icon: Icons.phone, color: Colors.blue, height: Dimensions.btnHSmall,
+        label: 'اتصال', icon: Icons.phone, color : CustomColors.COLOR_CALL_ICON, height: Dimensions.btnH,
         onTap: () => _call(phone),
       );
     }

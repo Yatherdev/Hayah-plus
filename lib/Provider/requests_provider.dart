@@ -229,7 +229,6 @@ class RequestProvider with ChangeNotifier {
         message: message ?? 'طلب تبرع بفصيلة دم $bloodType',
         status: 'pending',
         timestamp: DateTime.now(),
-        // نضمن updatedAt يروح للـ DB ويتقري في بطاقات الـ requests
         updatedAt: DateTime.now(),
         fromName: '${fromUser.firstName} ${fromUser.secondName}',
         fromPhone: fromUser.phone,
