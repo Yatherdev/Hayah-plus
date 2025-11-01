@@ -2,27 +2,19 @@ name: hayah
 description: "Hayah plus is a blood donation app designed to connect donors with those in need quickly and efficiently.
 Users can register as donors, find nearby cases, and communicate directly to help save lives."
 
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: 'none'
 
 version: 1.0.0+1
 
 environment:
   sdk: ^3.9.2
 
-# Dependencies specify other packages that your package needs in order to work.
-# To automatically upgrade your package dependencies to the latest versions
-# consider running `flutter pub upgrade --major-versions`. Alternatively,
-# dependencies can be manually updated by changing the version numbers below to
-# the latest version available on pub.dev. To see which dependencies have newer
-# versions available, run `flutter pub outdated`.
 dependencies:
   flutter:
     sdk: flutter
   curved_labeled_navigation_bar: ^2.0.6
-  lottie: ^3.0.2
-  auth_buttons: ^3.0.3  # Use with the CupertinoIcons class for iOS style icons.
+  lottie: ^3.3.2
   provider: ^6.1.5+1
-  image_picker: ^1.2.0
   url_launcher: ^6.3.2
   flutter_animate : ^4.5.2
   flutter_staggered_animations : ^1.1.1
@@ -30,7 +22,7 @@ dependencies:
   animate_do : ^4.2.0
   visibility_detector: ^0.4.0+2
   http: ^1.5.0
-  font_awesome_flutter: ^10.10.0
+  font_awesome_flutter: ^10.12.0
   cupertino_icons: ^1.0.8
   flutter_screenutil: ^5.9.3
   supabase_flutter: ^2.10.3
@@ -46,7 +38,7 @@ dev_dependencies:
 flutter_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "Assets/Icon/bloodicon.png"
+  image_path: "assets/icon/bloodicon.png"
   flutter_lints: ^5.0.0
 
 
@@ -55,10 +47,17 @@ flutter:
   uses-material-design: true
 
   assets:
-    - Assets/images/
-    - Assets/animations/
-    - Assets/Icon/
-    - Assets/Data/governorates.json
+    - assets/images/
+    - assets/animations/blood_drop.json
+    - assets/animations/check_success.json
+    - assets/animations/error.json
+    - assets/animations/failedSend.json
+    - assets/animations/no_requests_found.json
+    - assets/animations/search_processing.json
+    - assets/animations/success.json
+    - assets/animations/success_send.json
+    - assets/icon/
+    - assets/data/governorates.json
 
   # fonts:
   #   - family: Schyler
