@@ -25,7 +25,7 @@ class RequestInfoText extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: Dimensions.iconSizeXS, color: CustomColors.textSecondary),
+            Icon(icon, size: Dimensions.iconSizeXS, color: CustomColors.COLOR_TEXT_SECONDARY),
             SizedBox(width: Dimensions.spaceS),
           ],
           Expanded(
@@ -37,7 +37,7 @@ class RequestInfoText extends StatelessWidget {
                   style: TextStyle(
                     fontSize: Dimensions.fontRegular,
                     fontWeight: FontWeight.w600,
-                    color: CustomColors.textSecondary,
+                    color: CustomColors.COLOR_TEXT_SECONDARY,
                     height: 1.05,
                   ),
                 ),
@@ -46,7 +46,7 @@ class RequestInfoText extends StatelessWidget {
                   style: TextStyle(
                     fontSize: Dimensions.fontRegular,
                     fontWeight: FontWeight.w700,
-                    color: valueColor ?? CustomColors.textPrimary,
+                    color: valueColor ?? CustomColors.COLOR_TEXT_PRIMARY,
                     height: 1.05,
                   ),
                 ),

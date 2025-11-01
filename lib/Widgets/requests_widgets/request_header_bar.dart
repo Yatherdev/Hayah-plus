@@ -25,7 +25,7 @@ class RequestHeaderBar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [light, CustomColors.white],
+          colors: [light, CustomColors.COLOR_WHITE],
         ),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(Dimensions.radiusL),
@@ -38,7 +38,7 @@ class RequestHeaderBar extends StatelessWidget {
             child: Text(
               rightText,
               style: TextStyle(
-                color: CustomColors.textSecondary,
+                color: CustomColors.COLOR_TEXT_SECONDARY,
                 fontSize: Dimensions.fontSmall,
                 fontWeight: FontWeight.w500,
                 height: 1.05,
@@ -58,12 +58,12 @@ class RequestHeaderBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: Dimensions.iconXS, color: CustomColors.white),
+                Icon(icon, size: Dimensions.iconXS, color: CustomColors.COLOR_WHITE),
                 SizedBox(width: Dimensions.spaceXXS),
                 Text(
                   statusTxt,
                   style: TextStyle(
-                    color: CustomColors.white,
+                    color: CustomColors.COLOR_WHITE,
                     fontSize: Dimensions.fontTiny,
                     fontWeight: FontWeight.w800,
                     height: 1.0,

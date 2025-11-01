@@ -50,7 +50,7 @@ class _SimpleDonationMessagesWidgetState extends State<SimpleDonationMessagesWid
             width: Dimensions.containerXS,
             height: Dimensions.containerXS,
             child: Lottie.asset(
-              'Assets/animations/BloodDrop.json',
+              'assets/animations/blood_drop.json',
               fit: BoxFit.contain,
               repeat: true,
             ),

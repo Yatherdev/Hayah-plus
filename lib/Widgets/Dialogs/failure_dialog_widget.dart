@@ -29,7 +29,7 @@ class FailureDialog extends StatelessWidget {
               height: 80,
               width: 80,
               child: Lottie.asset(
-                'Assets/animations/Error.json',
+                'assets/animations/error.json',
                 fit: BoxFit.contain,
               ),
             ),

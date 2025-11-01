@@ -11,12 +11,13 @@ class EmptyRequestsView extends StatelessWidget {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(
             width: Dimensions.containerM,
             height: Dimensions.containerM,
             child: Lottie.asset(
-              'Assets/animations/noRequestsFound.json',
+              'assets/animations/no_requests_found.json',
               fit: BoxFit.contain,
               repeat: true,
             ),

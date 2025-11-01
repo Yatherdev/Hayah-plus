@@ -62,7 +62,7 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
             RequestInfoText(label: "الموقع", value: addressDisplay, icon: Icons.place_outlined),
             RequestInfoText(
               label: "فصيلة الدم", value: widget.request.bloodType,
-              valueColor: CustomColors.oxygenated, icon: Icons.bloodtype_outlined,
+              valueColor: CustomColors.COLOR_SECONDARY, icon: Icons.bloodtype_outlined,
             ),
             SizedBox(height: Dimensions.spaceM),
             _buildActions(),
@@ -84,7 +84,7 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
       return Row(
         children: [
           IconChipButton(
-            icon: Icons.check, bg: CustomColors.successLight, fg: const Color(0xFF065F46),
+            icon: Icons.check, bg: CustomColors.COLOR_SUCCESS_LIGHT, fg: const Color(0xFF065F46),
             onTap: () => provider.updateStatus(
               requestId: widget.request.id, status: 'accepted',
               fromUid: widget.request.fromUid, bloodType: widget.request.bloodType,
@@ -92,7 +92,7 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
           ),
           SizedBox(width: Dimensions.spaceS),
           IconChipButton(
-            icon: Icons.close, bg: CustomColors.errorLight, fg: const Color(0xFF7F1D1D),
+            icon: Icons.close, bg: CustomColors.COLOR_ERROR_LIGHT, fg: const Color(0xFF7F1D1D),
             onTap: () => provider.updateStatus(
               requestId: widget.request.id, status: 'rejected',
               fromUid: widget.request.fromUid, bloodType: widget.request.bloodType,

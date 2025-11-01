@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'custom_color.dart';
+
 enum ToastType { success, error, warning, info }
 
 class AnimatedToast {
@@ -18,15 +20,15 @@ class AnimatedToast {
     switch (type) {
       case ToastType.success:
         icon = Icons.check_circle_rounded;
-        color = Colors.green;
+        color = CustomColors.COLOR_SUCCESS;
         break;
       case ToastType.error:
         icon = Icons.cancel_rounded;
-        color = Colors.red;
+        color = CustomColors.COLOR_ERROR;
         break;
       case ToastType.warning:
         icon = Icons.warning_amber_rounded;
-        color = Colors.orange;
+        color = CustomColors.COLOR_WARNING;
         break;
       case ToastType.info:
         icon = Icons.info_rounded;
