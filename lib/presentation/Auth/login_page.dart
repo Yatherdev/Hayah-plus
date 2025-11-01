@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:hayah/Widgets/quran_verse_banner.dart';
 import 'package:hayah/presentation/Auth/signup_page1.dart';
+import 'package:lottie/lottie.dart';
 import '../../Utils/custom_color.dart';
+import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
+import '../../Utils/error_mapper.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/Dialogs/failure_dialog_widget.dart';
 import '../../Widgets/gradiant_scaffold.dart';
 import '../../Widgets/Dialogs/custom_exit_dialog.dart';
 import '../../Widgets/Dialogs/welcome_dialog_widget.dart';
+import '../../core/app_transition.dart';
 import '../Screens/main_layout.dart';
 import '../../Services/auth_services.dart';
 import 'forgetPassword_page.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
-
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -26,61 +30,44 @@ class _LoginScreenState extends State<LoginScreen> {
   final AuthService _authService = AuthService();
 
   Future<void> _login() async {
-    if (_formKey.currentState!.validate()) {
-      try {
-        final userData = await _authService.signIn(
-          email: _emailController.text.trim(),
-          password: _passwordController.text.trim(),
-        );
+    if (!_formKey.currentState!.validate()) {
+      AnimatedToast.show(context, message: 'تحقق من صحة البريد وكلمة المرور.', type: ToastType.warning);
+      return;
+    }
 
-        if (userData != null && mounted) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => const ThanksDialog(),
-          );
+    try {
+      final userData = await _authService.signIn(
+        email: _emailController.text.trim(),
+        password: _passwordController.text.trim(),
+      );
 
-          await Future.delayed(const Duration(seconds: 5));
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const MainLayout()),
-          );
-        } else {
-          throw Exception("بيانات تسجيل الدخول غير صحيحة");
-        }
-      } catch (e) {
-        if (mounted) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => FailureDialog(),
-          );
-        }
-        await Future.delayed(const Duration(seconds: 3));
-        if (mounted) Navigator.pop(context);
+      if (userData == null) {
+        throw Exception("بيانات تسجيل الدخول غير صحيحة");
       }
+
+      if (!mounted) return;
+      AnimatedToast.show(context, message: '✅ تم تسجيل الدخول بنجاح.', type: ToastType.success);
+
+      Navigator.pushReplacement(
+        context,
+        appPageRoute(const MainLayout(), transition: AppTransition.scaleFade),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      AnimatedToast.show(context, message: friendlyError(e), type: ToastType.error);
     }
   }
-
   Future<bool> _onWillPop() async {
     bool canPop = Navigator.canPop(context);
-    if (canPop) {
-      return true;
-    } else {
-      bool? confirmExit = await showDialog<bool>(
-        context: context,
-        builder: (context) => const CustomExitDialog(),
-      );
-      return confirmExit ?? false;
-    }
+    if (canPop) return true;
+    bool? confirmExit = await showDialog<bool>(
+      context: context, builder: (context) => const CustomExitDialog(),
+    );
+    return (confirmExit ?? false);
   }
 
   @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
+  void dispose() { _emailController.dispose(); _passwordController.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
@@ -95,16 +82,26 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(height: Dimensions.spaceM),
-                    Image.asset(
-                      'Assets/Icon/bloodicon.png',
-                      height: Dimensions.containerSS,
-                      fit: BoxFit.contain,
+                    Hero(
+                      tag: 'app.logo',
+                      child: SizedBox(
+                        width: Dimensions.containerS,
+                        height: Dimensions.containerS,
+                        child: RepaintBoundary(child: Lottie.asset(
+                          'assets/animations/blood_drop.json',
+                          fit: BoxFit.contain,
+                          repeat: true,
+                          frameRate: FrameRate.max,
+                        )),
+                      ),
                     ),
+                      SizedBox(height: Dimensions.spaceM),
+                    BloodDynamicGradientTextCard(),
                     SizedBox(height: Dimensions.spaceM),
+
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(.7),
@@ -114,16 +111,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         padding: EdgeInsets.all(Dimensions.spaceS),
                         child: Column(
                           children: [
-                            Text(
-                              "تسجيل الدخول",
+                            Text("تسجيل الدخول",
                               style: TextStyle(
+                                color: CustomColors.COLOR_TEXT_PRIMARY,
                                 fontSize: Dimensions.fontBigTitle,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             SizedBox(height: Dimensions.spaceL),
 
-                            /// البريد الإلكتروني
                             CustomTextFormField(
                               controller: _emailController,
                               labelText: 'البريد الإلكتروني',
@@ -136,19 +132,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               padding: Dimensions.textFieldPadding,
                               fontSize: Dimensions.textFieldFontSize,
                               validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'أدخل البريد الإلكتروني';
-                                }
-                                if (!value.contains('@')) {
-                                  return 'يرجى إدخال بريد إلكتروني صالح';
-                                }
+                                if (value == null || value.isEmpty) return 'أدخل البريد الإلكتروني';
+                                if (!value.contains('@')) return 'يرجى إدخال بريد إلكتروني صالح';
                                 return null;
                               },
                             ),
 
                             SizedBox(height: Dimensions.spaceM),
 
-                            /// كلمة المرور
                             CustomTextFormField(
                               controller: _passwordController,
                               labelText: "كلمة المرور",
@@ -161,12 +152,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               padding: Dimensions.textFieldPadding,
                               fontSize: Dimensions.textFieldFontSize,
                               validator: (value) {
-                                if (value == null) {
-                                  return "أدخل كلمة المرور";
-                                }
-                                if (value.length < 8) {
-                                  return 'يجب أن تكون كلمة المرور 8 أحرف على الأقل';
-                                }
+                                if (value == null) return "أدخل كلمة المرور";
+                                if (value.length < 8) return 'يجب أن تكون كلمة المرور 8 أحرف على الأقل';
                                 return null;
                               },
                             ),
@@ -177,29 +164,20 @@ class _LoginScreenState extends State<LoginScreen> {
                               alignment: Alignment.centerRight,
                               child: TextButton(
                                 onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                      ForgetPasswordPage(),
-                                    ),
+                                  Navigator.of(context).push(
+                                    appPageRoute(const ForgetPasswordPage(), transition: AppTransition.slideRight),
                                   );
                                 },
-                                child: Text(
-                                  "هل نسيت كلمة المرور؟",
-                                  style: TextStyle(
-                                    color: CustomColors.darkRed,
-                                    fontSize: Dimensions.fontSmall,
-                                  ),
-                                ),
+                                child: Text("هل نسيت كلمة المرور؟",
+                                    style: TextStyle(color: CustomColors.COLOR_SECONDARY, fontSize: Dimensions.fontSmall)),
                               ),
                             ),
 
                             CustomButton(
                               onPressed: _login,
-                              child: Text(
-                                "تسجيل الدخول",
+                              child: Text("تسجيل الدخول",
                                 style: TextStyle(
+                                  color: CustomColors.COLOR_BLACK,
                                   fontWeight: FontWeight.bold,
                                   fontSize: Dimensions.fontMedium,
                                 ),
@@ -213,32 +191,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     Padding(
                       padding: EdgeInsets.all(Dimensions.spaceS),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            "ليس لديك حساب؟",
-                            style: TextStyle(
-                              color: CustomColors.white,
-                              fontSize: Dimensions.fontRegular,
-                            ),
-                          ),
+                          Text("ليس لديك حساب؟",
+                              style: TextStyle(color: CustomColors.COLOR_WHITE, fontSize: Dimensions.fontRegular)),
                           TextButton(
                             onPressed: () {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (context) => const SignUpScreen(),
-                                ),
+                                appPageRoute(const SignUpScreen(), transition: AppTransition.slideUp),
                               );
                             },
-                            child: Text(
-                              "سجّل الآن",
-                              style: TextStyle(
-                                color: CustomColors.clotted,
-                                fontSize: Dimensions.fontRegular,
-                              ),
-                            ),
+                            child: Text("سجّل الآن",
+                                style: TextStyle(color: CustomColors.COLOR_BLACK, fontSize: Dimensions.fontRegular)),
                           ),
                         ],
                       ),

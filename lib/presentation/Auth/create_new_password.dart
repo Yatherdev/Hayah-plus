@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Utils/dimensions.dart';
 import '../../Widgets/custom_button.dart';
@@ -83,10 +84,18 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(height: Dimensions.sizedBoxH32),
-                Image.asset(
-                  'Assets/Icon/bloodicon.png',
-                  height: Dimensions.containerSS,
-                  fit: BoxFit.contain,
+                Hero(
+                  tag: 'app.logo',
+                  child: SizedBox(
+                    width: Dimensions.containerS,
+                    height: Dimensions.containerS,
+                    child: RepaintBoundary(child: Lottie.asset(
+                      'assets/animations/blood_drop.json',
+                      fit: BoxFit.contain,
+                      repeat: true,
+                      frameRate: FrameRate.max,
+                    )),
+                  ),
                 ),
                 SizedBox(height: Dimensions.sizedBoxH24),
                 Container(

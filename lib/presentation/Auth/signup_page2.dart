@@ -1,15 +1,23 @@
+// lib/presentation/Auth/user_data_screen.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../Services/auth_services.dart';
+import '../../Utils/custom_color.dart';
 import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
+import '../../Utils/error_mapper.dart';
 import '../../Widgets/custom_button.dart';
-import '../../Widgets/custom_text_form_field.dart';
+import '../../Widgets/drop_down_form_field.dart'; // AnimatedDropdownFormField (لسه بنستخدمه في باقي الحقول)
 import '../../Widgets/gradiant_scaffold.dart';
 import '../../Widgets/Dialogs/welcome_dialog_widget.dart';
+import '../../core/app_transition.dart';
 import '../../data/location_loader.dart';
 import '../Screens/main_layout.dart';
+import '../../Widgets/Sheets/last_donate_sheet.dart';
+import '../../Utils/last_donate_util.dart';
 
 class UserDataScreen extends StatefulWidget {
   final String firstName;
@@ -17,6 +25,8 @@ class UserDataScreen extends StatefulWidget {
   final String email;
   final String password;
   final String userId;
+  final String phone; // من صفحة التسجيل
+  final Map<String, dynamic>? preloadedLocationData;
 
   const UserDataScreen({
     super.key,
@@ -25,6 +35,8 @@ class UserDataScreen extends StatefulWidget {
     required this.email,
     required this.password,
     required this.userId,
+    required this.phone,
+    this.preloadedLocationData,
   });
 
   @override
@@ -32,219 +44,204 @@ class UserDataScreen extends StatefulWidget {
 }
 
 class _UserDataScreenState extends State<UserDataScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final _phoneController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
   final _supabase = Supabase.instance.client;
 
   Map<String, dynamic>? locationData;
   String? _errorMessage;
   bool _isLoading = true;
+
   String? selectedGovernorate;
   String? selectedCenter;
   String? selectedVillage;
 
-  final List<String> bloodTypes = [
-    "-B",
-    "+B",
-    "-A",
-    "+A",
-    "+O",
-    "-O",
-    "-AB",
-    "+AB",
-  ];
+  final List<String> bloodTypes = const ["-B","+B","-A","+A","+O","-O","-AB","+AB"];
   String? selectedType;
+
+  String? selectedLastDonateText;
+  String? selectedLastDonateIso;
+
+
   final auth = AuthService();
 
   @override
   void initState() {
     super.initState();
-    _loadLocationDataWithTimeout();
+    if (widget.preloadedLocationData != null) {
+      locationData = widget.preloadedLocationData;
+      _isLoading = false;
+      _errorMessage = null;
+      setState(() {});
+    } else {
+      _loadLocationDataWithTimeout();
+    }
   }
 
   Future<void> _loadLocationDataWithTimeout() async {
     try {
       final rawData = await LocationLoader.loadLocationData().timeout(
         const Duration(seconds: 20),
-        onTimeout: () => throw TimeoutException(
-          'تحميل البيانات استغرق وقتاً طويلاً',
-          const Duration(seconds: 10),
-        ),
+        onTimeout: () => throw TimeoutException('انتهت مهلة تحميل بيانات المناطق'),
       );
 
-      Map<String, dynamic> transformedData = {};
+      final Map<String, dynamic> transformed = {};
       if (rawData.containsKey('المحافظات')) {
         for (var govObj in rawData['المحافظات'] as List<dynamic>) {
-          String govName = govObj['المحافظة'] as String;
-          transformedData[govName] = {
-            'المراكز': govObj['المراكز'] as List<dynamic>,
-          };
+          final govName = govObj['المحافظة'] as String;
+          transformed[govName] = {'المراكز': govObj['المراكز'] as List<dynamic>};
         }
       }
 
-      if (mounted) {
-        setState(() {
-          locationData = transformedData;
-          _isLoading = false;
-          _errorMessage = null;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        locationData = transformed;
+        _isLoading = false;
+        _errorMessage = null;
+      });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'فشل في تحميل البيانات: ${e.toString()}';
-        });
-      }
+      if (!mounted) return;
+      _isLoading = false;
+      _errorMessage = friendlyError(e);
+      setState(() {});
+      AnimatedToast.show(context, message: _errorMessage!, type: ToastType.error);
     }
   }
 
   List<String> get centers {
     if (selectedGovernorate == null || locationData == null) return [];
-    final centersList =
-        locationData![selectedGovernorate]!['المراكز'] as List<dynamic>;
+    final centersList = locationData![selectedGovernorate]!['المراكز'] as List<dynamic>;
     return centersList.map((e) => e['name'] as String).toList();
   }
 
   List<String> get villages {
-    if (selectedGovernorate == null ||
-        selectedCenter == null ||
-        locationData == null)
-      return [];
-    final centersList =
-        locationData![selectedGovernorate]!['المراكز'] as List<dynamic>;
-    final center = centersList.firstWhere(
-      (c) => c['name'] == selectedCenter,
-      orElse: () => null,
-    );
+    if (selectedGovernorate == null || selectedCenter == null || locationData == null) return [];
+    final centersList = locationData![selectedGovernorate]!['المراكز'] as List<dynamic>;
+    final center = centersList.firstWhere((c) => c['name'] == selectedCenter, orElse: () => null);
     if (center == null) return [];
     return List<String>.from(center['القرى'] ?? []);
   }
 
-  String? validatePhone(value) {
-    if (value == null || value.trim().isEmpty) return 'الرجاء إدخال رقم الهاتف';
-    final phone = value.trim();
-    final egyptPhoneRegex = RegExp(r'^(?:\+201|01)[0-2,5]{1}[0-9]{8}$');
-    if (!egyptPhoneRegex.hasMatch(phone)) return 'الرجاء إدخال رقم صحيح';
-    return null;
-  }
-
   Future<void> _createAccount() async {
+    if (selectedType == null || selectedGovernorate == null || selectedCenter == null || selectedVillage == null || selectedLastDonateIso == null) {
+      AnimatedToast.show(context, message: "يرجى اختيار جميع الحقول المطلوبة.", type: ToastType.warning);
+      return;
+    }
+    if (!_formKey.currentState!.validate()) {
+      AnimatedToast.show(context, message: "تحقق من صحة البيانات المدخلة.", type: ToastType.warning);
+      return;
+    }
+
     String userId = widget.userId;
     final currentUser = _supabase.auth.currentUser;
-    if (currentUser != null) {
-      if (currentUser.id.isNotEmpty && currentUser.id != 'uid') {
-        userId = currentUser.id;
-      }
+    if (currentUser != null && currentUser.id.isNotEmpty && currentUser.id != 'uid') {
+      userId = currentUser.id;
     }
 
-    final uuidRegex = RegExp(
-      r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-    );
+    final uuidRegex = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
     if (userId.isEmpty || userId == 'uid' || !uuidRegex.hasMatch(userId)) {
-      AnimatedToast.show(
-        context,
-        message: 'خطأ في نظام المصادقة: UUID غير صالح - يرجى إعادة التسجيل',
-        type: ToastType.error,
-      );
+      AnimatedToast.show(context, message: 'خطأ بالمصادقة: معرّف المستخدم غير صالح. أعد تسجيل الدخول.', type: ToastType.error);
       return;
     }
 
-    if (selectedGovernorate == null ||
-        selectedCenter == null ||
-        selectedVillage == null ||
-        selectedType == null) {
-      AnimatedToast.show(
-        context,
-        message: "يرجى اختيار جميع الحقول",
-        type: ToastType.warning,
+    try {
+      await auth.createProfile(
+        uid: userId,
+        email: widget.email,
+        firstName: widget.firstName,
+        secondName: widget.secondName,
+        phone: widget.phone,
+        bloodType: selectedType!,
+        governorate: selectedGovernorate!,
+        center: selectedCenter!,
+        village: selectedVillage!,
+        lastDonate: selectedLastDonateIso, // ✅ ISO فقط
       );
-      return;
-    }
 
-    if (_formKey.currentState!.validate()) {
+      if (!mounted) return;
+      AnimatedToast.show(context, message: '✅ تم حفظ بياناتك بنجاح.', type: ToastType.success);
+
+      showDialog(context: context, barrierDismissible: false, builder: (_) => const ThanksDialog());
+      await Future.delayed(const Duration(seconds: 2));
+      if (!mounted) return;
+      Navigator.pop(context);
+      Navigator.pushReplacement(context, appPageRoute(MainLayout(), transition: AppTransition.fade));
+    } catch (e) {
       try {
-        await auth.createProfile(
-          uid: userId,
-          email: widget.email,
-          firstName: widget.firstName,
-          secondName: widget.secondName,
-          phone: _phoneController.text.trim(),
-          bloodType: selectedType!,
-          governorate: selectedGovernorate!,
-          center: selectedCenter!,
-          village: selectedVillage!,
-          lastDonate: null,
-        );
-
-        if (mounted) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => const ThanksDialog(),
-          );
-          await Future.delayed(const Duration(seconds: 2));
-          Navigator.pop(context);
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => MainLayout()),
-          );
-        }
-      } catch (e) {
-        print('❌ CreateAccount Error: $e'); // يظهر في الكونسول فقط
-
-        String errorMessage = 'حدث خطأ أثناء إنشاء الحساب.';
-        final errorStr = e.toString().toLowerCase();
-
-        if (errorStr.contains('socketexception')) {
-          errorMessage = 'تأكد من اتصالك بالإنترنت.';
-        } else if (errorStr.contains('duplicate') ||
-            errorStr.contains('unique')) {
-          errorMessage = 'هذا الحساب مسجل بالفعل.';
-        } else if (errorStr.contains('auth')) {
-          errorMessage = 'حدث خطأ في تسجيل الدخول.';
-        } else if (errorStr.contains('uuid') || errorStr.contains('22p02')) {
-          errorMessage = 'معرف المستخدم غير صالح. حاول التسجيل من جديد.';
-        } else if (errorStr.contains('timeoutexception')) {
-          errorMessage = 'الخادم لا يستجيب حالياً. حاول لاحقًا.';
-        } else if (errorStr.contains('network')) {
-          errorMessage = 'الإنترنت غير متصل.';
-        }
-
-        if (mounted) {
-          AnimatedToast.show(
-            context,
-            message: errorMessage,
-            type: ToastType.error,
-          );
-        }
-      }
+        await Supabase.instance.client.functions.invoke('cleanup_user', body: {'uid': userId});
+        await Supabase.instance.client.auth.signOut();
+      } catch (_) {}
+      if (!mounted) return;
+      AnimatedToast.show(context, message: friendlyError(e), type: ToastType.error);
     }
   }
 
-  Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Future<void> _openLastDonateSheet() async {
+    final pickedText = await LastDonateSheet.pick(context);
+    if (pickedText != null && pickedText.isNotEmpty) {
+      final iso = LastDonateUtil.parseRelativeTextToIso(pickedText);
+      setState(() {
+        selectedLastDonateText = pickedText;
+        selectedLastDonateIso = iso;
+      });
     }
+  }
 
-    if (_errorMessage != null) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.error, size: 64, color: Colors.red),
-              const SizedBox(height: 16),
-              Text('خطأ: $_errorMessage'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loadLocationDataWithTimeout,
-                child: const Text('إعادة المحاولة'),
+  Widget _buildLastDonatePicker() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
+            onTap: _openLastDonateSheet,
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
+                border: Border.all(color: CustomColors.COLOR_BLACK),
               ),
-            ],
+              padding: EdgeInsetsDirectional.only(
+                end: Dimensions.textFieldPadding,
+                start: Dimensions.textFieldPadding * .6,
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedLastDonateText ?? 'اختر آخر تبرع',
+                      textAlign: TextAlign.right,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: selectedLastDonateText == null ? Colors.grey[600] : Colors.black,
+                        fontSize: Dimensions.fontRegular,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      );
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_errorMessage != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        AnimatedToast.show(context, message: _errorMessage!, type: ToastType.error);
+        Navigator.of(context).maybePop();
+      });
+      return const Scaffold(body: SizedBox.shrink());
+    }
+    if (_isLoading || locationData == null) {
+      return const Scaffold(body: SizedBox.shrink());
     }
 
     return GradientScaffold(
@@ -257,75 +254,70 @@ class _UserDataScreenState extends State<UserDataScreen> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  Image.asset(
-                    'Assets/Icon/bloodicon.png',
-                    height: Dimensions.containerSS,
+                  Hero(
+                    tag: 'app.logo',
+                    child: SizedBox(
+                      width: Dimensions.containerS,
+                      height: Dimensions.containerS,
+                      child: RepaintBoundary(
+                        child: Lottie.asset(
+                          'assets/animations/blood_drop.json',
+                          fit: BoxFit.contain, repeat: true, frameRate: FrameRate.max,
+                        ),
+                      ),
+                    ),
                   ),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.7),
+                      color: Colors.white.withOpacity(.8),
                       borderRadius: BorderRadius.circular(Dimensions.radiusL),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 18, offset: const Offset(0, 8))],
                     ),
                     child: Padding(
                       padding: EdgeInsets.all(Dimensions.screenPadding),
                       child: Column(
                         children: [
-                          Text(
-                            "أدخل بياناتك",
-                            style: TextStyle(
-                              fontSize: Dimensions.fontHero,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: Dimensions.sizedBoxH24),
+                          Text("أدخل بياناتك",
+                              style: TextStyle(fontSize: Dimensions.fontHero, fontWeight: FontWeight.bold, color: CustomColors.COLOR_BLACK)),
 
-                          // اختيار فصيلة الدم
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisSpacing: Dimensions.sizedBoxW16,
-                                  mainAxisSpacing: Dimensions.sizedBoxH16,
-                                  crossAxisCount: 4,
-                                ),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisSpacing: Dimensions.sizedBoxW8,
+                              mainAxisSpacing: Dimensions.sizedBoxH8,
+                              crossAxisCount: 4,
+                              childAspectRatio: 1.8,
+                            ),
                             itemCount: bloodTypes.length,
                             itemBuilder: (context, index) {
                               final type = bloodTypes[index];
                               final isSelected = selectedType == type;
                               return GestureDetector(
-                                onTap: () =>
-                                    setState(() => selectedType = type),
-                                child: Container(
+                                onTap: () => setState(() => selectedType = type),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeOut,
                                   decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isSelected
-                                        ? Colors.red
-                                        : Colors.grey.shade200,
+                                    color: isSelected ? CustomColors.COLOR_PRIMARY : Colors.grey.shade300,
+                                    borderRadius: BorderRadius.circular(Dimensions.radiusM),
                                     border: Border.all(
-                                      color: isSelected
-                                          ? Colors.red.shade700
-                                          : Colors.red.withOpacity(.4),
-                                      width: 2,
+                                      color: isSelected ? Colors.red.shade700 : Colors.grey.shade400,
+                                      width: Dimensions.cardBorderWidth,
                                     ),
-                                    boxShadow: isSelected
-                                        ? [
-                                            BoxShadow(
-                                              color: Colors.red.withOpacity(
-                                                0.4,
-                                              ),
-                                              blurRadius: 8,
-                                            ),
-                                          ]
-                                        : [],
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: isSelected ? Colors.red.withOpacity(0.25) : Colors.black.withOpacity(0.03),
+                                        blurRadius: isSelected ? 16 : 8,
+                                        offset: Offset(0, isSelected ? 8 : 3),
+                                      ),
+                                    ],
                                   ),
                                   child: Center(
                                     child: Text(
                                       type,
                                       style: TextStyle(
-                                        color: isSelected
-                                            ? Colors.white
-                                            : Colors.black,
+                                        color: isSelected ? Colors.white : Colors.black,
                                         fontSize: Dimensions.fontMedium,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -338,123 +330,91 @@ class _UserDataScreenState extends State<UserDataScreen> {
 
                           SizedBox(height: Dimensions.sizedBoxH24),
 
-                          // Phone
-                          CustomTextFormField(
-                            controller: _phoneController,
-                            labelText: 'رقم الهاتف',
-                            hintText: '01012345678',
-                            prefixIcon: Icons.phone,
-                            isPassword: false,
-                            keyboardType: TextInputType.phone,
-                            validator: validatePhone,
-                            height: Dimensions.textFieldHeight,
-                            borderRadius: Dimensions.textFieldRadius,
-                            padding: Dimensions.textFieldPadding,
-                            fontSize: Dimensions.textFieldFontSize,
-                          ),
-
-                          SizedBox(height: Dimensions.sizedBoxH24),
-
-                          // Governorate
-                          DropdownButtonFormField<String>(
-                            validator: (v) =>
-                                v == null ? "اختر المحافظة" : null,
+                          AnimatedDropdownFormField<String>(
+                            value: selectedGovernorate,
+                            validator: (v) => v == null ? "اختر المحافظة" : null,
+                            hintText: "اختر المحافظة",
+                            items: (locationData?.keys.toList() ?? []),
+                            itemBuilder: (val) => Text(val, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            onChanged: (value) {
+                              setState(() {
+                                selectedGovernorate = value;
+                                selectedCenter = null;
+                                selectedVillage = null;
+                              });
+                            },
+                            itemHeight: 40,
+                            menuMaxHeight: 300,
+                            menuBorderRadius: BorderRadius.circular(Dimensions.radiusL),
+                            textDirection: TextDirection.rtl,
                             decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  Dimensions.radiusM,
-                                ),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.textFieldRadius)),
+                              isDense: true,
+                              suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                              contentPadding: EdgeInsetsDirectional.only(
+                                end: Dimensions.textFieldPadding, start: Dimensions.textFieldPadding * .6, top: 12, bottom: 12,
                               ),
                             ),
-                            hint: const Text("اختر المحافظة"),
-                            initialValue: selectedGovernorate,
-                            items: locationData?.keys
-                                .map(
-                                  (gov) => DropdownMenuItem(
-                                    value: gov,
-                                    child: Text(gov),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) => setState(() {
-                              selectedGovernorate = value;
-                              selectedCenter = null;
-                              selectedVillage = null;
-                            }),
                           ),
 
                           SizedBox(height: Dimensions.sizedBoxH24),
 
-                          // Center
-                          DropdownButtonFormField<String>(
+                          AnimatedDropdownFormField<String>(
+                            value: (centers.contains(selectedCenter ?? '') ? selectedCenter : null),
                             validator: (v) => v == null ? "اختر المركز" : null,
+                            hintText: "اختر المركز",
+                            items: centers,
+                            itemBuilder: (val) => Text(val, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            onChanged: (v) => setState(() { selectedCenter = v; selectedVillage = null; }),
+                            itemHeight: 40,
+                            menuMaxHeight: 300,
+                            menuBorderRadius: BorderRadius.circular(Dimensions.radiusL),
+                            textDirection: TextDirection.rtl,
                             decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  Dimensions.radiusM,
-                                ),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.textFieldRadius)),
+                              isDense: true,
+                              suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                              contentPadding: EdgeInsetsDirectional.only(
+                                end: Dimensions.textFieldPadding, start: Dimensions.textFieldPadding * .6, top: 12, bottom: 12,
                               ),
                             ),
-                            hint: const Text("اختر المركز"),
-                            initialValue: centers.contains(selectedCenter ?? '')
-                                ? selectedCenter
-                                : null,
-                            items: centers
-                                .map(
-                                  (center) => DropdownMenuItem(
-                                    value: center,
-                                    child: Text(center),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) => setState(() {
-                              selectedCenter = value;
-                              selectedVillage = null;
-                            }),
                           ),
 
                           SizedBox(height: Dimensions.sizedBoxH24),
 
-                          // Village
-                          DropdownButtonFormField<String>(
+                          AnimatedDropdownFormField<String>(
+                            value: (villages.contains(selectedVillage ?? '') ? selectedVillage : null),
                             validator: (v) => v == null ? "اختر المنطقة" : null,
+                            hintText: "اختر المنطقة",
+                            items: villages,
+                            itemBuilder: (val) => Text(val, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            onChanged: (v) => setState(() => selectedVillage = v),
+                            itemHeight: 40,
+                            menuMaxHeight: 300,
+                            menuBorderRadius: BorderRadius.circular(Dimensions.radiusL),
+                            textDirection: TextDirection.rtl,
                             decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  Dimensions.radiusM,
-                                ),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.textFieldRadius)),
+                              isDense: true,
+                              suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                              contentPadding: EdgeInsetsDirectional.only(
+                                end: Dimensions.textFieldPadding, start: Dimensions.textFieldPadding * .6, top: 12, bottom: 12,
                               ),
                             ),
-                            hint: const Text("اختر المنطقة"),
-                            initialValue:
-                                villages.contains(selectedVillage ?? '')
-                                ? selectedVillage
-                                : null,
-                            items: villages
-                                .map(
-                                  (village) => DropdownMenuItem(
-                                    value: village,
-                                    child: Text(village),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) =>
-                                setState(() => selectedVillage = value),
                           ),
+
+                          SizedBox(height: Dimensions.sizedBoxH24),
+                          const SizedBox(height: 8),
+                          _buildLastDonatePicker(),
 
                           SizedBox(height: Dimensions.sizedBoxH24),
 
                           CustomButton(
                             onPressed: _createAccount,
-                            child: Text(
-                              "حفظ",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: Dimensions.fontLarge,
-                              ),
-                            ),
+                            child: Text("حفظ", style: TextStyle(fontWeight: FontWeight.bold, fontSize: Dimensions.fontLarge)),
                           ),
-                          SizedBox(height: Dimensions.sizedBoxH24),
+
+                          SizedBox(height: Dimensions.sizedBoxH16),
                         ],
                       ),
                     ),
