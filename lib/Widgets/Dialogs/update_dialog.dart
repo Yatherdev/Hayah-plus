@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io' show Platform;
 import 'app_dialog.dart';
-import 'app_dialog_core.dart';
+import '../../core/app_dialog_core.dart';
 
 Future<DialogResult> showUpdateDialog(
     BuildContext context, {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'app_dialog.dart';
+import '../Widgets/Dialogs/app_dialog.dart';
 
 class AppDialog extends StatelessWidget {
   final AppDialogConfig config;

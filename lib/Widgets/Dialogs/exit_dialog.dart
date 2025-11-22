@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_dialog.dart';
-import 'app_dialog_core.dart';
+import '../../core/app_dialog_core.dart';
 
 Future<DialogResult> showExitDialog(
     BuildContext context, {

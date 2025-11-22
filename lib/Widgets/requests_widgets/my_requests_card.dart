@@ -56,7 +56,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
       setState(() {
         _lastDonateText = userData?.lastDonate != null
             ? formatLastDonateDate(DateTime.tryParse(userData!.lastDonate!))
-            : 'لم يتبرع من قبل';
+            : 'غير محدد';
       });
     } catch (_) {
       if (mounted) setState(() => _lastDonateText = 'غير معروف');
