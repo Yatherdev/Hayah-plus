@@ -3,7 +3,6 @@ class UserData {
   final String firstName;
   final String secondName;
   final String email;
-  final String phone;
   final String bloodType;
   final String governorate;
   final String center;
@@ -17,7 +16,6 @@ class UserData {
     required this.firstName,
     required this.secondName,
     required this.email,
-    required this.phone,
     required this.bloodType,
     required this.governorate,
     required this.center,
@@ -33,7 +31,6 @@ class UserData {
       firstName: data['first_name'] ?? '',
       secondName: data['second_name'] ?? '',
       email: data['email'] ?? '',
-      phone: data['phone'] ?? '',
       bloodType: data['blood_type'] ?? '',
       governorate: data['governorate'] ?? '',
       center: data['center'] ?? '',
@@ -51,7 +48,6 @@ class UserData {
       'first_name': firstName,
       'second_name': secondName,
       'email': email,
-      'phone': phone,
       'blood_type': bloodType,
       'governorate': governorate,
       'center': center,
