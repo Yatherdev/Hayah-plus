@@ -27,7 +27,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _firstNameController = TextEditingController();
   final _secondNameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _phoneController = TextEditingController(); // ← جديد
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
@@ -63,14 +62,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final email = value.trim();
     final emailRegex = RegExp(r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z]{2,})+$");
     if (!emailRegex.hasMatch(email)) return 'صيغة البريد الإلكتروني غير صحيحة';
-    return null;
-  }
-
-  String? _validatePhone(value) {
-    if (value == null || value.trim().isEmpty) return 'الرجاء إدخال رقم الهاتف';
-    final phone = value.trim();
-    final egyptPhoneRegex = RegExp(r'^(?:\+201|01)[0-2,5]{1}[0-9]{8}$');
-    if (!egyptPhoneRegex.hasMatch(phone)) return 'الرجاء إدخال رقم صحيح';
     return null;
   }
 
@@ -128,7 +119,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
             email: _emailController.text.trim(),
             password: _passwordController.text.trim(),
             userId: userId,
-            phone: _phoneController.text.trim(), // ← نمرّر الرقم
             preloadedLocationData: preloaded,
           ),
           transition: AppTransition.slideUp,
@@ -144,7 +134,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   void dispose() {
     _emailController.dispose();
-    _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _firstNameController.dispose();
@@ -246,21 +235,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
 
                           SizedBox(height: Dimensions.spaceM),
-
-                          // رقم الهاتف تحت الإيميل
-                          CustomTextFormField(
-                            controller: _phoneController,
-                            labelText: 'رقم الهاتف',
-                            hintText: '01012345678',
-                            prefixIcon: Icons.phone,
-                            isPassword: false,
-                            keyboardType: TextInputType.phone,
-                            validator: _validatePhone,
-                            height: Dimensions.textFieldHeight,
-                            borderRadius: Dimensions.textFieldRadius,
-                            padding: Dimensions.textFieldPadding,
-                            fontSize: Dimensions.textFieldFontSize,
-                          ),
 
                           SizedBox(height: Dimensions.spaceM),
 

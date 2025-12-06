@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Services/auth_services.dart';
+import '../../Services/notification_service.dart';
 import '../../Utils/custom_color.dart';
 import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
@@ -25,7 +27,6 @@ class UserDataScreen extends StatefulWidget {
   final String email;
   final String password;
   final String userId;
-  final String phone; // من صفحة التسجيل
   final Map<String, dynamic>? preloadedLocationData;
 
   const UserDataScreen({
@@ -35,7 +36,6 @@ class UserDataScreen extends StatefulWidget {
     required this.email,
     required this.password,
     required this.userId,
-    required this.phone,
     this.preloadedLocationData,
   });
 
@@ -176,7 +176,6 @@ class _UserDataScreenState extends State<UserDataScreen> {
         email: widget.email,
         firstName: widget.firstName,
         secondName: widget.secondName,
-        phone: widget.phone,
         bloodType: selectedType!,
         governorate: selectedGovernorate!,
         center: selectedCenter!,
@@ -200,6 +199,10 @@ class _UserDataScreenState extends State<UserDataScreen> {
       if (!mounted) return;
       Navigator.of(context).pop(); // إغلاق Dialog الشكر
 
+      // التحقق من الإشعارات عند أول تسجيل دخول
+      // (سيتم معالجته في MainLayout بعد التحقق من حالة المستخدم)
+
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         appPageRoute(MainLayout(), transition: AppTransition.fade),
