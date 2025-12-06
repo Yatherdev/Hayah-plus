@@ -198,6 +198,9 @@ class RequestProvider with ChangeNotifier {
     required String toUid,
     required String bloodType,
     String? message,
+    String? patientName,
+    String? hospitalName,
+    int bagsCount = 1,
   }) async {
     isLoading = true;
     errorMessage = null;
@@ -231,15 +234,17 @@ class RequestProvider with ChangeNotifier {
         timestamp: DateTime.now(),
         updatedAt: DateTime.now(),
         fromName: '${fromUser.firstName} ${fromUser.secondName}',
-        fromPhone: fromUser.phone,
         fromGovernorate: fromUser.governorate,
         fromCenter: fromUser.center,
         fromVillage: fromUser.village,
         toName: '${toUser.firstName} ${toUser.secondName}',
-        toPhone: toUser.phone,
         toGovernorate: toUser.governorate,
         toCenter: toUser.center,
         toVillage: toUser.village,
+        patientName: patientName,
+        hospitalName: hospitalName,
+        bagsCount: bagsCount,
+        remainingBags: bagsCount,
       );
 
       await _supabaseService.addRequest(request);
