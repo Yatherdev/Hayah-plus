@@ -8,15 +8,17 @@ class RequestModel {
   final DateTime timestamp;
   final DateTime updatedAt; // ✅ جديد
   final String fromName;
-  final String fromPhone;
   final String fromGovernorate;
   final String fromCenter;
   final String fromVillage;
   final String toName;
-  final String toPhone;
   final String toGovernorate;
   final String toCenter;
   final String toVillage;
+  final String? patientName;
+  final String? hospitalName;
+  final int bagsCount;
+  final int remainingBags;
 
   RequestModel({
     required this.id,
@@ -28,15 +30,17 @@ class RequestModel {
     required this.timestamp,
     required this.updatedAt, // ✅ مطلوب
     required this.fromName,
-    required this.fromPhone,
     required this.fromGovernorate,
     required this.fromCenter,
     required this.fromVillage,
     required this.toName,
-    required this.toPhone,
     required this.toGovernorate,
     required this.toCenter,
     required this.toVillage,
+    this.patientName,
+    this.hospitalName,
+    this.bagsCount = 1,
+    this.remainingBags = 1,
   });
 
   /// ✅ بديل fromSnapshot ل Supabase
@@ -57,15 +61,17 @@ class RequestModel {
           ? DateTime.parse(data['timestamp'])
           : DateTime.now()),
       fromName: data['from_name'] ?? '',
-      fromPhone: data['from_phone'] ?? '',
       fromGovernorate: data['from_governorate'] ?? '',
       fromCenter: data['from_center'] ?? '',
       fromVillage: data['from_village'] ?? '',
       toName: data['to_name'] ?? '',
-      toPhone: data['to_phone'] ?? '',
       toGovernorate: data['to_governorate'] ?? '',
       toCenter: data['to_center'] ?? '',
       toVillage: data['to_village'] ?? '',
+      patientName: data['patient_name'],
+      hospitalName: data['hospital_name'],
+      bagsCount: data['bags_count'] ?? 1,
+      remainingBags: data['remaining_bags'] ?? 1,
     );
   }
 
@@ -80,15 +86,17 @@ class RequestModel {
       'timestamp': timestamp.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(), // ✅ جديد
       'from_name': fromName,
-      'from_phone': fromPhone,
       'from_governorate': fromGovernorate,
       'from_center': fromCenter,
       'from_village': fromVillage,
       'to_name': toName,
-      'to_phone': toPhone,
       'to_governorate': toGovernorate,
       'to_center': toCenter,
       'to_village': toVillage,
+      if (patientName != null) 'patient_name': patientName,
+      if (hospitalName != null) 'hospital_name': hospitalName,
+      'bags_count': bagsCount,
+      'remaining_bags': remainingBags,
     };
   }
 }
