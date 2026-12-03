@@ -128,8 +128,9 @@ BEGIN
     END IF;
 
     -- No valid need supplied: join the caller's most recent ACTIVE need
-    -- (pending/accepted). This guarantees one patient need = one group,
-    -- even if the client generated a fresh id for a new search session.
+    -- that matches THIS request's identity (blood type + patient +
+    -- hospital + bags). المستخدم ممكن يكون عنده أكتر من حاجة نشطة
+    -- لفصايل/مرضى مختلفين — لازم كل واحدة تفضل لوحدها.
     IF NOT v_matched THEN
         SELECT r.need_id, r.bags_count
           INTO v_need_id, v_need_bags
@@ -137,12 +138,30 @@ BEGIN
          WHERE r.from_uid = v_from_uid
            AND r.need_id IS NOT NULL
            AND r.status IN ('pending', 'accepted')
+           AND r.blood_type    = COALESCE(NULLIF(p_blood_type, ''), v_to.blood_type)
+           AND r.patient_name  IS NOT DISTINCT FROM p_patient_name
+           AND r.hospital_name IS NOT DISTINCT FROM p_hospital_name
+           AND r.bags_count    = GREATEST(COALESCE(p_bags_count, 1), 1)
          ORDER BY r.timestamp DESC
          LIMIT 1;
         -- Still nothing -> this is a brand-new need; keep the client key.
         IF v_need_id IS NULL THEN
             v_need_id := p_need_id;
         END IF;
+    END IF;
+
+    -- Backfill: أي طلبات قديمة (need_id IS NULL) ليها نفس المفتاح
+    -- الطبيعي تنضم لنفس المجموعة — عشان remaining_bags يتحسب صح.
+    IF v_need_id IS NOT NULL THEN
+        UPDATE public.requests r
+           SET need_id = v_need_id
+         WHERE r.from_uid = v_from_uid
+           AND r.need_id IS NULL
+           AND r.status IN ('pending', 'accepted')
+           AND r.blood_type    = COALESCE(NULLIF(p_blood_type, ''), v_to.blood_type)
+           AND r.patient_name  IS NOT DISTINCT FROM p_patient_name
+           AND r.hospital_name IS NOT DISTINCT FROM p_hospital_name
+           AND r.bags_count    = GREATEST(COALESCE(v_need_bags, p_bags_count, 1), 1);
     END IF;
 
     INSERT INTO public.requests (
@@ -234,9 +253,12 @@ BEGIN
         WHERE r.from_uid = v_req.from_uid
           AND r.status IN ('pending', 'accepted')
           AND (
+              -- نفس مجموعة الـ need_id
               (v_req.need_id IS NOT NULL AND r.need_id = v_req.need_id)
               OR
-              (v_req.need_id IS NULL AND r.need_id IS NULL
+              -- الصفوف القديمة بدون need_id تنضم بالمفتاح الطبيعي
+              -- سواء كان الطلب المقبول نفسه عليه need_id ولا لا
+              (r.need_id IS NULL
                AND r.patient_name  IS NOT DISTINCT FROM v_req.patient_name
                AND r.hospital_name IS NOT DISTINCT FROM v_req.hospital_name
                AND r.blood_type    = v_req.blood_type

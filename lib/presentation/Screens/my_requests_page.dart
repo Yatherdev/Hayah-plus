@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
@@ -70,14 +69,9 @@ class _MyRequestsPageState extends State<MyRequestsPage>
             padding: EdgeInsets.all(Dimensions.spaceS),
             itemCount: needs.length,
             itemBuilder: (context, idx) {
-              final group = needs[idx];
-              // الممثل: أحدث طلب في المجموعة لعرض-data
-              final rep = group.reduce((a, b) =>
-                  a.timestamp.isAfter(b.timestamp) ? a : b);
               return MyRequestCard(
-                request: rep,
-                donorCount: group.length,
-              ).animate().fade(duration: 300.ms).slideY(begin: 0.2, end: 0);
+                requests: needs[idx],
+              );
             },
           ),
         );
