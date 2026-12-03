@@ -93,8 +93,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
       final response = await _supabase.auth.signUp(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
+        emailRedirectTo: 'hayah://auth-callback',
       );
       if (response.user == null) throw Exception('فشل إنشاء الحساب');
+
+      if (response.session == null) {
+        if (!mounted) return;
+        AnimatedToast.show(
+          context,
+          message: 'تم إنشاء الحساب. افتح رابط التأكيد في بريدك ثم سجّل الدخول.',
+          type: ToastType.warning,
+        );
+        return;
+      }
 
       final userId = response.user!.id;
       final uuidRegex = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');

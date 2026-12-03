@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 
-import '../../../Model/user_model.dart';
-import '../../../Utils/dimensions.dart';
-import '../../../Utils/custom_color.dart';
+import 'package:hayah/Model/user_model.dart';
+import 'package:hayah/Utils/dimensions.dart';
+import 'package:hayah/Utils/custom_color.dart';
 
 class ProfileHeader extends StatelessWidget {
   final UserData? userData;

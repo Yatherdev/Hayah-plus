@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hayah/Widgets/search_widgets/user_card.dart';
 import 'package:lottie/lottie.dart';
-import '../../../Utils/dimensions.dart';
-import '../../../Model/user_model.dart';
+import 'package:hayah/Utils/dimensions.dart';
+import 'package:hayah/Model/user_model.dart';
 import '../../Utils/custom_toast.dart';
 import 'animated_item_wrapper.dart';
 
@@ -66,14 +66,12 @@ void _showErrorToast(BuildContext context, Object error, {String? fallback}) {
 class SearchResultsWidget extends StatelessWidget {
   final Stream<List<UserData>>? stream;
   final VoidCallback onRefresh;
-  final ValueChanged<UserData> onCall;
   final ValueChanged<UserData> onSendRequest;
 
   const SearchResultsWidget({
     super.key,
     required this.stream,
     required this.onRefresh,
-    required this.onCall,
     required this.onSendRequest,
   });
 
@@ -117,7 +115,6 @@ class SearchResultsWidget extends StatelessWidget {
           body = hasResults
               ? ResultsListWidget(
             users: users,
-            onCall: onCall,
             onSendRequest: onSendRequest,
           )
               : NoResultsWidget(
@@ -349,13 +346,11 @@ class NoResultsWidget extends StatelessWidget {
 
 class ResultsListWidget extends StatelessWidget {
   final List<UserData> users;
-  final ValueChanged<UserData> onCall;
   final ValueChanged<UserData> onSendRequest;
 
   const ResultsListWidget({
     super.key,
     required this.users,
-    required this.onCall,
     required this.onSendRequest,
   });
 
@@ -375,7 +370,6 @@ class ResultsListWidget extends StatelessWidget {
           delay: animDelay,
           child: UserCardWidget(
             user: user,
-            onCall: () => onCall(user),
             onSendRequest: () => onSendRequest(user),
           ),
         );

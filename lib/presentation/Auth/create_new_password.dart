@@ -1,19 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:lottie/lottie.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../Utils/dimensions.dart';
+import '../../Utils/custom_color.dart';
+import '../../Utils/custom_toast.dart';
+import '../../Utils/error_mapper.dart';
 import '../../Widgets/custom_button.dart';
 import '../../Widgets/custom_text_form_field.dart';
 import '../../Widgets/gradiant_scaffold.dart';
+import '../../Widgets/Dialogs/app_dialog.dart';
+import '../../core/app_dialog_core.dart';
+import '../../core/app_transition.dart';
+import '../Screens/main_layout.dart';
 
 class CreateNewPasswordPage extends StatefulWidget {
   final String email;
-  final String accessToken;
+  final String? authCode;
+  final String? refreshToken;
 
   const CreateNewPasswordPage({
     super.key,
     required this.email,
-    required this.accessToken,
+    this.authCode,
+    this.refreshToken,
   });
 
   @override
@@ -35,54 +45,124 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
   }
 
   Future<void> _resetPassword() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      AnimatedToast.show(
+        context,
+        message: 'تحقق من صحة البيانات المدخلة',
+        type: ToastType.warning,
+      );
+      return;
+    }
 
     setState(() => _loading = true);
+
     try {
       final newPassword = _passwordController.text.trim();
 
-      await supabase.auth.setSession(widget.accessToken);
+      // التحقق من تطابق كلمات المرور
+      if (newPassword != _confirmController.text.trim()) {
+        throw Exception('كلمات المرور غير متطابقة');
+      }
 
+      // التحقق من قوة كلمة المرور
+      if (newPassword.length < 8) {
+        throw Exception('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+      }
+
+      final code = widget.authCode;
+      final refreshToken = widget.refreshToken;
+      if (code != null && code.isNotEmpty) {
+        await supabase.auth.exchangeCodeForSession(code);
+      } else if (refreshToken != null && refreshToken.isNotEmpty) {
+        await supabase.auth.setSession(refreshToken);
+      } else if (supabase.auth.currentSession == null) {
+        throw AuthException('رابط استعادة كلمة المرور غير صالح أو منتهي');
+      }
+
+      // تحديث كلمة المرور
       final response = await supabase.auth.updateUser(
         UserAttributes(password: newPassword),
       );
 
       if (response.user == null) {
-        throw const AuthException('تعذر تحديث كلمة المرور');
+        throw Exception('تعذر تحديث كلمة المرور');
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('✅ تم تغيير كلمة المرور بنجاح'),
-          backgroundColor: Colors.green,
+      if (!mounted) return;
+
+      // عرض AlertDialog بنجاح
+      await showAppDialog(
+        context,
+        config: AppDialogConfig(
+          variant: AppDialogVariant.success,
+          title: 'تم بنجاح',
+          message: 'تم تغيير كلمة المرور بنجاح',
+          icon: Icons.check_circle,
+          iconColor: Colors.green,
         ),
       );
 
-      Navigator.popUntil(context, (route) => route.isFirst);
+      // الانتقال إلى MainLayout
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        appPageRoute(const MainLayout(), transition: AppTransition.fade),
+        (route) => false,
+      );
     } on AuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('❌ خطأ: ${e.message}')),
+      if (!mounted) return;
+      
+      await showAppDialog(
+        context,
+        config: AppDialogConfig(
+          variant: AppDialogVariant.failure,
+          title: 'حدث خطأ',
+          message: friendlyError(e),
+          icon: Icons.error,
+          iconColor: Colors.red,
+        ),
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('حدث خطأ أثناء تغيير كلمة المرور: $e')),
+      if (!mounted) return;
+      
+      // التحقق من الاتصال بالإنترنت
+      final errorMessage = e.toString().toLowerCase();
+      final isNetworkError = errorMessage.contains('network') || 
+                            errorMessage.contains('internet') ||
+                            errorMessage.contains('connection') ||
+                            errorMessage.contains('timeout');
+
+      await showAppDialog(
+        context,
+        config: AppDialogConfig(
+          variant: AppDialogVariant.failure,
+          title: 'حدث خطأ',
+          message: isNetworkError 
+              ? 'تأكد من الإنترنت وجرب تاني'
+              : friendlyError(e),
+          icon: Icons.error,
+          iconColor: Colors.red,
+        ),
       );
     } finally {
-      setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return GradientScaffold(
-      body: Form(
-        key: _formKey,
-        child: Padding(
-          padding: EdgeInsets.all(Dimensions.screenPadding),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: GradientScaffold(
+        body: Form(
+          key: _formKey,
+          child: Padding(
+            padding: EdgeInsets.all(Dimensions.screenPadding),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                 SizedBox(height: Dimensions.sizedBoxH32),
                 Hero(
                   tag: 'app.logo',
@@ -108,17 +188,27 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
                     child: Column(
                       children: [
                         Text(
-                          "Create New Password",
+                          "تغيير كلمة المرور",
                           style: TextStyle(
                             fontSize: Dimensions.fontBigTitle,
                             fontWeight: FontWeight.bold,
+                            color: CustomColors.COLOR_TEXT_PRIMARY,
+                          ),
+                        ),
+                        SizedBox(height: Dimensions.sizedBoxH8),
+                        Text(
+                          "أدخل كلمة المرور الجديدة",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: Dimensions.fontRegular,
+                            color: Colors.grey.shade700,
                           ),
                         ),
                         SizedBox(height: Dimensions.sizedBoxH24),
                         CustomTextFormField(
                           controller: _passwordController,
-                          labelText: 'New Password',
-                          hintText: 'Enter new password',
+                          labelText: 'كلمة المرور الجديدة',
+                          hintText: 'Example123##',
                           prefixIcon: Icons.lock_outline,
                           isPassword: true,
                           keyboardType: TextInputType.visiblePassword,
@@ -128,10 +218,16 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
                           fontSize: Dimensions.textFieldFontSize,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Enter your new password';
+                              return 'أدخل كلمة المرور الجديدة';
                             }
-                            if (value.length < 6) {
-                              return 'Password must be at least 6 characters';
+                            if (value.length < 8) {
+                              return 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+                            }
+                            if (!RegExp(r'[A-Z]').hasMatch(value)) {
+                              return 'كلمة المرور يجب أن تحتوي على حرف كبير واحد على الأقل';
+                            }
+                            if (!RegExp(r'\d').hasMatch(value)) {
+                              return 'كلمة المرور يجب أن تحتوي على رقم واحد على الأقل';
                             }
                             return null;
                           },
@@ -139,8 +235,8 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
                         SizedBox(height: Dimensions.sizedBoxH16),
                         CustomTextFormField(
                           controller: _confirmController,
-                          labelText: 'Confirm Password',
-                          hintText: 'Re-enter password',
+                          labelText: 'تأكيد كلمة المرور',
+                          hintText: 'Example123##',
                           prefixIcon: Icons.lock_outline,
                           isPassword: true,
                           keyboardType: TextInputType.visiblePassword,
@@ -149,30 +245,42 @@ class _CreateNewPasswordPageState extends State<CreateNewPasswordPage> {
                           padding: Dimensions.textFieldPadding,
                           fontSize: Dimensions.textFieldFontSize,
                           validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'أدخل تأكيد كلمة المرور';
+                            }
                             if (value != _passwordController.text) {
-                              return 'Passwords do not match';
+                              return 'كلمة المرور غير متطابقة';
                             }
                             return null;
                           },
                         ),
                         SizedBox(height: Dimensions.sizedBoxH24),
                         CustomButton(
-                          onPressed: _resetPassword,
+                          onPressed: _loading ? () {} : _resetPassword,
                           child: _loading
-                              ? const CircularProgressIndicator()
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
                               : Text(
-                            "Save Password",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: Dimensions.fontLarge,
-                            ),
-                          ),
+                                  "تغيير كلمة المرور",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: Dimensions.fontLarge,
+                                    color: CustomColors.COLOR_BLACK,
+                                  ),
+                                ),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

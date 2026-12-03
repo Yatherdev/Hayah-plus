@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../Provider/search_provider.dart';
 import '../../Utils/custom_color.dart';
+import '../../Utils/dimensions.dart';
 import '../../Widgets/search_widgets/search_results.dart';
 
 class SearchResultsPage extends StatelessWidget {
@@ -39,20 +40,52 @@ class SearchResultsPage extends StatelessWidget {
       ),
       body: Directionality(
         textDirection: TextDirection.rtl,
-        child: Consumer<SearchProvider>(
-          builder: (context, provider, child) {
-            return RefreshIndicator(
-              color: Colors.redAccent,
-              onRefresh: () => provider.doRefresh(context),
-              child: SearchResultsWidget(
-                stream: provider.resultsStream,
-                onRefresh: () => provider.doRefresh(context),
-                onCall: (donor) => provider.callDonor(donor, context),
-                onSendRequest: (donor) =>
-                    provider.requestDonation(donor, context),
+        child: Column(
+          children: [
+            // تحذير التبرع في مراكز رسمية
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(Dimensions.spaceS),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                border: Border(
+                  bottom: BorderSide(color: Colors.orange.shade300, width: 1),
+                ),
               ),
-            );
-          },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: Colors.orange.shade700, size: Dimensions.iconS),
+                  SizedBox(width: Dimensions.spaceXS),
+                  Text(
+                    'التبرع في مراكز نقل الدم الرسمية فقط',
+                    style: TextStyle(
+                      fontSize: Dimensions.fontSmall,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.orange.shade900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // قائمة النتائج
+            Expanded(
+              child: Consumer<SearchProvider>(
+                builder: (context, provider, child) {
+                  return RefreshIndicator(
+                    color: Colors.redAccent,
+                    onRefresh: () => provider.doRefresh(context),
+                    child: SearchResultsWidget(
+                      stream: provider.resultsStream,
+                      onRefresh: () => provider.doRefresh(context),
+                      onSendRequest: (donor) =>
+                          provider.requestDonation(donor, context),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

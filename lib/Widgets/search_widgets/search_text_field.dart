@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../Utils/dimensions.dart';
+import 'package:hayah/Utils/dimensions.dart';
 
 class SearchTextField extends StatelessWidget {
   final TextEditingController controller;

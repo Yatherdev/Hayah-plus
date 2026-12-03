@@ -32,7 +32,7 @@ class SearchButtonSection extends StatelessWidget {
             const Icon(Icons.search),
           SizedBox(width: Dimensions.sizedBoxW8),
           Text(
-            isSearching ? "جاري البحث..." : "عرض سجل المتبرعين",
+            isSearching ? "جاري البحث..." : "بحث",
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: Dimensions.fontMedium,

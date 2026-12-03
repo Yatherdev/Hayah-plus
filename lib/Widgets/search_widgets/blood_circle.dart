@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../Utils/dimensions.dart';
+import 'package:hayah/Utils/dimensions.dart';
 
 class BloodCircle extends StatelessWidget {
   final String bloodType;

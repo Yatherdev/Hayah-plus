@@ -27,19 +27,21 @@ dependencies:
   flutter_screenutil: ^5.9.3
   supabase_flutter: ^2.10.3
   app_links: ^6.4.1
+  flutter_local_notifications: ^17.2.2
+  shared_preferences: ^2.3.2
 
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.4
+  flutter_lints: ^5.0.0
 
 
 flutter_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/icon/bloodicon.png"
-  flutter_lints: ^5.0.0
 
 
 flutter:

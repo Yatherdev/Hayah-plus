@@ -42,6 +42,8 @@ class RequestProvider with ChangeNotifier {
   // Auth state subscription
   // ---------------------------------
   StreamSubscription<AuthState>? _authSubscription;
+  Stream<List<RequestModel>>? _incomingView;
+  Stream<List<RequestModel>>? _outgoingView;
 
   // Track which userId we last initialized for
   String? _activeUserId;
@@ -99,37 +101,84 @@ class RequestProvider with ChangeNotifier {
     _stopStreams();
     _activeUserId = userId;
 
+    _refreshRequestSnapshots(userId);
+
     AppLogger.d('🔍 Starting to listen for requests TO me (uid: $userId)');
     _requestsToMeSubscription = _supabaseService
         .getRequestsToUser(userId)
         .listen((requests) {
-      _requestsToMe = requests;
-      if (!_requestsToMeController.isClosed) {
-        _requestsToMeController.add(requests);
-      }
-      notifyListeners();
+      _publishToMe(requests);
     }, onError: (error) {
       AppLogger.e('❌ Stream error in _requestsToMeSubscription: $error');
-      if (!_requestsToMeController.isClosed) {
-        _requestsToMeController.addError(error);
-      }
     });
 
     AppLogger.d('🔍 Starting to listen for requests FROM me (uid: $userId)');
     _myRequestsSubscription = _supabaseService
         .getRequestsFromUser(userId)
         .listen((requests) {
-      _myRequests = requests;
-      if (!_myRequestsController.isClosed) {
-        _myRequestsController.add(requests);
-      }
-      notifyListeners();
+      _publishFromMe(requests);
     }, onError: (error) {
       AppLogger.e('❌ Stream error in _myRequestsSubscription: $error');
-      if (!_myRequestsController.isClosed) {
-        _myRequestsController.addError(error);
-      }
     });
+  }
+
+  Future<void> _refreshRequestSnapshots(String userId) async {
+    try {
+      final incoming = await _fetchRequests(column: 'to_uid', userId: userId);
+      final outgoing = await _fetchRequests(column: 'from_uid', userId: userId);
+      if (_activeUserId != userId) return;
+      _publishToMe(incoming);
+      _publishFromMe(outgoing);
+    } catch (e) {
+      AppLogger.e('❌ Error loading requests snapshot: $e');
+      if (_activeUserId != userId) return;
+      _publishToMe(_requestsToMe);
+      _publishFromMe(_myRequests);
+    }
+  }
+
+  Future<List<RequestModel>> _fetchRequests({
+    required String column,
+    required String userId,
+  }) async {
+    final response = await _supabase
+        .from('requests')
+        .select()
+        .eq(column, userId)
+        .order('timestamp', ascending: false);
+    final requests = <RequestModel>[];
+    for (final row in response as List) {
+      try {
+        requests.add(RequestModel.fromMap(Map<String, dynamic>.from(row as Map)));
+      } catch (e) {
+        AppLogger.e('❌ Skip unreadable request: $e');
+      }
+    }
+    return requests;
+  }
+
+  void _publishToMe(List<RequestModel> requests) {
+    _requestsToMe = requests;
+    if (!_requestsToMeController.isClosed) {
+      _requestsToMeController.add(List<RequestModel>.from(requests));
+    }
+    notifyListeners();
+  }
+
+  void _publishFromMe(List<RequestModel> requests) {
+    _myRequests = requests;
+    if (!_myRequestsController.isClosed) {
+      _myRequestsController.add(List<RequestModel>.from(requests));
+    }
+    notifyListeners();
+  }
+
+  Stream<List<RequestModel>> _seededStream(
+    StreamController<List<RequestModel>> controller,
+    List<RequestModel> seed,
+  ) async* {
+    yield List<RequestModel>.from(seed);
+    yield* controller.stream;
   }
 
   // ---------------------------------
@@ -162,7 +211,7 @@ class RequestProvider with ChangeNotifier {
       _initializeStreams(uid);
     }
 
-    return _requestsToMeController.stream;
+    return _incomingView ??= _seededStream(_requestsToMeController, _requestsToMe);
   }
 
   Stream<List<RequestModel>> getMyRequestsStream() {
@@ -178,7 +227,7 @@ class RequestProvider with ChangeNotifier {
       _initializeStreams(uid);
     }
 
-    return _myRequestsController.stream;
+    return _outgoingView ??= _seededStream(_myRequestsController, _myRequests);
   }
 
   // ---------------------------------

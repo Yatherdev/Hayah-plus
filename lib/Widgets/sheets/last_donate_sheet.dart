@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../../Utils/dimensions.dart';
-import '../../../Utils/last_donate_util.dart';
+import 'package:hayah/Utils/dimensions.dart';
+import 'package:hayah/Utils/last_donate_util.dart';
 
 class LastDonateSheet {
   const LastDonateSheet._();

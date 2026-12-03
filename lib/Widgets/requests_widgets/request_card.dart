@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:hayah/Widgets/requests_widgets/request_header_bar.dart';
 import 'package:hayah/Widgets/requests_widgets/request_info_text.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
+import '../../Provider/search_provider.dart';
 import '../../Utils/custom_color.dart';
+import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
+import '../../Widgets/sheets/donation_info_sheet.dart';
 import 'regection_word_widget.dart';
 import 'request_status_utils.dart';
 import 'thanks_word_widget.dart';
@@ -78,15 +80,14 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
 
   Widget _buildActions() {
     final provider = Provider.of<RequestProvider>(context, listen: false);
-    final phone = widget.request.fromPhone;
 
     if (widget.request.status == 'pending') {
       return Row(
         children: [
           Expanded(
             child: PrimaryButton(
-              label: 'اتصال', icon: Icons.phone,color : CustomColors.COLOR_CALL_ICON, height: Dimensions.btnH,
-              onTap: () => _call(phone),
+              label: 'تبرع', icon: Icons.bloodtype, color: CustomColors.COLOR_PRIMARY, height: Dimensions.btnH,
+              onTap: () => _showDonationSheet(context),
             ),
           ),
           SizedBox(width: Dimensions.spaceS),
@@ -108,16 +109,46 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
           ),
         ],
       );
-    } else {
+    } else if (widget.request.status == 'accepted') {
       return PrimaryButton(
-        label: 'اتصال', icon: Icons.phone, color : CustomColors.COLOR_CALL_ICON, height: Dimensions.btnH,
-        onTap: () => _call(phone),
+        label: 'تبرع', icon: Icons.bloodtype, color: CustomColors.COLOR_PRIMARY, height: Dimensions.btnH,
+        onTap: () => _showDonationSheet(context),
       );
+    } else {
+      return const SizedBox.shrink();
     }
   }
 
-  Future<void> _call(String phone) async {
-    final uri = Uri.parse('tel:$phone');
-    if (await canLaunchUrl(uri)) { await launchUrl(uri); }
+  Future<void> _showDonationSheet(BuildContext context) async {
+    // استخدام بيانات من RequestModel
+    final patientName = widget.request.patientName ?? widget.request.fromName;
+    final hospitalName = widget.request.hospitalName ?? 'مستشفى عام';
+    final bagsCount = widget.request.bagsCount;
+    final remainingBags = widget.request.remainingBags;
+    
+    final confirmed = await DonationInfoSheet.show(
+      context,
+      patientName: patientName,
+      hospitalName: hospitalName,
+      requiredBags: bagsCount,
+      remainingBags: remainingBags,
+    );
+    
+    if (confirmed == true && mounted) {
+      // تحديث حالة الطلب إلى "accepted" بعد تأكيد التبرع
+      final provider = Provider.of<RequestProvider>(context, listen: false);
+      await provider.updateStatus(
+        requestId: widget.request.id,
+        status: 'accepted',
+        fromUid: widget.request.fromUid,
+        bloodType: widget.request.bloodType,
+      );
+      
+      AnimatedToast.show(
+        context,
+        message: 'شكراً لك على التبرع ❤',
+        type: ToastType.success,
+      );
+    }
   }
 }

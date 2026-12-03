@@ -6,26 +6,14 @@ import '../Model/user_model.dart';
 class CommunicationService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  /// إجراء مكالمة هاتفية
-  Future<bool> makePhoneCall(String phone) async {
-    try {
-      final uri = Uri.parse('tel:$phone');
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-        return true;
-      }
-      return false;
-    } catch (e) {
-      print('❌ CommunicationService: Error making phone call: $e');
-      return false;
-    }
-  }
-
   /// إرسال طلب تبرع
   Future<bool> sendDonationRequest({
     required String toUid,
     required String bloodType,
     String? message,
+    String? patientName,
+    String? hospitalName,
+    int bagsCount = 1,
   }) async {
     try {
       final fromUid = _supabase.auth.currentUser?.id ?? '';
@@ -40,8 +28,11 @@ class CommunicationService {
           .from('users')
           .select()
           .eq('id', fromUid)
-          .single();
+          .maybeSingle();
 
+      if (fromUserResponse == null) {
+        throw Exception('لم يتم العثور على بيانات المرسل');
+      }
       final fromUser = UserData.fromMap(fromUserResponse);
 
       // Get receiver's data
@@ -49,8 +40,11 @@ class CommunicationService {
           .from('users')
           .select()
           .eq('id', toUid)
-          .single();
+          .maybeSingle();
 
+      if (toUserResponse == null) {
+        throw Exception('لم يتم العثور على بيانات المستقبل');
+      }
       final toUser = UserData.fromMap(toUserResponse);
 
       // Create request with complete data
@@ -63,16 +57,19 @@ class CommunicationService {
         'timestamp': DateTime.now().toIso8601String(),
         // Sender data
         'from_name': '${fromUser.firstName} ${fromUser.secondName}',
-        'from_phone': fromUser.phone,
         'from_governorate': fromUser.governorate,
         'from_center': fromUser.center,
         'from_village': fromUser.village,
         // Receiver data
         'to_name': '${toUser.firstName} ${toUser.secondName}',
-        'to_phone': toUser.phone,
         'to_governorate': toUser.governorate,
         'to_center': toUser.center,
         'to_village': toUser.village,
+        // Request details
+        if (patientName != null) 'patient_name': patientName,
+        if (hospitalName != null) 'hospital_name': hospitalName,
+        'bags_count': bagsCount,
+        'remaining_bags': bagsCount,
       };
 
       print('📦 CommunicationService: Request data: $requestData');
@@ -81,7 +78,11 @@ class CommunicationService {
           .from('requests')
           .insert(requestData)
           .select()
-          .single();
+          .maybeSingle();
+      
+      if (response == null) {
+        throw Exception('فشل إنشاء الطلب');
+      }
 
       print('✅ CommunicationService: Request sent successfully: ${response['id']}');
       return true;
@@ -89,27 +90,6 @@ class CommunicationService {
       print('❌ CommunicationService: Error sending request: $e');
       return false;
     }
-  }
-
-  /// التحقق من صحة رقم الهاتف
-  bool isValidPhoneNumber(String phone) {
-    final phoneRegex = RegExp(r'^(?:\+201|01)[0-2,5]{1}[0-9]{8}$');
-    return phoneRegex.hasMatch(phone);
-  }
-
-  /// تنسيق رقم الهاتف
-  String formatPhoneNumber(String phone) {
-    // Remove any non-digit characters
-    final digits = phone.replaceAll(RegExp(r'[^\d]'), '');
-    
-    // Format Egyptian phone numbers
-    if (digits.startsWith('01') && digits.length == 11) {
-      return '+2$digits';
-    } else if (digits.startsWith('201') && digits.length == 12) {
-      return '+$digits';
-    }
-    
-    return phone; // Return original if can't format
   }
 
   /// إرسال إشعار (للمستقبل)
@@ -137,7 +117,6 @@ class CommunicationService {
       firstName: '',
       secondName: '',
       email: currentUser.email ?? '',
-      phone: '',
       bloodType: '',
       governorate: '',
       center: '',

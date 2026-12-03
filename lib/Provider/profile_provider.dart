@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../Model/user_model.dart';
-import '../../Services/auth_services.dart';
-import '../../Utils/custom_toast.dart';
-import '../../Utils/last_donate_util.dart'; // ✅ مهم
+import 'package:hayah/Model/user_model.dart';
+import 'package:hayah/Services/auth_services.dart';
+import 'package:hayah/Utils/custom_toast.dart';
+import 'package:hayah/Utils/last_donate_util.dart'; // ✅ مهم
 
 class ProfileProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -15,7 +15,6 @@ class ProfileProvider extends ChangeNotifier {
   UserData? userData;
 
   final Map<String, TextEditingController> controllers = {
-    'phone': TextEditingController(),
     'governorate': TextEditingController(),
     'center': TextEditingController(),
     'village': TextEditingController(),
@@ -63,7 +62,6 @@ class ProfileProvider extends ChangeNotifier {
     if (userData == null) {
       _clearControllers();
     } else {
-      controllers['phone']?.text = userData!.phone;
       controllers['governorate']?.text = userData!.governorate;
       controllers['center']?.text = userData!.center;
       controllers['village']?.text = userData!.village;
@@ -101,7 +99,6 @@ class ProfileProvider extends ChangeNotifier {
 
       await _authService.updateProfile(
         uid: currentUser.id,
-        phone: controllers['phone']?.text.isNotEmpty == true ? controllers['phone']!.text : null,
         bloodType: controllers['bloodType']?.text.isNotEmpty == true ? controllers['bloodType']!.text : null,
         governorate: controllers['governorate']?.text.isNotEmpty == true ? controllers['governorate']!.text : null,
         center: controllers['center']?.text.isNotEmpty == true ? controllers['center']!.text : null,

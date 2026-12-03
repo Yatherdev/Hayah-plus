@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:hayah/Services/profile_servieces.dart';
+import 'profile_services.dart';
 import '../Model/user_model.dart';
 
 class AuthService {
@@ -32,7 +32,6 @@ class AuthService {
     required String email,
     required String firstName,
     required String secondName,
-    required String phone,
     required String bloodType,
     required String governorate,
     required String center,
@@ -53,7 +52,6 @@ class AuthService {
         'email': email,
         'first_name': firstName,
         'second_name': secondName,
-        'phone': phone,
         'blood_type': bloodType,
         'governorate': governorate,
         'center': center,
@@ -70,7 +68,11 @@ class AuthService {
           .from('users')
           .insert(data)
           .select()
-          .single();
+          .maybeSingle();
+
+      if (response == null) {
+        throw Exception('فشل إنشاء البروفايل: لم يتم إرجاع بيانات');
+      }
 
       print('✅ Profile created successfully for user: $uid');
       return UserData.fromMap(response);
@@ -82,29 +84,34 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 3) تسجيل الدخول (Sign In) - زي ما كان
+  // 3) تسجيل الدخول (Sign In) - معدل مع try-catch
   // ----------------------------------------
   Future<UserData?> signIn({
     required String email,
     required String password,
   }) async {
-    final res = await _supabase.auth.signInWithPassword(
-      email: email,
-      password: password,
-    );
+    try {
+      final res = await _supabase.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
 
-    if (res.user == null) return null;
-    final uid = res.user!.id;
+      if (res.user == null) return null;
+      final uid = res.user!.id;
 
-    final profile = await _supabase
-        .from('users')
-        .select()
-        .eq('id', uid)
-        .maybeSingle();
+      final profile = await _supabase
+          .from('users')
+          .select()
+          .eq('id', uid)
+          .maybeSingle();
 
-    if (profile == null) return null;
+      if (profile == null) return null;
 
-    return UserData.fromMap(profile);
+      return UserData.fromMap(profile);
+    } catch (e) {
+      print('❌ Error signing in: $e');
+      rethrow;
+    }
   }
 
   // ----------------------------------------
@@ -115,10 +122,18 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 5) إعادة تعيين كلمة المرور - زي ما كان
+  // 5) إعادة تعيين كلمة المرور - معدل
   // ----------------------------------------
-  Future<void> resetPassword({required String email}) async {
-    await _supabase.auth.resetPasswordForEmail(email);
+  Future<void> resetPassword({required String email, String? redirectTo}) async {
+    try {
+      await _supabase.auth.resetPasswordForEmail(
+        email,
+        redirectTo: redirectTo ?? 'hayah://auth-callback',
+      );
+    } catch (e) {
+      print('❌ Error resetting password: $e');
+      rethrow;
+    }
   }
 
   // ----------------------------------------
@@ -154,7 +169,6 @@ class AuthService {
     required String uid,
     String? firstName,
     String? secondName,
-    String? phone,
     String? bloodType,
     String? governorate,
     String? center,
@@ -163,11 +177,9 @@ class AuthService {
   }) async {
     try {
       print('🔄 Updating profile for: $uid');
-
       final updateData = {
         if (firstName != null) 'first_name': firstName,
         if (secondName != null) 'second_name': secondName,
-        if (phone != null) 'phone': phone,
         if (bloodType != null) 'blood_type': bloodType,
         if (governorate != null) 'governorate': governorate,
         if (center != null) 'center': center,
@@ -189,13 +201,24 @@ class AuthService {
   }
 
   // ----------------------------------------
-  // 9) حذف الحساب - زي ما كان
+  // 9) حذف الحساب - معدل
   // ----------------------------------------
-  Future<void> deleteAccount() async {
-    final user = _supabase.auth.currentUser;
-    if (user == null) return;
 
-    await _supabase.from('users').delete().eq('id', user.id);
-    await _supabase.auth.admin.deleteUser(user.id);
+  Future<void> deleteAccount() async {
+    try {
+      final user = _supabase.auth.currentUser;
+      if (user == null) return;
+
+      // حذف بيانات المستخدم من جدول users
+      await _supabase.from('users').delete().eq('id', user.id);
+      
+      // تسجيل الخروج (لا يمكن حذف المستخدم من client side بدون admin privileges)
+      await _supabase.auth.signOut();
+      
+      print('✅ Account deleted successfully');
+    } catch (e) {
+      print('❌ Error deleting account: $e');
+      rethrow;
+    }
   }
 }

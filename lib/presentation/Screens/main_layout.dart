@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../Services/update_servieces.dart';
+import '../../Services/notification_service.dart';
 import '../../Widgets/Dialogs/app_dialog.dart';
 import '../../Widgets/Dialogs/exit_dialog.dart';
 import '../../Widgets/Dialogs/update_dialog.dart';
@@ -12,8 +14,10 @@ import 'requests_page.dart';
 import 'my_requests_page.dart';
 import 'profile_page.dart';
 import 'blood_compatibility_page.dart';
+import 'notifications_page.dart';
 import '../../Provider/app_provider.dart';
 import '../../Provider/drawer_provider.dart';
+import '../../Provider/notifications_provider.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -24,11 +28,38 @@ class MainLayout extends StatefulWidget {
 
 class _MainLayoutState extends State<MainLayout> {
   bool _updateChecked = false;
+  bool _notificationPermissionChecked = false;
 
   @override
   void initState() {
     super.initState();
     _checkForUpdates();
+    _checkNotificationPermission();
+  }
+
+  Future<void> _checkNotificationPermission() async {
+    if (_notificationPermissionChecked) return;
+    
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    final hasAskedBefore = prefs.getBool('notification_permission_asked') ?? false;
+
+    if (!hasAskedBefore) {
+      _notificationPermissionChecked = true;
+      final shouldEnable = await NotificationService.showPermissionDialog(context);
+      
+      if (shouldEnable) {
+        await NotificationService().initialize();
+        await prefs.setBool('notification_permission_asked', true);
+        await prefs.setBool('notifications_enabled', true);
+        await NotificationService().syncNow();
+      } else {
+        await prefs.setBool('notification_permission_asked', true);
+        await prefs.setBool('notifications_enabled', false);
+      }
+    }
   }
 
   Future<void> _checkForUpdates() async {
@@ -102,6 +133,53 @@ class _MainLayoutState extends State<MainLayout> {
                       icon: Icon(drawerProv.isOpen ? Icons.close : Icons.menu),
                       onPressed: () => drawerProv.toggle(),
                     ),
+                    actions: [
+                      Consumer<NotificationsProvider>(
+                        builder: (context, notifProvider, _) {
+                          final unreadCount = notifProvider.unreadCount;
+                          return Stack(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.notifications_outlined),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const NotificationsPage(),
+                                    ),
+                                  );
+                                },
+                                tooltip: 'الإشعارات',
+                              ),
+                              if (unreadCount > 0)
+                                Positioned(
+                                  right: 8,
+                                  top: 8,
+                                  child: Container(
+                                    padding: EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.red,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    constraints: BoxConstraints(
+                                      minWidth: 18,
+                                      minHeight: 18,
+                                    ),
+                                    child: Text(
+                                      unreadCount > 9 ? '9+' : '$unreadCount',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   ),
                   body: [
                     const RequestsPage(),

@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../../../Model/app_version_model.dart';
+import '../Model/app_version_model.dart';
 
 class UpdateService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -15,8 +14,11 @@ class UpdateService {
           .eq('is_active', true)
           .order('version_code', ascending: false)
           .limit(1)
-          .single();
+          .maybeSingle();
 
+      if (response == null) {
+        return null;
+      }
       return AppVersion.fromMap(response);
     } catch (e) {
       print('Error checking updates: $e');

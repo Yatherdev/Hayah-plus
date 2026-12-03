@@ -17,12 +17,22 @@ class SearchProvider with ChangeNotifier {
   bool _isSearching = false;
   String? _errorMessage;
 
+  // بيانات طلب البحث
+  String? _patientName;
+  String? _hospitalName;
+  int? _bagsCount;
+  String? _currentRequestId; // ID الطلب الحالي (للتحقق من حالة المتبرعين)
+
   // Getters
   String? get selectedBloodType => _selectedBloodType;
   String get locationQuery => _locationQuery;
   Stream<List<UserData>>? get resultsStream => _resultsStream;
   bool get isSearching => _isSearching;
   String? get errorMessage => _errorMessage;
+  String? get patientName => _patientName;
+  String? get hospitalName => _hospitalName;
+  int? get bagsCount => _bagsCount;
+  String? get currentRequestId => _currentRequestId;
 
   // Blood types constants
   static const List<String> bloodTypes = [
@@ -196,26 +206,7 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
-  /// 3) محاولة الاتصال بالمتبرع + Toast للحالة
-  Future<void> callDonor(UserData donor, BuildContext context) async {
-    final ok = await _communicationService.makePhoneCall(donor.phone);
-
-    if (!ok) {
-      AnimatedToast.show(
-        context,
-        message: 'غير قادر على إجراء المكالمة',
-        type: ToastType.error,
-      );
-    } else {
-      AnimatedToast.show(
-        context,
-        message: 'جاري الاتصال بالمتبرع 📞',
-        type: ToastType.info,
-      );
-    }
-  }
-
-  /// 4) إرسال طلب تبرع + Toasts للحالات (مش شرط نروح DB هنا لو مش لوجيكك، إحنا بنستعمل service بتاعك)
+  /// 3) إرسال طلب تبرع + Toasts للحالات (مش شرط نروح DB هنا لو مش لوجيكك، إحنا بنستعمل service بتاعك)
   Future<void> requestDonation(UserData donor, BuildContext context) async {
     if (!_communicationService.isLoggedIn()) {
       AnimatedToast.show(
@@ -232,6 +223,9 @@ class SearchProvider with ChangeNotifier {
         bloodType: donor.bloodType,
         message:
         '${donor.firstName} ${donor.secondName}، تم إرسال طلب تبرع بفصيلة دم ${donor.bloodType}',
+        patientName: _patientName,
+        hospitalName: _hospitalName,
+        bagsCount: _bagsCount ?? 1,
       );
 
       AnimatedToast.show(
@@ -250,6 +244,20 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
+  /// تعيين بيانات طلب البحث
+  void setSearchRequestData({
+    required String patientName,
+    required String hospitalName,
+    required int bagsCount,
+    String? requestId,
+  }) {
+    _patientName = patientName;
+    _hospitalName = hospitalName;
+    _bagsCount = bagsCount;
+    _currentRequestId = requestId;
+    notifyListeners();
+  }
+
   /// 5) Reset لو حبيت تستخدمها تمسح البحث كله (نفس اللي عندك برضه)
   void resetSearch() {
     _selectedBloodType = null;
@@ -257,6 +265,10 @@ class SearchProvider with ChangeNotifier {
     _resultsStream = null;
     _isSearching = false;
     _errorMessage = null;
+    _patientName = null;
+    _hospitalName = null;
+    _bagsCount = null;
+    _currentRequestId = null;
     notifyListeners();
   }
 

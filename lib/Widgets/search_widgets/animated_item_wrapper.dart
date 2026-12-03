@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../Utils/dimensions.dart';
+import 'package:hayah/Utils/dimensions.dart';
 
 class AnimatedItemWrapper extends StatefulWidget {
   final Widget child;

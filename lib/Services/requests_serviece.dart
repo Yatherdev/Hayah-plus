@@ -146,10 +146,14 @@ class RequestsService {
           .from('users')
           .select()
           .eq('id', userId)
-          .single();
+          .maybeSingle();
+      
+      if (response == null) {
+        return null;
+      }
       return UserData.fromMap(response);
     } catch (e) {
-      print('❌ Error getting user by ID: $e');
+      AppLogger.e('❌ Error getting user by ID: $e');
       return null;
     }
   }

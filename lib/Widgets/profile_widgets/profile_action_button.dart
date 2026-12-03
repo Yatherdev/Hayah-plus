@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../Provider/profile_provider.dart';
-import '../../../Utils/dimensions.dart';
-import '../../../Widgets/custom_button.dart';
+import 'package:hayah/Provider/profile_provider.dart';
+import 'package:hayah/Utils/dimensions.dart';
+import 'package:hayah/Widgets/custom_button.dart';
 
 class ProfileActionButton extends StatelessWidget {
   final ProfileProvider provider;

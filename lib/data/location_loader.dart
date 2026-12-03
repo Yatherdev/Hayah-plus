@@ -12,8 +12,8 @@ class LocationLoader {
       }
       final data = json.decode(response);
       return data as Map<String, dynamic>;  // ✅ يرجع الـ Map كامل (مع "المحافظات")
-  } catch (e) {
-    AppLogger.e('خطأ في تحميل الـ JSON: $e');
+    } catch (e) {
+      AppLogger.e('خطأ في تحميل الـ JSON: $e');
       rethrow;  // يرمي الخطأ للـ catch في UserDataScreen
     }
   }

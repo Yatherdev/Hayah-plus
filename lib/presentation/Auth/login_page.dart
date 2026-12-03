@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hayah/Widgets/quran_verse_banner.dart';
 import 'package:hayah/presentation/Auth/signup_page1.dart';
 import 'package:lottie/lottie.dart';
@@ -17,6 +18,7 @@ import '../../core/app_transition.dart';
 import '../Screens/main_layout.dart';
 import '../../Services/auth_services.dart';
 import 'forgetPassword_page.dart';
+import 'signup_page2.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -30,11 +32,17 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   final AuthService _authService = AuthService();
 
+  bool _isLoading = false;
+
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) {
       AnimatedToast.show(context, message: 'تحقق من صحة البريد وكلمة المرور.', type: ToastType.warning);
       return;
     }
+
+    if (_isLoading) return; // منع الضغط المتكرر
+
+    setState(() => _isLoading = true);
 
     try {
       final userData = await _authService.signIn(
@@ -43,6 +51,23 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (userData == null) {
+        final pendingUser = Supabase.instance.client.auth.currentUser;
+        if (pendingUser != null && mounted) {
+          Navigator.push(
+            context,
+            appPageRoute(
+              UserDataScreen(
+                firstName: '',
+                secondName: '',
+                email: pendingUser.email ?? _emailController.text.trim(),
+                password: '',
+                userId: pendingUser.id,
+              ),
+              transition: AppTransition.slideUp,
+            ),
+          );
+          return;
+        }
         throw Exception("بيانات تسجيل الدخول غير صحيحة");
       }
 
@@ -55,7 +80,23 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      AnimatedToast.show(context, message: friendlyError(e), type: ToastType.error);
+      
+      // التحقق من الاتصال بالإنترنت
+      final errorMessage = e.toString().toLowerCase();
+      final isNetworkError = errorMessage.contains('network') || 
+                            errorMessage.contains('internet') ||
+                            errorMessage.contains('connection') ||
+                            errorMessage.contains('timeout');
+
+      AnimatedToast.show(
+        context, 
+        message: isNetworkError ? 'تأكد من الإنترنت وجرب تاني' : friendlyError(e), 
+        type: ToastType.error,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
   Future<bool> _onWillPop() async {
@@ -180,14 +221,23 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
 
                             CustomButton(
-                              onPressed: _login,
-                              child: Text("تسجيل الدخول",
-                                style: TextStyle(
-                                  color: CustomColors.COLOR_BLACK,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: Dimensions.fontMedium,
-                                ),
-                              ),
+                              onPressed: _isLoading ? () {} : _login,
+                              child: _isLoading
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text("تسجيل الدخول",
+                                      style: TextStyle(
+                                        color: CustomColors.COLOR_BLACK,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: Dimensions.fontMedium,
+                                      ),
+                                    ),
                             ),
                           ],
                         ),

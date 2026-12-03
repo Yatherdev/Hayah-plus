@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hayah/Utils/custom_color.dart';
-import '../../../Utils/dimensions.dart';
-import '../../../Provider/search_provider.dart';
+import 'package:hayah/Utils/dimensions.dart';
+import 'package:hayah/Provider/search_provider.dart';
 
 class BloodTypeSelector extends StatelessWidget {
   final String? selectedBloodType;

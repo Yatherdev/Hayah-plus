@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../Provider/profile_provider.dart';
-import '../../../Utils/dimensions.dart';
-import '../../../Utils/custom_color.dart';
+import 'package:hayah/Provider/profile_provider.dart';
+import 'package:hayah/Utils/dimensions.dart';
+import 'package:hayah/Utils/custom_color.dart';
 // ← عدّل المسار ده لو ملف الشيت في مكان مختلف عندك
 import '../../Widgets/Sheets/last_donate_sheet.dart';
 
@@ -14,13 +14,6 @@ class ProfileInfoSection {
     required ProfileProvider provider,
   }) {
     return [
-      ProfileInfoTile(
-        title: "رقم الهاتف",
-        fieldKey: 'phone',
-        icon: Icons.phone,
-        provider: provider,
-        isDateField: false,
-      ),
       ProfileInfoTile(
         title: "المحافظة",
         fieldKey: 'governorate',

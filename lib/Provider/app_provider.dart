@@ -4,6 +4,7 @@ import '../Utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
+import '../Services/search_service.dart';
 
 class AppProvider with ChangeNotifier {
   final supabase = Supabase.instance.client;
@@ -98,57 +99,17 @@ class AppProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Set results stream based on blood type and location query (client-side filter)
   void setResultsStreamByQuery(String bloodType, String locationQuery) {
     try {
-      AppLogger.d('🔍 Searching for blood type: $bloodType, location: $locationQuery');
-      
+      AppLogger.d('Searching for blood type: $bloodType');
       selectedBloodType = bloodType;
-      
-      // ✅ Build query step by step
-      var query = Supabase.instance.client
-          .from('users')
-          .stream(primaryKey: ['id'])
-          .eq('blood_type', bloodType);
-
-      resultsStream = query.map((rows) {
-        AppLogger.d('📊 Received ${rows.length} users from database');
-        
-        final allUsers = rows.map((r) {
-          try {
-            return UserData.fromMap(r);
-          } catch (e) {
-            AppLogger.e('❌ Error parsing user data: $e');
-            AppLogger.e('❌ Problematic data: $r');
-            return null;
-          }
-        }).where((user) => user != null).cast<UserData>().toList();
-
-        // ✅ Apply location filter on client side if provided
-        if (locationQuery.isNotEmpty) {
-          final queryLower = locationQuery.toLowerCase().trim();
-          AppLogger.d('🔍 Applying client-side location filter: $queryLower');
-          
-          final filteredUsers = allUsers.where((user) {
-            return user.governorate.toLowerCase().contains(queryLower) ||
-                user.center.toLowerCase().contains(queryLower) ||
-                user.village.toLowerCase().contains(queryLower);
-          }).toList();
-          
-          AppLogger.d('✅ Filtered to ${filteredUsers.length} users by location');
-          return filteredUsers;
-        }
-
-        AppLogger.d('✅ Returning ${allUsers.length} users (no location filter)');
-        return allUsers;
-      }).handleError((error) {
-        AppLogger.e('❌ Stream error: $error');
-        return <UserData>[];
-      });
-
+      resultsStream = SearchService().searchDonors(
+        bloodType: bloodType,
+        locationQuery: locationQuery,
+      );
       notifyListeners();
     } catch (e) {
-      AppLogger.e('❌ Error in setResultsStreamByQuery: $e');
+      AppLogger.e('Error in setResultsStreamByQuery: $e');
       resultsStream = Stream.value(<UserData>[]);
       notifyListeners();
     }

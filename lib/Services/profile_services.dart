@@ -29,7 +29,6 @@ class ProfileService {
     required String uid,
     String? firstName,
     String? secondName,
-    String? phone,
     String? bloodType,
     String? governorate,
     String? center,
@@ -40,7 +39,6 @@ class ProfileService {
       final updateData = {
         if (firstName != null) 'first_name': firstName,
         if (secondName != null) 'second_name': secondName,
-        if (phone != null) 'phone': phone,
         if (bloodType != null) 'blood_type': bloodType,
         if (governorate != null) 'governorate': governorate,
         if (center != null) 'center': center,

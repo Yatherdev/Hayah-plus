@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Release signing secrets. Keep android/key.properties.example tracked.
+/android/key.properties
+*.jks
+*.keystore

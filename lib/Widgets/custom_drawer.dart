@@ -129,11 +129,6 @@ class _CustomDrawerState extends State<CustomDrawer> {
                               letterSpacing: 0.5,
                             ),
                           ).animate().fadeIn(duration: 600.ms, delay: 300.ms),
-                          SizedBox(height: Dimensions.spaceXXXXS),
-                          Text(
-                            userData?.phone ?? '',
-                            style: TextStyle(color: Colors.white70, fontSize: Dimensions.fontSmall),
-                          ).animate().fadeIn(duration: 600.ms, delay: 400.ms),
                         ],
                       ),
                     ),
