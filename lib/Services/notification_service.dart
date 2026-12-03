@@ -263,6 +263,14 @@ class NotificationService {
       final lastCheckTime = prefs.getString('last_notification_check');
       final now = DateTime.now();
 
+      // أول تشغيل: نسجّل الوقت الحالي كخط أساس بدون إشعارات،
+      // عشان منبعتش إشعارات لطلبات قديمة موجودة قبل تفعيل الإشعارات
+      if (lastCheckTime == null) {
+        await prefs.setString('last_notification_check', now.toIso8601String());
+        AppLogger.d('✅ First run — baseline recorded, no notifications sent');
+        return;
+      }
+
       // جلب فصيلة دم المستخدم
       final userResponse = await supabase
           .from('users')
@@ -280,11 +288,8 @@ class NotificationService {
           .from('requests')
           .select()
           .eq('to_uid', currentUser.id)
-          .eq('status', 'pending');
-
-      if (lastCheckTime != null) {
-        donorQuery = donorQuery.gt('timestamp', lastCheckTime);
-      }
+          .eq('status', 'pending')
+          .gt('timestamp', lastCheckTime);
 
       final donorRequests = await donorQuery
           .order('timestamp', ascending: false)
@@ -305,15 +310,12 @@ class NotificationService {
       }
 
       // فحص المتبرعين الذين قبلوا الطلبات (للمستخدم الذي أنشأ الطلب)
-      var requesterQuery = supabase
+      final requesterQuery = supabase
           .from('requests')
           .select()
           .eq('from_uid', currentUser.id)
-          .eq('status', 'accepted');
-
-      if (lastCheckTime != null) {
-        requesterQuery = requesterQuery.gt('updated_at', lastCheckTime);
-      }
+          .eq('status', 'accepted')
+          .gt('updated_at', lastCheckTime);
 
       final requesterRequests = await requesterQuery
           .order('updated_at', ascending: false)

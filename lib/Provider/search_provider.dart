@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
+import '../Services/donor_status_service.dart';
 import '../Services/search_service.dart';
 import '../Services/communication_service.dart';
 import '../Utils/custom_toast.dart';
@@ -9,6 +11,7 @@ import '../Utils/custom_toast.dart';
 class SearchProvider with ChangeNotifier {
   final SearchService _searchService = SearchService();
   final CommunicationService _communicationService = CommunicationService();
+  final DonorStatusService _donorStatusService = DonorStatusService();
 
   // الحالة الحالية للبحث
   String? _selectedBloodType;
@@ -24,6 +27,10 @@ class SearchProvider with ChangeNotifier {
   String? _currentRequestId; // ID الطلب الحالي (للتحقق من حالة المتبرعين)
   String? _needId; // معرّف الاحتياج — يجمّع كل طلبات نفس عملية البحث
 
+  // حالات طلبات المتبرعين في نتائج البحث الحالية (donorId -> status)
+  Map<String, String> _donorStatuses = {};
+  String? _donorStatusKey;
+
   // Getters
   String? get selectedBloodType => _selectedBloodType;
   String get locationQuery => _locationQuery;
@@ -35,6 +42,7 @@ class SearchProvider with ChangeNotifier {
   int? get bagsCount => _bagsCount;
   String? get currentRequestId => _currentRequestId;
   String? get needId => _needId;
+  Map<String, String> get donorStatuses => _donorStatuses;
 
   // Blood types constants
   static const List<String> bloodTypes = [
@@ -96,7 +104,10 @@ class SearchProvider with ChangeNotifier {
       _resultsStream = _searchService.searchDonors(
         bloodType: _selectedBloodType!,
         locationQuery: _locationQuery.isNotEmpty ? _locationQuery : null,
-      );
+      ).map((users) {
+        _loadDonorStatuses(users);
+        return users;
+      });
       notifyListeners();
     } catch (e) {
       _setError('حدث خطأ أثناء البحث: $e');
@@ -135,7 +146,10 @@ class SearchProvider with ChangeNotifier {
         center: center,
         village: village,
         locationQuery: _locationQuery.isNotEmpty ? _locationQuery : null,
-      );
+      ).map((users) {
+        _loadDonorStatuses(users);
+        return users;
+      });
       notifyListeners();
     } catch (e) {
       _setError('حدث خطأ أثناء البحث المتقدم: $e');
@@ -212,6 +226,31 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
+  /// جلب حالات طلبات كل المتبرعين في النتائج باستعلام واحد (بدل query لكل كارت)
+  Future<void> _loadDonorStatuses(List<UserData> users) async {
+    final currentUserId = Supabase.instance.client.auth.currentUser?.id;
+    if (currentUserId == null) return;
+
+    final donorIds = users
+        .map((u) => u.id)
+        .where((id) => id != currentUserId)
+        .toList();
+
+    final key = donorIds.join('|');
+    if (key == _donorStatusKey) return;
+    _donorStatusKey = key;
+
+    final statuses = await _donorStatusService.getDonorsStatuses(
+      fromUserId: currentUserId,
+      toUserIds: donorIds,
+    );
+
+    // تجاهل النتيجة لو ظهرت نتائج جديدة أثناء الانتظار
+    if (key != _donorStatusKey) return;
+    _donorStatuses = statuses;
+    notifyListeners();
+  }
+
   /// إرسال طلب تبرع + Toasts للحالات
   Future<void> requestDonation(UserData donor, BuildContext context) async {
     if (!_communicationService.isLoggedIn()) {
@@ -235,6 +274,12 @@ class SearchProvider with ChangeNotifier {
     );
 
     if (!context.mounted) return;
+
+    if (error == null) {
+      // حدّث حالة المتبرع محلياً ليظهر الـ badge بدون إعادة بحث
+      _donorStatuses = {..._donorStatuses, donor.id: 'pending'};
+      notifyListeners();
+    }
 
     AnimatedToast.show(
       context,
@@ -279,12 +324,16 @@ class SearchProvider with ChangeNotifier {
     _bagsCount = null;
     _currentRequestId = null;
     _needId = null;
+    _donorStatuses = {};
+    _donorStatusKey = null;
     notifyListeners();
   }
 
   /// مسح النتائج يدويًا لو لزم
   void clearResults() {
     _resultsStream = null;
+    _donorStatuses = {};
+    _donorStatusKey = null;
     _clearError();
     notifyListeners();
   }

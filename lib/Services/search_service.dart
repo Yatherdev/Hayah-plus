@@ -60,7 +60,7 @@ class SearchService {
         'p_village': _emptyToNull(village),
         'p_location_query': _emptyToNull(locationQuery),
         'p_exclude_id': _currentUserId,
-      });
+      }).limit(100);
 
       final users = (response as List)
           .map((row) => UserData.fromMap(Map<String, dynamic>.from(row as Map)))

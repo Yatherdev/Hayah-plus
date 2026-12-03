@@ -49,7 +49,8 @@ class DonorStatusService {
     }
   }
 
-  /// جلب جميع حالات الطلبات لـ list من المتبرعين دفعة واحدة
+  /// جلب جميع حالات الطلبات لـ list من المتبرعين بدفعة واحدة
+  /// استعلام واحد بدل N+1 — آخر طلب لكل متبرع (الأحدث أولاً)
   Future<Map<String, String>> getDonorsStatuses({
     required String fromUserId,
     required List<String> toUserIds,
@@ -58,34 +59,20 @@ class DonorStatusService {
     final Map<String, String> statuses = {};
 
     try {
-      if (requestId != null && requestId.isNotEmpty) {
-        // إذا كان هناك requestId، اجلب جميع الطلبات المرتبطة به
-        // استخدام حلقة للفلترة على client side لأن .in_() غير متوفر
-        for (final toUserId in toUserIds) {
-          final requests = await _supabase
-              .from('requests')
-              .select('to_uid, status')
-              .eq('from_uid', fromUserId)
-              .eq('to_uid', toUserId)
-              .limit(1);
+      if (toUserIds.isEmpty) return statuses;
 
-          if (requests.isNotEmpty) {
-            final req = requests.first;
-            final toUid = req['to_uid'] as String;
-            final status = req['status'] as String;
-            statuses[toUid] = status;
-          }
-        }
-      } else {
-        // البحث عن آخر طلب لكل متبرع
-        for (final toUserId in toUserIds) {
-          final status = await getDonorStatus(
-            fromUserId: fromUserId,
-            toUserId: toUserId,
-          );
-          if (status != null) {
-            statuses[toUserId] = status;
-          }
+      final rows = await _supabase
+          .from('requests')
+          .select('to_uid, status')
+          .eq('from_uid', fromUserId)
+          .inFilter('to_uid', toUserIds)
+          .order('timestamp', ascending: false);
+
+      // الصفوف مرتبة من الأحدث للأقدم — أول ظهور لكل متبرع هو آخر طلب
+      for (final row in rows) {
+        final toUid = row['to_uid'] as String;
+        if (!statuses.containsKey(toUid)) {
+          statuses[toUid] = row['status'] as String;
         }
       }
     } catch (e) {

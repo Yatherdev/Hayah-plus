@@ -46,10 +46,10 @@ class NotificationsDbService {
           .from('notifications')
           .select('id')
           .eq('user_id', userId)
-          .eq('is_read', false);
+          .eq('is_read', false)
+          .count(CountOption.exact);
 
-      // حساب العدد من النتائج
-      return (response as List).length;
+      return response.count;
     } catch (e) {
       AppLogger.e('❌ Error getting unread count: $e');
       return 0;

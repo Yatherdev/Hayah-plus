@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hayah/Utils/dimensions.dart';
 import 'package:hayah/Model/user_model.dart';
 import 'package:hayah/Provider/search_provider.dart';
-import 'package:hayah/Services/donor_status_service.dart';
 import 'package:hayah/Widgets/requests_widgets/request_status_utils.dart';
 import 'blood_circle.dart';
 import 'icon_action_button.dart';
@@ -27,42 +25,11 @@ class UserCardWidget extends StatefulWidget {
 
 class _UserCardWidgetState extends State<UserCardWidget> {
   bool _pressed = false;
-  String? _donorStatus;
-  final DonorStatusService _statusService = DonorStatusService();
-
-  @override
-  void initState() {
-    super.initState();
-    _loadDonorStatus();
-  }
-
-  Future<void> _loadDonorStatus() async {
-    final searchProvider = Provider.of<SearchProvider>(context, listen: false);
-    final currentUserId = Supabase.instance.client.auth.currentUser?.id;
-    
-    if (currentUserId == null || searchProvider.currentRequestId == null) {
-      return;
-    }
-
-    try {
-      final status = await _statusService.getDonorStatus(
-        fromUserId: currentUserId,
-        toUserId: widget.user.id,
-        requestId: searchProvider.currentRequestId,
-      );
-
-      if (mounted) {
-        setState(() {
-          _donorStatus = status;
-        });
-      }
-    } catch (e) {
-      // Ignore errors
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+    final donorStatus =
+        context.watch<SearchProvider>().donorStatuses[widget.user.id];
     final String address =
         '${widget.user.governorate} - ${widget.user.center} - ${widget.user.village}';
 
@@ -182,7 +149,7 @@ class _UserCardWidgetState extends State<UserCardWidget> {
                       ],
                     ),
                     // عرض حالة المتبرع إذا كانت موجودة
-                    if (_donorStatus != null) ...[
+                    if (donorStatus != null) ...[
                       SizedBox(height: Dimensions.spaceXXS),
                       Container(
                         padding: EdgeInsets.symmetric(
@@ -190,10 +157,10 @@ class _UserCardWidgetState extends State<UserCardWidget> {
                           vertical: Dimensions.spaceXXS,
                         ),
                         decoration: BoxDecoration(
-                          color: statusLightColor(_donorStatus!),
+                          color: statusLightColor(donorStatus),
                           borderRadius: BorderRadius.circular(Dimensions.radiusS),
                           border: Border.all(
-                            color: statusColor(_donorStatus!),
+                            color: statusColor(donorStatus),
                             width: 1,
                           ),
                         ),
@@ -201,17 +168,17 @@ class _UserCardWidgetState extends State<UserCardWidget> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              statusIcon(_donorStatus!),
+                              statusIcon(donorStatus),
                               size: Dimensions.iconSizeXS,
-                              color: statusColor(_donorStatus!),
+                              color: statusColor(donorStatus),
                             ),
                             SizedBox(width: Dimensions.spaceXXS),
                             Text(
-                              statusTextLabel(_donorStatus!),
+                              statusTextLabel(donorStatus),
                               style: TextStyle(
                                 fontSize: Dimensions.fontSmall - 1,
                                 fontWeight: FontWeight.w600,
-                                color: statusColor(_donorStatus!),
+                                color: statusColor(donorStatus),
                               ),
                             ),
                           ],

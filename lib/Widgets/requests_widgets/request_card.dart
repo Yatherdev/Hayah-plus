@@ -27,29 +27,43 @@ class IncomingRequestCard extends StatefulWidget {
 }
 
 class _IncomingRequestCardState extends State<IncomingRequestCard> {
-  Timer? _timer; // خليها nullable عشان مفيش late errors
+  Timer? _timer;
+  late String _updatedTimeText;
 
   @override
   void initState() {
     super.initState();
+    _updatedTimeText = formatUpdatedTime(widget.request.updatedAt);
     _timer = Timer.periodic(const Duration(seconds: 30), (Timer t) {
       if (!mounted) {
-        t.cancel(); // احترازياً لو الويجت اتشال
+        t.cancel();
         return;
       }
-      setState(() {}); // حدّث اللي انت عايزه
+      // النص بيتغير بدقة "الدقيقة" — نعيد البناء بس لو اتغير فعلاً
+      final text = formatUpdatedTime(widget.request.updatedAt);
+      if (text != _updatedTimeText) {
+        setState(() => _updatedTimeText = text);
+      }
     });
   }
 
   @override
+  void didUpdateWidget(IncomingRequestCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.request.updatedAt != widget.request.updatedAt) {
+      _updatedTimeText = formatUpdatedTime(widget.request.updatedAt);
+    }
+  }
+
+  @override
   void dispose() {
-    _timer?.cancel(); // مهم جداً
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final updatedTimeText = formatUpdatedTime(widget.request.updatedAt);
+    final updatedTimeText = _updatedTimeText;
     final address = '${widget.request.fromGovernorate} - ${widget.request.fromCenter} - ${widget.request.fromVillage}';
     final addressDisplay = address.trim().isEmpty ? 'غير متوفر' : address;
 
