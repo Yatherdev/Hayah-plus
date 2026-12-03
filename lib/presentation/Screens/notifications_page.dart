@@ -76,26 +76,19 @@ class _NotificationsPageState extends State<NotificationsPage>
           return RefreshIndicator(
             onRefresh: () => provider.refresh(),
             color: CustomColors.COLOR_PRIMARY,
-            child: StreamBuilder<List<NotificationModel>>(
-              stream: provider.getNotificationsStream(),
-              builder: (context, snapshot) {
-                final notifications = snapshot.data ?? provider.notifications;
-
-                return ListView.separated(
-                  padding: EdgeInsets.all(Dimensions.spaceM),
-                  itemCount: notifications.length,
-                  separatorBuilder: (_, __) => SizedBox(height: Dimensions.spaceS),
-                  itemBuilder: (context, index) {
-                    final notification = notifications[index];
-                    return _NotificationCard(
-                      notification: notification,
-                      onTap: () => _onNotificationTap(context, notification, provider),
-                      onDelete: () => _deleteNotification(context, notification, provider),
-                    ).animate()
-                        .fade(duration: 300.ms)
-                        .slideX(begin: 0.1, end: 0, duration: 400.ms);
-                  },
-                );
+            child: ListView.separated(
+              padding: EdgeInsets.all(Dimensions.spaceM),
+              itemCount: provider.notifications.length,
+              separatorBuilder: (_, __) => SizedBox(height: Dimensions.spaceS),
+              itemBuilder: (context, index) {
+                final notification = provider.notifications[index];
+                return _NotificationCard(
+                  notification: notification,
+                  onTap: () => _onNotificationTap(context, notification, provider),
+                  onDelete: () => _deleteNotification(context, notification, provider),
+                ).animate()
+                    .fade(duration: 300.ms)
+                    .slideX(begin: 0.1, end: 0, duration: 400.ms);
               },
             ),
           );

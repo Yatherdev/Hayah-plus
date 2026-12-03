@@ -103,7 +103,8 @@ class RequestProvider with ChangeNotifier {
     _stopStreams();
     _activeUserId = userId;
 
-    _refreshRequestSnapshots(userId);
+    // ملاحظة: الـ realtime streams بتعمل initial fetch تلقائيًا عند الاشتراك،
+    // فمفيش داعي لاستعلام snapshot منفصل هنا (كان بيكرر نفس الاستعلام).
 
     AppLogger.d('🔍 Starting to listen for requests TO me (uid: $userId)');
     _requestsToMeSubscription = _supabaseService
@@ -122,41 +123,6 @@ class RequestProvider with ChangeNotifier {
     }, onError: (error) {
       AppLogger.e('❌ Stream error in _myRequestsSubscription: $error');
     });
-  }
-
-  Future<void> _refreshRequestSnapshots(String userId) async {
-    try {
-      final incoming = await _fetchRequests(column: 'to_uid', userId: userId);
-      final outgoing = await _fetchRequests(column: 'from_uid', userId: userId);
-      if (_activeUserId != userId) return;
-      _publishToMe(incoming);
-      _publishFromMe(outgoing);
-    } catch (e) {
-      AppLogger.e('❌ Error loading requests snapshot: $e');
-      if (_activeUserId != userId) return;
-      _publishToMe(_requestsToMe);
-      _publishFromMe(_myRequests);
-    }
-  }
-
-  Future<List<RequestModel>> _fetchRequests({
-    required String column,
-    required String userId,
-  }) async {
-    final response = await _supabase
-        .from('requests')
-        .select()
-        .eq(column, userId)
-        .order('timestamp', ascending: false);
-    final requests = <RequestModel>[];
-    for (final row in response as List) {
-      try {
-        requests.add(RequestModel.fromMap(Map<String, dynamic>.from(row as Map)));
-      } catch (e) {
-        AppLogger.e('❌ Skip unreadable request: $e');
-      }
-    }
-    return requests;
   }
 
   void _publishToMe(List<RequestModel> requests) {

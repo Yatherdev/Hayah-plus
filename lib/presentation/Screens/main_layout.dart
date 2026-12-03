@@ -44,6 +44,7 @@ class _MainLayoutState extends State<MainLayout> {
     if (!mounted) return;
 
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final hasAskedBefore = prefs.getBool('notification_permission_asked') ?? false;
 
     if (!hasAskedBefore) {
@@ -77,7 +78,7 @@ class _MainLayoutState extends State<MainLayout> {
         _updateChecked = true;
 
         // ✅ استخدم الديالوج الموحد
-        final res = await showUpdateDialog(
+        await showUpdateDialog(
           context,
           releaseNotes: latestVersion.releaseNotes, // تأكد من الاسم الصحيح للحقل
           isMandatory: isMandatory,
@@ -96,11 +97,13 @@ class _MainLayoutState extends State<MainLayout> {
     final appProv = Provider.of<AppProvider>(context);
     final drawerProv = Provider.of<DrawerProvider>(context);
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
         if (drawerProv.isOpen) {
           drawerProv.close();
-          return false;
+          return;
         }
 
         // ✅ استخدم الديالوج الموحد للخروج
@@ -113,7 +116,6 @@ class _MainLayoutState extends State<MainLayout> {
         if (result == DialogResult.confirmed) {
           SystemNavigator.pop();
         }
-        return false; // نفس سلوكك السابق
       },
       child: Scaffold(
         body: Stack(
@@ -181,13 +183,16 @@ class _MainLayoutState extends State<MainLayout> {
                       ),
                     ],
                   ),
-                  body: [
-                    const RequestsPage(),
-                    const MyRequestsPage(),
-                    const DonateSearchPage(),
-                    const BloodCompatibilityPage(),
-                    const ProfilePage(),
-                  ][appProv.currentIndex],
+                  body: IndexedStack(
+                    index: appProv.currentIndex,
+                    children: const [
+                      RequestsPage(),
+                      MyRequestsPage(),
+                      DonateSearchPage(),
+                      BloodCompatibilityPage(),
+                      ProfilePage(),
+                    ],
+                  ),
                   bottomNavigationBar: CustomBottomNav(
                     currentIndex: appProv.currentIndex,
                     onTap: (index) {
