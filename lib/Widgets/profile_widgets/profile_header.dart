@@ -24,7 +24,7 @@ class ProfileHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(Dimensions.radiusL),
           boxShadow: [
             BoxShadow(
-              color: Colors.red.withOpacity(.4),
+              color: Colors.red.withValues(alpha: .4),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),

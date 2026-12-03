@@ -3,15 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:hayah/Widgets/requests_widgets/request_header_bar.dart';
 import 'package:provider/provider.dart';
 import '../../Model/requests_model.dart';
-import '../../Provider/requests_provider.dart';
 import '../../Provider/search_provider.dart';
 import '../../Utils/custom_color.dart';
 import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
-import '../../Widgets/Dialogs/delete_dialog.dart';
-import '../../core/app_dialog_core.dart';
-import '../Dialogs/app_dialog.dart';
-import 'request_status_utils.dart';
 import 'animated_scroll.dart';
 import 'buttons.dart';
 import 'card_shell.dart';
@@ -163,35 +158,6 @@ class _MyRequestCardState extends State<MyRequestCard> {
           builder: (_) => const SearchResultsPage(),
         ),
       );
-    }
-  }
-
-  Future<void> _showDeleteConfirmation() async {
-    final provider = Provider.of<RequestProvider>(context, listen: false);
-
-    // استدعاء الديالوج الجديد
-    final result = await showDeleteDialog(context);
-
-    // لو المستخدم أكد الحذف
-    if (result == DialogResult.confirmed) {
-      try {
-        await provider.deleteRequest(widget.request.id);
-        if (!mounted) return;
-
-        AnimatedToast.show(
-          context,
-          message: 'تم الحذف بنجاح',
-          type: ToastType.success,
-        );
-      } catch (e) {
-        if (!mounted) return;
-
-        AnimatedToast.show(
-          context,
-          message: 'حدث خطأ أثناء الحذف: $e',
-          type: ToastType.error,
-        );
-      }
     }
   }
 }

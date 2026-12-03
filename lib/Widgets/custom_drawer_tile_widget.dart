@@ -33,7 +33,7 @@ class CustomDrawerTile extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: Colors.white, size: 20),
@@ -54,8 +54,8 @@ class CustomDrawerTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         tileColor: Colors.transparent,
-        hoverColor: Colors.white.withOpacity(0.1),
-        splashColor: Colors.white.withOpacity(0.2),
+        hoverColor: Colors.white.withValues(alpha: 0.1),
+        splashColor: Colors.white.withValues(alpha: 0.2),
       ).animate().slideX(
         begin: 0.4,
         end: 0.0,

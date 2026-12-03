@@ -136,7 +136,7 @@ class _ForgetPasswordPageState extends State<ForgetPasswordPage> {
                 SizedBox(height: Dimensions.sizedBoxH24),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(.7),
+                    color: Colors.white.withValues(alpha: .7),
                     borderRadius: BorderRadius.circular(Dimensions.radiusL),
                   ),
                   child: Padding(

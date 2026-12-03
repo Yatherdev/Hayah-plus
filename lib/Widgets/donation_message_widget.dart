@@ -4,7 +4,7 @@ import 'package:lottie/lottie.dart';
 import '../Utils/dimensions.dart';
 
 class SimpleDonationMessagesWidget extends StatefulWidget {
-  const SimpleDonationMessagesWidget({Key? key}) : super(key: key);
+  const SimpleDonationMessagesWidget({super.key});
 
   @override
   _SimpleDonationMessagesWidgetState createState() => _SimpleDonationMessagesWidgetState();

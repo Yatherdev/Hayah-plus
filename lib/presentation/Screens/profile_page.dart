@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../Provider/profile_provider.dart';
 import '../../Utils/dimensions.dart';
-import '../../Widgets/Dialogs/exit_dialog.dart';
 import '../../Widgets/profile_widgets/profile_action_button.dart';
 import '../../Widgets/profile_widgets/profile_header.dart';
 import '../../Widgets/profile_widgets/profile_info_section.dart';

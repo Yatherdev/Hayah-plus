@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:hayah/Utils/custom_color.dart';
 import '../../Utils/dimensions.dart';
-import '../../Widgets/Dialogs/exit_dialog.dart';
 import 'main_layout.dart';
 
 class AboutAppPage extends StatefulWidget {

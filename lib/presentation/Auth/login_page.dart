@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hayah/Widgets/quran_verse_banner.dart';
 import 'package:hayah/presentation/Auth/signup_page1.dart';
@@ -15,7 +16,7 @@ import '../../Widgets/Dialogs/exit_dialog.dart';
 import '../../core/app_transition.dart';
 import '../Screens/main_layout.dart';
 import '../../Services/auth_services.dart';
-import 'forgetPassword_page.dart';
+import 'forget_password_page.dart';
 import 'signup_page2.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -97,27 +98,28 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     }
   }
-  Future<bool> _onWillPop() async {
-    final canPop = Navigator.canPop(context);
-    if (canPop) return true;
-
-    // بدل CustomExitDialog -> استخدم الدالة الجاهزة
-    final result = await showExitDialog(
-      context,
-      title: 'تأكيد الخروج',
-      message: 'هل أنت متأكد أنك تريد الخروج من التطبيق؟',
-    );
-
-    // نخلي النتيجة Boolean زي ما كان قبل كده
-    return result == DialogResult.confirmed;
-  }
   @override
   void dispose() { _emailController.dispose(); _passwordController.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: _onWillPop,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+          return;
+        }
+        final result = await showExitDialog(
+          context,
+          title: 'تأكيد الخروج',
+          message: 'هل أنت متأكد أنك تريد الخروج من التطبيق؟',
+        );
+        if (result == DialogResult.confirmed && mounted) {
+          SystemNavigator.pop();
+        }
+      },
       child: GradientScaffold(
         body: Form(
           key: _formKey,
@@ -149,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(.7),
+                        color: Colors.white.withValues(alpha: .7),
                         borderRadius: BorderRadius.circular(Dimensions.radiusL),
                       ),
                       child: Padding(

@@ -38,7 +38,7 @@ class SearchTextField extends StatelessWidget {
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(Dimensions.textFieldRadius),
             borderSide: BorderSide(
-              color: Colors.red.withOpacity(.2),
+              color: Colors.red.withValues(alpha: .2),
               width: Dimensions.cardBorderWidth,
             ),
           ),

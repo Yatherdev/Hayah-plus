@@ -101,7 +101,7 @@ class _UserCardWidgetState extends State<UserCardWidget> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(_pressed ? 0.02 : 0.04),
+                color: Colors.black.withValues(alpha: _pressed ? 0.02 : 0.04),
                 blurRadius: _pressed ? 6 : 12,
                 offset: Offset(0, _pressed ? 3 : 6),
               ),
@@ -138,7 +138,7 @@ class _UserCardWidgetState extends State<UserCardWidget> {
                         Icon(
                           Icons.location_on_rounded,
                           size: Dimensions.iconXS,
-                          color: accentRed.withOpacity(.9),
+                          color: accentRed.withValues(alpha: .9),
                         ),
                         SizedBox(width: Dimensions.spaceXXS),
                         Expanded(

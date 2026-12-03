@@ -1,4 +1,3 @@
-
 class LastDonateUtil {
   LastDonateUtil._();
 
@@ -73,12 +72,20 @@ class LastDonateUtil {
     final diff = now.difference(dt);
     final days = diff.inDays;
 
-    if (days <= 0) return 'اليوم';
+    if (days <= 0) {
+      return 'اليوم';
+    }
 
     if (days < 30) {
-      if (days == 1) return 'منذ يوم';
-      if (days == 2) return 'منذ يومين';
-      if (days <= 10) return 'منذ $days أيام';
+      if (days == 1) {
+        return 'منذ يوم';
+      }
+      if (days == 2) {
+        return 'منذ يومين';
+      }
+      if (days <= 10) {
+        return 'منذ $days أيام';
+      }
       return 'منذ $days يوم';
     }
 
@@ -87,13 +94,21 @@ class LastDonateUtil {
       final remDays = days - (months * 30);
 
       String result;
-      if (months == 1) result = 'منذ شهر';
-      else if (months == 2) result = 'منذ شهرين';
-      else result = 'منذ $months شهور';
+      if (months == 1) {
+        result = 'منذ شهر';
+      } else if (months == 2) {
+        result = 'منذ شهرين';
+      } else {
+        result = 'منذ $months شهور';
+      }
 
-      if (remDays >= 5) result += ' و$remDays يوم';
-      else if (remDays == 1) result += ' ويوم';
-      else if (remDays == 2) result += ' ويومين';
+      if (remDays >= 5) {
+        result += ' و$remDays يوم';
+      } else if (remDays == 1) {
+        result += ' ويوم';
+      } else if (remDays == 2) {
+        result += ' ويومين';
+      }
 
       return result;
     }
@@ -104,18 +119,30 @@ class LastDonateUtil {
     final remExtraDays = remDays - (remMonths * 30);
 
     String result;
-    if (years == 1) result = 'منذ سنة';
-    else if (years == 2) result = 'منذ سنتين';
-    else result = 'منذ $years سنين';
+    if (years == 1) {
+      result = 'منذ سنة';
+    } else if (years == 2) {
+      result = 'منذ سنتين';
+    } else {
+      result = 'منذ $years سنين';
+    }
 
     if (remMonths > 0) {
-      if (remMonths == 1) result += ' و$remMonths شهر';
-      else if (remMonths == 2) result += ' و$remMonths شهرين';
-      else result += ' و$remMonths شهور';
+      if (remMonths == 1) {
+        result += ' و$remMonths شهر';
+      } else if (remMonths == 2) {
+        result += ' و$remMonths شهرين';
+      } else {
+        result += ' و$remMonths شهور';
+      }
     } else if (remExtraDays > 0) {
-      if (remExtraDays == 1) result += ' ويوم';
-      else if (remExtraDays == 2) result += ' ويومين';
-      else result += ' و$remExtraDays يوم';
+      if (remExtraDays == 1) {
+        result += ' ويوم';
+      } else if (remExtraDays == 2) {
+        result += ' ويومين';
+      } else {
+        result += ' و$remExtraDays يوم';
+      }
     }
 
     return result;

@@ -27,7 +27,7 @@ class _IconActionButtonState extends State<IconActionButton> {
       scale: _isPressed ? 0.92 : 1.0,
       curve: Curves.easeOut,
       child: Material(
-        color: widget.color.withOpacity(.08),
+        color: widget.color.withValues(alpha: .08),
         borderRadius: BorderRadius.circular(Dimensions.radiusS),
         child: InkWell(
           onTap: widget.onTap,
@@ -42,7 +42,7 @@ class _IconActionButtonState extends State<IconActionButton> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Dimensions.radiusS),
               border: Border.all(
-                color: widget.color.withOpacity(.4),
+                color: widget.color.withValues(alpha: .4),
                 width: Dimensions.actionButtonBorderWidth,
               ),
             ),

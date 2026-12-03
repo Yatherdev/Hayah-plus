@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hayah/presentation/Auth/create_new_password.dart';
 import 'package:hayah/presentation/splash/splash_page.dart';

@@ -46,8 +46,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
     final appProv = Provider.of<AppProvider>(context, listen: false);
     final drawerProv = Provider.of<DrawerProvider>(context);
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
         if (drawerProv.isOpen) {
           // Navigate to MainLayout when back button is pressed
           Navigator.pushAndRemoveUntil(
@@ -57,9 +59,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
             ),
                 (route) => false,
           );
-          return false; // Prevent default back button behavior
+        } else {
+          Navigator.maybePop(context);
         }
-        return true; // Allow default back button behavior if drawer is closed
       },
       child: GestureDetector(
         onHorizontalDragUpdate: (details) {

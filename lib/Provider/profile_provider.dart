@@ -171,6 +171,10 @@ class ProfileProvider extends ChangeNotifier {
     controllers.forEach((key, c) => c.dispose());
   }
 
+  /// Called when a field's value changes outside provider methods
+  /// (e.g. last-donate picker) so listening widgets rebuild.
+  void notifyFieldChanged() => notifyListeners();
+
   @override
   void dispose() {
     _midnightOneShot?.cancel();

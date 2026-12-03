@@ -87,10 +87,10 @@ class _DonationInfoSheetContentState extends State<_DonationInfoSheetContent> {
           filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.95),
+              color: Colors.white.withValues(alpha: .95),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 18,
                   offset: const Offset(0, -5),
                 ),
@@ -273,7 +273,7 @@ class _DonationInfoSheetContentState extends State<_DonationInfoSheetContent> {
                         borderRadius: BorderRadius.circular(Dimensions.buttonRadius),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.green.shade600.withOpacity(0.3),
+                            color: Colors.green.shade600.withValues(alpha: 0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),

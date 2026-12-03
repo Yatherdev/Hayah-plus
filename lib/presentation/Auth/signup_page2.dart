@@ -316,9 +316,9 @@ class _UserDataScreenState extends State<UserDataScreen> {
                   ),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.8),
+                      color: Colors.white.withValues(alpha: .8),
                       borderRadius: BorderRadius.circular(Dimensions.radiusL),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 18, offset: const Offset(0, 8))],
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, 8))],
                     ),
                     child: Padding(
                       padding: EdgeInsets.all(Dimensions.screenPadding),
@@ -354,7 +354,7 @@ class _UserDataScreenState extends State<UserDataScreen> {
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: isSelected ? Colors.red.withOpacity(0.25) : Colors.black.withOpacity(0.03),
+                                        color: isSelected ? Colors.red.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.03),
                                         blurRadius: isSelected ? 16 : 8,
                                         offset: Offset(0, isSelected ? 8 : 3),
                                       ),

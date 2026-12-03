@@ -60,7 +60,7 @@ class IconChipButton extends StatelessWidget {
   final Color bg;
   final Color fg;
   final double size;
-  final color;
+  final Color? color;
 
   const IconChipButton({
     super.key,

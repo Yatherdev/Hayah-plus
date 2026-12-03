@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 
 import '../../Model/requests_model.dart';
 import '../../Provider/requests_provider.dart';
-import '../../Provider/search_provider.dart';
 import '../../Utils/custom_color.dart';
 import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
@@ -87,7 +86,7 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
           Expanded(
             child: PrimaryButton(
               label: 'تبرع', icon: Icons.bloodtype, color: CustomColors.COLOR_PRIMARY, height: Dimensions.btnH,
-              onTap: () => _showDonationSheet(context),
+              onTap: () => _showDonationSheet(),
             ),
           ),
           SizedBox(width: Dimensions.spaceS),
@@ -112,20 +111,22 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
     } else if (widget.request.status == 'accepted') {
       return PrimaryButton(
         label: 'تبرع', icon: Icons.bloodtype, color: CustomColors.COLOR_PRIMARY, height: Dimensions.btnH,
-        onTap: () => _showDonationSheet(context),
+        onTap: () => _showDonationSheet(),
       );
     } else {
       return const SizedBox.shrink();
     }
   }
 
-  Future<void> _showDonationSheet(BuildContext context) async {
+  Future<void> _showDonationSheet() async {
+    final provider = Provider.of<RequestProvider>(context, listen: false);
+
     // استخدام بيانات من RequestModel
     final patientName = widget.request.patientName ?? widget.request.fromName;
     final hospitalName = widget.request.hospitalName ?? 'مستشفى عام';
     final bagsCount = widget.request.bagsCount;
     final remainingBags = widget.request.remainingBags;
-    
+
     final confirmed = await DonationInfoSheet.show(
       context,
       patientName: patientName,
@@ -133,22 +134,22 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
       requiredBags: bagsCount,
       remainingBags: remainingBags,
     );
-    
-    if (confirmed == true && mounted) {
-      // تحديث حالة الطلب إلى "accepted" بعد تأكيد التبرع
-      final provider = Provider.of<RequestProvider>(context, listen: false);
-      await provider.updateStatus(
-        requestId: widget.request.id,
-        status: 'accepted',
-        fromUid: widget.request.fromUid,
-        bloodType: widget.request.bloodType,
-      );
-      
-      AnimatedToast.show(
-        context,
-        message: 'شكراً لك على التبرع ❤',
-        type: ToastType.success,
-      );
-    }
+
+    if (confirmed != true || !mounted) return;
+
+    // تحديث حالة الطلب إلى "accepted" بعد تأكيد التبرع
+    await provider.updateStatus(
+      requestId: widget.request.id,
+      status: 'accepted',
+      fromUid: widget.request.fromUid,
+      bloodType: widget.request.bloodType,
+    );
+
+    if (!mounted) return;
+    AnimatedToast.show(
+      context,
+      message: 'شكراً لك على التبرع ❤',
+      type: ToastType.success,
+    );
   }
 }

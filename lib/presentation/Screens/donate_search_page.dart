@@ -65,6 +65,7 @@ class _DonateSearchPageState extends State<DonateSearchPage> {
 
     // التحقق من إمكانية إنشاء طلب جديد
     final validationError = await RequestValidationUtil.canCreateNewRequest();
+    if (!mounted) return;
     if (validationError != null) {
       AnimatedToast.show(
         context,

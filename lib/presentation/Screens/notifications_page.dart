@@ -134,7 +134,7 @@ class _NotificationsPageState extends State<NotificationsPage>
     NotificationsProvider provider,
   ) async {
     await provider.markAllAsRead();
-    if (mounted) {
+    if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('تم تمييز جميع الإشعارات كمقروءة'),
@@ -184,10 +184,10 @@ class _NotificationsPageState extends State<NotificationsPage>
       ),
     );
 
-    if (confirmed == true && mounted) {
+    if (confirmed == true) {
       try {
         await provider.deleteNotification(notification.id);
-        if (mounted) {
+        if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('تم حذف الإشعار'),
@@ -196,7 +196,7 @@ class _NotificationsPageState extends State<NotificationsPage>
           );
         }
       } catch (e) {
-        if (mounted) {
+        if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('حدث خطأ: $e'),
@@ -300,17 +300,17 @@ class _NotificationCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: notification.isRead
                   ? CustomColors.COLOR_WHITE
-                  : CustomColors.COLOR_PRIMARY.withOpacity(0.05),
+                  : CustomColors.COLOR_PRIMARY.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(Dimensions.radiusM),
               border: Border.all(
                 color: notification.isRead
                     ? CustomColors.COLOR_BORDER
-                    : typeColor.withOpacity(0.3),
+                    : typeColor.withValues(alpha: 0.3),
                 width: notification.isRead ? 1 : 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -324,7 +324,7 @@ class _NotificationCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: typeColor.withOpacity(0.1),
+                    color: typeColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(Dimensions.radiusS),
                   ),
                   child: Icon(

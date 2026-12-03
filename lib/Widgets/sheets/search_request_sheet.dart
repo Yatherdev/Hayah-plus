@@ -81,10 +81,10 @@ class _SearchRequestSheetContentState extends State<_SearchRequestSheetContent> 
           filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.95),
+              color: Colors.white.withValues(alpha: .95),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 18,
                   offset: const Offset(0, -5),
                 ),
@@ -231,7 +231,7 @@ class _SearchRequestSheetContentState extends State<_SearchRequestSheetContent> 
           boxShadow: isEnabled
               ? [
                   BoxShadow(
-                    color: CustomColors.COLOR_PRIMARY.withOpacity(0.3),
+                    color: CustomColors.COLOR_PRIMARY.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),

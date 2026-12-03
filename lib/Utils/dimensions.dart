@@ -132,7 +132,7 @@ class Dimensions {
   static Duration get fadeSlideDuration => const Duration(milliseconds: 320);
   static double   get listItemOffsetY   => .06;
   static BoxShadow get softCardShadow => BoxShadow(
-    color: Colors.black.withOpacity(0.05),
+    color: Colors.black.withValues(alpha: 0.05),
     blurRadius: 14, offset: const Offset(0, 6),
   );
   static double get btnHSmall => 36.h;

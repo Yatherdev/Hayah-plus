@@ -38,11 +38,12 @@ Future<DialogResult> showUpdateDialog(
           isPrimary: true,
           color: isMandatory ? Colors.red.shade700 : Colors.green.shade700,
           onTap: () async {
+            final navigator = Navigator.of(context);
             final uri = Uri.parse(storeUrl);
             if (await canLaunchUrl(uri)) {
               await launchUrl(uri, mode: LaunchMode.externalApplication);
             }
-            Navigator.of(context).pop(DialogResult.confirmed);
+            navigator.pop(DialogResult.confirmed);
           },
         ),
       ],

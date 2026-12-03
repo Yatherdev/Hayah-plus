@@ -14,7 +14,7 @@ class AppDialog extends StatelessWidget {
     visual ??= (config.icon != null)
         ? CircleAvatar(
       radius: 28,
-      backgroundColor: (config.iconColor ?? theme.primaryColor).withOpacity(.1),
+      backgroundColor: (config.iconColor ?? theme.primaryColor).withValues(alpha: .1),
       child: Icon(config.icon, color: config.iconColor ?? theme.primaryColor, size: 28),
     )
         : null;
@@ -54,7 +54,7 @@ class AppDialog extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(.13),
+                color: Colors.black.withValues(alpha: .13),
                 blurRadius: 22,
                 offset: const Offset(0, 10),
               )

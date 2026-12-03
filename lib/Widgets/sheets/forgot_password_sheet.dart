@@ -139,10 +139,10 @@ class _ForgotPasswordSheetContentState extends State<_ForgotPasswordSheetContent
           filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.95),
+              color: Colors.white.withValues(alpha: .95),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 18,
                   offset: const Offset(0, -5),
                 ),

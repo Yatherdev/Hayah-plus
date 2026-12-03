@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../Utils/custom_color.dart';
-
 class GradientScaffold extends StatelessWidget {
   final Widget body;
   final String? title;

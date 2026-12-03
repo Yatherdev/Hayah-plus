@@ -12,7 +12,6 @@ class AnimatedToast {
         Duration duration = const Duration(seconds: 3),
       }) {
     final overlay = Overlay.of(context);
-    if (overlay == null) return;
 
     late IconData icon;
     late Color color;
@@ -122,11 +121,11 @@ class _ToastWidgetState extends State<_ToastWidget>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: widget.color.withOpacity(0.95),
+                  color: widget.color.withValues(alpha: 0.95),
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: widget.color.withOpacity(0.4),
+                      color: widget.color.withValues(alpha: 0.4),
                       blurRadius: 12,
                       offset: const Offset(0, 6),
                     ),

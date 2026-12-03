@@ -21,9 +21,9 @@ class BloodCircle extends StatelessWidget {
       height: Dimensions.bloodCircleSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.withOpacity(.08),
+        color: color.withValues(alpha: .08),
         border: Border.all(
-          color: color.withOpacity(.4),
+          color: color.withValues(alpha: .4),
           width: Dimensions.bloodCircleBorderWidth,
         ),
       ),

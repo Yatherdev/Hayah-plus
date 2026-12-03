@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../Utils/custom_color.dart';
-import '../../Widgets/Dialogs/exit_dialog.dart';
 import '../../utils/dimensions.dart';
 
 class BloodCompatibilityPage extends StatefulWidget {
@@ -182,9 +180,9 @@ class _BloodCompatibilityPageState extends State<BloodCompatibilityPage> {
       width: double.infinity,
       padding: EdgeInsets.all(Dimensions.spaceM),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
+        color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(Dimensions.radiusL),
-        border: Border.all(color: Colors.white.withOpacity(0.3)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [

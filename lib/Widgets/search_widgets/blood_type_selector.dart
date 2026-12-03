@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hayah/Utils/custom_color.dart';
 import 'package:hayah/Utils/dimensions.dart';
 import 'package:hayah/Provider/search_provider.dart';
@@ -51,8 +50,8 @@ class BloodTypeSelector extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: isSelected
-                        ? Colors.red.withOpacity(0.25)
-                        : Colors.black.withOpacity(0.03),
+                        ? Colors.red.withValues(alpha: 0.25)
+                        : Colors.black.withValues(alpha: 0.03),
                     blurRadius: isSelected ? 16 : 8,
                     offset: Offset(0, isSelected ? 8 : 3),
                   ),

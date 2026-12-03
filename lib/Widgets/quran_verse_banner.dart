@@ -95,7 +95,7 @@ class _BloodDynamicGradientTextCardState extends State<BloodDynamicGradientTextC
       '— ${widget.reference} —',
       textAlign: TextAlign.center,
       style: theme.textTheme.bodySmall?.copyWith(
-        color: Colors.black.withOpacity(.78),
+        color: Colors.black.withValues(alpha: .78),
         fontWeight: FontWeight.w700,
         fontSize: widget.refFontSize,
         letterSpacing: .2,
@@ -114,14 +114,14 @@ class _BloodDynamicGradientTextCardState extends State<BloodDynamicGradientTextC
                 // خلفية زجاجية فقط (ثابتة)
                 BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                  child: Container(color: Colors.white.withOpacity(widget.glassOpacity)),
+                  child: Container(color: Colors.white.withValues(alpha: widget.glassOpacity)),
                 ),
                 // إطار ولمعة خفيفة (ثابت)
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFFE53935).withOpacity(.25),
+                      color: const Color(0xFFE53935).withValues(alpha: .25),
                       width: 1.0,
                     ),
                     boxShadow: const [

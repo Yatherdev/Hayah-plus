@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 class AnimatedDropdownFormField<T> extends FormField<T> {
   AnimatedDropdownFormField({
-    Key? key,
+    super.key,
     required List<T> items,
     required Widget Function(T value) itemBuilder,
     T? value,
     String? hintText,
-    String? Function(T?)? validator,
+    super.validator,
     required void Function(T?) onChanged,
     double itemHeight = 40,
     double menuMaxHeight = 300,
@@ -23,8 +23,6 @@ class AnimatedDropdownFormField<T> extends FormField<T> {
     Widget? suffixIcon,
     AlignmentGeometry fieldTextAlignment = AlignmentDirectional.centerEnd,
   }) : super(
-         key: key,
-         validator: validator,
          initialValue: value,
          builder: (FormFieldState<T> field) {
            return _AnimatedDropdownBody<T>(
@@ -66,7 +64,7 @@ class _AnimatedDropdownBody<T> extends StatefulWidget {
   final AlignmentGeometry fieldTextAlignment;
 
   const _AnimatedDropdownBody({
-    Key? key,
+    super.key,
     required this.field,
     required this.items,
     required this.itemBuilder,
@@ -82,7 +80,7 @@ class _AnimatedDropdownBody<T> extends StatefulWidget {
     this.decoration,
     this.suffixIcon,
     required this.fieldTextAlignment,
-  }) : super(key: key);
+  });
 
   @override
   State<_AnimatedDropdownBody<T>> createState() =>
@@ -130,7 +128,6 @@ class _AnimatedDropdownBodyState<T> extends State<_AnimatedDropdownBody<T>>
 
   void _showOverlay() {
     final overlay = Overlay.of(context);
-    if (overlay == null) return;
 
     _entry = OverlayEntry(
       builder: (_) {
@@ -165,7 +162,7 @@ class _AnimatedDropdownBodyState<T> extends State<_AnimatedDropdownBody<T>>
                           shape: RoundedRectangleBorder(
                             borderRadius: widget.menuBorderRadius,
                             side: BorderSide(
-                              color: Colors.black.withOpacity(.08),
+                              color: Colors.black.withValues(alpha: .08),
                             ),
                           ),
                           child: Container(
@@ -176,7 +173,7 @@ class _AnimatedDropdownBodyState<T> extends State<_AnimatedDropdownBody<T>>
                                   borderRadius: widget.menuBorderRadius,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.07),
+                                      color: Colors.black.withValues(alpha: 0.07),
                                       blurRadius: 18,
                                       offset: const Offset(0, 10),
                                     ),
@@ -192,7 +189,7 @@ class _AnimatedDropdownBodyState<T> extends State<_AnimatedDropdownBody<T>>
                                 itemCount: widget.items.length,
                                 separatorBuilder: (_, __) => Divider(
                                   height: 1,
-                                  color: Colors.black.withOpacity(.05),
+                                  color: Colors.black.withValues(alpha: .05),
                                 ),
                                 itemBuilder: (ctx, i) {
                                   final val = widget.items[i];
@@ -216,7 +213,7 @@ class _AnimatedDropdownBodyState<T> extends State<_AnimatedDropdownBody<T>>
                                                 begin: Alignment.centerRight,
                                                 end: Alignment.centerLeft,
                                                 colors: [
-                                                  Colors.red.withOpacity(.06),
+                                                  Colors.red.withValues(alpha: .06),
                                                   Colors.transparent,
                                                 ],
                                               ),

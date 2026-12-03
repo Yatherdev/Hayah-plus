@@ -88,7 +88,7 @@ class _CustomButtonState extends State<CustomButton> with TickerProviderStateMix
                       stops: [0, _fillAnimation.value],
                       colors: [
                         CustomColors.COLOR_PRIMARY,
-                        CustomColors.COLOR_BLACK.withOpacity(0.2),
+                        CustomColors.COLOR_BLACK.withValues(alpha: 0.2),
                       ],
                     ).createShader(bounds);
                   },

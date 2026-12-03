@@ -123,7 +123,7 @@ class ProfileInfoTile extends StatelessWidget {
           final picked = await LastDonateSheet.pick(context);
           if (picked != null && picked.isNotEmpty) {
             controller.text = picked;
-            provider.notifyListeners();
+            provider.notifyFieldChanged();
           }
         },
       );
@@ -181,10 +181,10 @@ class _LastDonatePickerButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(Dimensions.radiusS),
-          border: Border.all(color: Colors.redAccent.withOpacity(.15)),
+          border: Border.all(color: Colors.redAccent.withValues(alpha: .15)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(.04),
+              color: Colors.black.withValues(alpha: .04),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),

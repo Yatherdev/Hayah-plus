@@ -53,7 +53,7 @@ class RequestHeaderBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(Dimensions.radiusS),
-              boxShadow: [BoxShadow(color: color.withOpacity(.25), blurRadius: 10, offset: const Offset(0, 4))],
+              boxShadow: [BoxShadow(color: color.withValues(alpha: .25), blurRadius: 10, offset: const Offset(0, 4))],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

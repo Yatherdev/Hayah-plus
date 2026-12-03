@@ -232,7 +232,7 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage>
                   borderRadius: BorderRadius.circular(Dimensions.radiusM),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.red.shade100.withOpacity(0.5),
+                      color: Colors.red.shade100.withValues(alpha: 0.5),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),

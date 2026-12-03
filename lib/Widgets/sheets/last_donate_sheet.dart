@@ -34,10 +34,10 @@ class _StylishSheet extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.95),
+              color: Colors.white.withValues(alpha: .95),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 18,
                   offset: const Offset(0, -5),
                 ),
@@ -157,10 +157,10 @@ class _OptionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.redAccent.withOpacity(.2)),
+          border: Border.all(color: Colors.redAccent.withValues(alpha: .2)),
           boxShadow: [
             BoxShadow(
-              color: Colors.redAccent.withOpacity(.06),
+              color: Colors.redAccent.withValues(alpha: .06),
               blurRadius: 6,
               offset: const Offset(0, 4),
             ),
@@ -234,7 +234,7 @@ class _AnimatedDatePickerButtonState extends State<_AnimatedDatePickerButton> {
               );
             },
           );
-          if (picked != null && mounted) {
+          if (picked != null && context.mounted) {
             // نرجّع نص نسبي واضح
             Navigator.of(context).pop(LastDonateUtil.formatRelativePrecise(picked));
           }
@@ -247,7 +247,7 @@ class _AnimatedDatePickerButtonState extends State<_AnimatedDatePickerButton> {
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Colors.redAccent.withOpacity(.25),
+                color: Colors.redAccent.withValues(alpha: .25),
                 blurRadius: 10,
                 offset: const Offset(0, 5),
               ),
