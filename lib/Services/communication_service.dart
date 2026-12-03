@@ -56,6 +56,9 @@ class CommunicationService {
     if (msg.contains('not_authenticated')) {
       return 'يجب تسجيل الدخول لإرسال الطلب';
     }
+    if (msg.contains('rate_limited')) {
+      return 'تم إرسال عدد كبير من الطلبات، حاول لاحقاً';
+    }
     return 'حدث خطأ أثناء إرسال الطلب';
   }
 

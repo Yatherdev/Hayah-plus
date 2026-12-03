@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:app_links/app_links.dart'; // ✅ مكتبة App Links الجديدة
 import 'package:intl/date_symbol_data_local.dart'; // ✅ عشان نهيأ اللغة العربية
 import 'Utils/app_theme.dart';
+import 'Services/crash_report_service.dart';
 import 'Services/notification_service.dart';
 import 'Provider/app_provider.dart';
 import 'Provider/drawer_provider.dart';
@@ -21,6 +22,10 @@ Future<void> main() async {
 
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.dumpErrorToConsole(details);
+    CrashReportService.report(
+      details.exceptionAsString(),
+      stack: details.stack?.toString(),
+    );
   };
 
   await initializeDateFormatting('ar', null);
@@ -46,6 +51,7 @@ Future<void> main() async {
     runApp(const MyApp());
   }, (error, stack) {
     debugPrint('Uncaught zone error: $error');
+    CrashReportService.reportZoneError(error, stack);
   });
 }
 

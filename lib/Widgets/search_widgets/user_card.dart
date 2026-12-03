@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:hayah/Utils/dimensions.dart';
@@ -87,16 +88,27 @@ class _UserCardWidgetState extends State<UserCardWidget> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${widget.user.firstName} ${widget.user.secondName}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: Dimensions.fontMedium + 1.sp,
-                        color: textMain,
-                        height: 1.25,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 14,
+                          backgroundImage: _avatarProvider(),
+                        ),
+                        SizedBox(width: Dimensions.spaceXXS),
+                        Expanded(
+                          child: Text(
+                            '${widget.user.firstName} ${widget.user.secondName}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: Dimensions.fontMedium + 1.sp,
+                              color: textMain,
+                              height: 1.25,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                     SizedBox(height: Dimensions.spaceXXS),
                     Row(
@@ -199,6 +211,14 @@ class _UserCardWidgetState extends State<UserCardWidget> {
         ),
       ),
     );
+  }
+
+  ImageProvider _avatarProvider() {
+    final url = widget.user.photoUrl;
+    if (url != null && url.isNotEmpty) {
+      return CachedNetworkImageProvider(url);
+    }
+    return const AssetImage('assets/images/person.png');
   }
 
   String _formatLastDonate(String raw) {

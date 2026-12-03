@@ -6,8 +6,11 @@
 -- ──────────────────────────────────────────────────────────────────────────
 -- 1) تطبيق الـ Migrations المطلوبة (لو مش متطبقة)
 --    الملفات موجودة في supabase/migrations/ — نفّذ محتواها هنا:
---      20261203000000_donation_requests_rpc.sql   (send/accept RPCs + need_id)
+--      20261203000000_donation_requests_rpc.sql   (send/accept RPCs + need_id + rate limit)
 --      20261203000100_delete_own_account.sql      (حذف الحساب)
+--      20261203000200_user_photo_url.sql          (photo_url + avatars bucket)
+--      20261203000300_search_donors_v2.sql        (photo_url + ORDER/LIMIT 100)
+--      20261203000400_app_errors.sql              (جدول تقارير الأعطال)
 -- ──────────────────────────────────────────────────────────────────────────
 
 -- ──────────────────────────────────────────────────────────────────────────

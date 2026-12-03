@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
 
 import 'package:hayah/Model/user_model.dart';
+import 'package:hayah/Provider/profile_provider.dart';
 import 'package:hayah/Utils/dimensions.dart';
 import 'package:hayah/Utils/custom_color.dart';
 
@@ -32,11 +35,7 @@ class ProfileHeader extends StatelessWidget {
         ),
         child: Column(
           children: [
-            CircleAvatar(
-              radius: Dimensions.sizedBoxH32,
-              backgroundImage:
-              const AssetImage('assets/images/person.png'),
-            ),
+            _Avatar(userData: userData),
             SizedBox(height: Dimensions.sizedBoxH8),
             Text(
               userData != null
@@ -52,6 +51,49 @@ class ProfileHeader extends StatelessWidget {
             _BloodTypeChip(bloodType: userData?.bloodType),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  final UserData? userData;
+  const _Avatar({required this.userData});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<ProfileProvider>();
+    final photoUrl = userData?.photoUrl;
+    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
+
+    return GestureDetector(
+      onTap: provider.isUploadingAvatar
+          ? null
+          : () => provider.pickAndUploadAvatar(context),
+      child: Stack(
+        children: [
+          CircleAvatar(
+            radius: Dimensions.sizedBoxH32,
+            backgroundImage: hasPhoto
+                ? CachedNetworkImageProvider(photoUrl)
+                : const AssetImage('assets/images/person.png'),
+          ),
+          if (provider.isUploadingAvatar)
+            Positioned.fill(
+              child: CircleAvatar(
+                radius: Dimensions.sizedBoxH32,
+                backgroundColor: Colors.black45,
+                child: const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

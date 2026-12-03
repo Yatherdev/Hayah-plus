@@ -74,6 +74,13 @@ BEGIN
         RAISE EXCEPTION 'donor_not_found';
     END IF;
 
+    -- Rate limit: max 30 outgoing requests per hour per sender.
+    IF (SELECT count(*) FROM public.requests
+        WHERE from_uid = v_from_uid
+          AND timestamp > now() - interval '1 hour') >= 30 THEN
+        RAISE EXCEPTION 'rate_limited';
+    END IF;
+
     IF EXISTS (
         SELECT 1 FROM public.requests
         WHERE from_uid = v_from_uid

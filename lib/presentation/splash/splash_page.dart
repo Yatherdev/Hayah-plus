@@ -133,7 +133,6 @@ class _SplashScreenState extends State<SplashScreen>
                           'assets/animations/blood_drop.json',
                           fit: BoxFit.contain,
                           repeat: true,
-                          frameRate: FrameRate.max,
                         )),
                       ),
                     );

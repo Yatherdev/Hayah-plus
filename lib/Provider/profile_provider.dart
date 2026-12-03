@@ -1,17 +1,21 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hayah/Model/user_model.dart';
 import 'package:hayah/Services/auth_services.dart';
+import 'package:hayah/Services/profile_services.dart';
 import 'package:hayah/Utils/custom_toast.dart';
 import 'package:hayah/Utils/last_donate_util.dart'; // ✅ مهم
 
 class ProfileProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
+  final ProfileService _profileService = ProfileService();
   final SupabaseClient _supabase = Supabase.instance.client;
 
   bool loading = true;
   bool editMode = false;
+  bool isUploadingAvatar = false;
   UserData? userData;
 
   final Map<String, TextEditingController> controllers = {
@@ -163,6 +167,57 @@ class ProfileProvider extends ChangeNotifier {
     final newText = LastDonateUtil.formatRelativePrecise(dt);
     if (controllers['lastDonate']?.text != newText) {
       controllers['lastDonate']?.text = newText;
+      notifyListeners();
+    }
+  }
+
+  /// اختيار صورة من المعرض ورفعها كصورة بروفايل
+  Future<void> pickAndUploadAvatar(BuildContext context) async {
+    final uid = _supabase.auth.currentUser?.id;
+    if (uid == null || isUploadingAvatar) return;
+
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 80,
+      );
+      if (picked == null || !context.mounted) return;
+
+      isUploadingAvatar = true;
+      notifyListeners();
+
+      final bytes = await picked.readAsBytes();
+      final url = await _profileService.uploadAvatar(uid: uid, bytes: bytes);
+
+      if (!context.mounted) return;
+      if (url != null) {
+        await loadProfile();
+        if (context.mounted) {
+          AnimatedToast.show(
+            context,
+            message: 'تم تحديث صورة البروفايل ✅',
+            type: ToastType.success,
+          );
+        }
+      } else {
+        AnimatedToast.show(
+          context,
+          message: 'فشل رفع الصورة، حاول مرة أخرى',
+          type: ToastType.error,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        AnimatedToast.show(
+          context,
+          message: 'حدث خطأ أثناء رفع الصورة',
+          type: ToastType.error,
+        );
+      }
+    } finally {
+      isUploadingAvatar = false;
       notifyListeners();
     }
   }

@@ -62,5 +62,7 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>مطلوبة لاختيار صورة البروفايل</string>
 </dict>
 </plist>

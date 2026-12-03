@@ -10,6 +10,7 @@ class UserData {
   final DateTime? createdAt;
   final String? lastDonate;
   final String fcmToken;
+  final String? photoUrl;
 
   UserData({
     required this.id,
@@ -23,6 +24,7 @@ class UserData {
     required this.fcmToken,
     this.createdAt,
     this.lastDonate,
+    this.photoUrl,
   });
 
   factory UserData.fromMap(Map<String, dynamic> data) {
@@ -40,6 +42,7 @@ class UserData {
           : null,
       lastDonate: data['last_donate'],
       fcmToken: data['fcm_token'] ?? '',
+      photoUrl: data['photo_url'],
     );
   }
 
@@ -54,6 +57,7 @@ class UserData {
       'village': village,
       'last_donate': lastDonate,
       'fcm_token': fcmToken,
+      'photo_url': photoUrl,
     };
   }
 }

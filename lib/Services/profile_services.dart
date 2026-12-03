@@ -1,9 +1,40 @@
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
 import '../Utils/app_logger.dart';
 
 class ProfileService {
   final SupabaseClient _supabase = Supabase.instance.client;
+
+  /// رفع صورة البروفايل لـ Supabase Storage وتحديث users.photo_url
+  /// بيرجع الـ public URL أو null عند الفشل
+  Future<String?> uploadAvatar({
+    required String uid,
+    required Uint8List bytes,
+    String contentType = 'image/jpeg',
+  }) async {
+    try {
+      final path = '$uid/avatar.jpg';
+      await _supabase.storage.from('avatars').uploadBinary(
+        path,
+        bytes,
+        fileOptions: FileOptions(contentType: contentType, upsert: true),
+      );
+
+      final url = _supabase.storage.from('avatars').getPublicUrl(path);
+
+      await _supabase.from('users').update({
+        'photo_url': url,
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', uid);
+
+      AppLogger.d('Avatar uploaded for user');
+      return url;
+    } catch (e) {
+      AppLogger.e('Avatar upload error: $e');
+      return null;
+    }
+  }
 
   // ----------------------------------------
   // 1) جلب بيانات المستخدم الحالي - معدل
