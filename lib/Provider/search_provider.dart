@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
 import '../Services/search_service.dart';
 import '../Services/communication_service.dart';
@@ -22,6 +22,7 @@ class SearchProvider with ChangeNotifier {
   String? _hospitalName;
   int? _bagsCount;
   String? _currentRequestId; // ID الطلب الحالي (للتحقق من حالة المتبرعين)
+  String? _needId; // معرّف الاحتياج — يجمّع كل طلبات نفس عملية البحث
 
   // Getters
   String? get selectedBloodType => _selectedBloodType;
@@ -33,6 +34,7 @@ class SearchProvider with ChangeNotifier {
   String? get hospitalName => _hospitalName;
   int? get bagsCount => _bagsCount;
   String? get currentRequestId => _currentRequestId;
+  String? get needId => _needId;
 
   // Blood types constants
   static const List<String> bloodTypes = [
@@ -171,6 +173,7 @@ class SearchProvider with ChangeNotifier {
     try {
       await searchDonors();
 
+      if (!context.mounted) return false;
       AnimatedToast.show(
         context,
         message: 'جاري عرض المتبرعين المتاحين ✅',
@@ -179,6 +182,7 @@ class SearchProvider with ChangeNotifier {
 
       return true;
     } catch (e) {
+      if (!context.mounted) return false;
       AnimatedToast.show(
         context,
         message: 'حدث خطأ أثناء البحث: $e',
@@ -192,12 +196,14 @@ class SearchProvider with ChangeNotifier {
   Future<void> doRefresh(BuildContext context) async {
     try {
       await refreshSearch();
+      if (!context.mounted) return;
       AnimatedToast.show(
         context,
         message: 'تم تحديث النتائج بنجاح 🔄',
         type: ToastType.success,
       );
     } catch (e) {
+      if (!context.mounted) return;
       AnimatedToast.show(
         context,
         message: 'تعذر تحديث النتائج، حاول مرة أخرى',
@@ -206,7 +212,7 @@ class SearchProvider with ChangeNotifier {
     }
   }
 
-  /// 3) إرسال طلب تبرع + Toasts للحالات (مش شرط نروح DB هنا لو مش لوجيكك، إحنا بنستعمل service بتاعك)
+  /// إرسال طلب تبرع + Toasts للحالات
   Future<void> requestDonation(UserData donor, BuildContext context) async {
     if (!_communicationService.isLoggedIn()) {
       AnimatedToast.show(
@@ -217,31 +223,24 @@ class SearchProvider with ChangeNotifier {
       return;
     }
 
-    try {
-      final success = await _communicationService.sendDonationRequest(
-        toUid: donor.id,
-        bloodType: donor.bloodType,
-        message:
-        '${donor.firstName} ${donor.secondName}، تم إرسال طلب تبرع بفصيلة دم ${donor.bloodType}',
-        patientName: _patientName,
-        hospitalName: _hospitalName,
-        bagsCount: _bagsCount ?? 1,
-      );
+    final error = await _communicationService.sendDonationRequest(
+      toUid: donor.id,
+      bloodType: donor.bloodType,
+      message:
+      '${donor.firstName} ${donor.secondName}، تم إرسال طلب تبرع بفصيلة دم ${donor.bloodType}',
+      patientName: _patientName,
+      hospitalName: _hospitalName,
+      bagsCount: _bagsCount ?? 1,
+      needId: _needId,
+    );
 
-      AnimatedToast.show(
-        context,
-        message: success
-            ? '✅ تم إرسال طلب التبرع بنجاح'
-            : 'حدث خطأ أثناء إرسال الطلب - اتصل بالمتبرع',
-        type: success ? ToastType.success : ToastType.error,
-      );
-    } catch (e) {
-      AnimatedToast.show(
-        context,
-        message: 'حدث خطأ أثناء إرسال الطلب - اتصل بالمتبرع',
-        type: ToastType.error,
-      );
-    }
+    if (!context.mounted) return;
+
+    AnimatedToast.show(
+      context,
+      message: error ?? '✅ تم إرسال طلب التبرع بنجاح',
+      type: error == null ? ToastType.success : ToastType.error,
+    );
   }
 
   /// تعيين بيانات طلب البحث
@@ -255,7 +254,17 @@ class SearchProvider with ChangeNotifier {
     _hospitalName = hospitalName;
     _bagsCount = bagsCount;
     _currentRequestId = requestId;
+    // لو جايين من طلب موجود (عرض المتبرعين من طلباتي) بنستخدمه كـ need id
+    // عشان الطلبات الجديدة تنضم لنفس مجموعة "المتبقي". غير كده بنولّد id جديد.
+    _needId = requestId ?? _generateNeedId();
     notifyListeners();
+  }
+
+  String _generateNeedId() {
+    final rand = Random();
+    final time = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    final salt = rand.nextInt(0xFFFFFFFF).toRadixString(36);
+    return 'need-$time-$salt';
   }
 
   /// 5) Reset لو حبيت تستخدمها تمسح البحث كله (نفس اللي عندك برضه)
@@ -269,6 +278,7 @@ class SearchProvider with ChangeNotifier {
     _hospitalName = null;
     _bagsCount = null;
     _currentRequestId = null;
+    _needId = null;
     notifyListeners();
   }
 

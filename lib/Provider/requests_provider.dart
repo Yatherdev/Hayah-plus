@@ -4,10 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Utils/app_logger.dart';
 import '../Model/requests_model.dart';
 import '../Model/user_model.dart';
+import '../Services/communication_service.dart';
 import '../Services/supabase_services.dart';
 
 class RequestProvider with ChangeNotifier {
   final SupabaseService _supabaseService = SupabaseService();
+  final CommunicationService _communicationService = CommunicationService();
   final SupabaseClient _supabase = Supabase.instance.client;
 
   // ---------------------------------
@@ -250,53 +252,25 @@ class RequestProvider with ChangeNotifier {
     String? patientName,
     String? hospitalName,
     int bagsCount = 1,
+    String? needId,
   }) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
 
     try {
-      final fromUid = _currentUserId;
-      if (fromUid == null) {
-        throw Exception('يجب تسجيل الدخول لإرسال الطلب');
-      }
-
-      AppLogger.d('📤 Sending request from $fromUid to $toUid');
-
-      final fromUser = await _supabaseService.getUserById(fromUid);
-      if (fromUser == null) {
-        throw Exception('لم يتم العثور على بيانات المرسل');
-      }
-
-      final toUser = await _supabaseService.getUserById(toUid);
-      if (toUser == null) {
-        throw Exception('لم يتم العثور على بيانات المستقبل');
-      }
-
-      final request = RequestModel(
-        id: '',
-        fromUid: fromUid,
+      final error = await _communicationService.sendDonationRequest(
         toUid: toUid,
         bloodType: bloodType,
-        message: message ?? 'طلب تبرع بفصيلة دم $bloodType',
-        status: 'pending',
-        timestamp: DateTime.now(),
-        updatedAt: DateTime.now(),
-        fromName: '${fromUser.firstName} ${fromUser.secondName}',
-        fromGovernorate: fromUser.governorate,
-        fromCenter: fromUser.center,
-        fromVillage: fromUser.village,
-        toName: '${toUser.firstName} ${toUser.secondName}',
-        toGovernorate: toUser.governorate,
-        toCenter: toUser.center,
-        toVillage: toUser.village,
+        message: message,
         patientName: patientName,
         hospitalName: hospitalName,
         bagsCount: bagsCount,
-        remainingBags: bagsCount,
+        needId: needId,
       );
-
-      await _supabaseService.addRequest(request);
+      if (error != null) {
+        throw Exception(error);
+      }
       AppLogger.d('✅ تم إرسال الطلب بنجاح');
     } catch (e) {
       AppLogger.e('❌ خطأ في إرسال الطلب: $e');
@@ -327,10 +301,18 @@ class RequestProvider with ChangeNotifier {
       AppLogger.d('🔄 Updating request $requestId to status: $status');
       AppLogger.d('📝 From UID: $fromUid, Blood Type: $bloodType');
 
-      await _supabaseService.updateRequestStatus(
-        requestId: requestId,
-        status: status,
-      );
+      if (status == 'accepted') {
+        // RPC بيخصم كيس من remaining_bags على كل طلبات نفس الاحتياج
+        // وبيتأكد إن الطلب لسه pending — بدل update مباشر.
+        await _supabase.rpc('accept_donation_request', params: {
+          'p_request_id': requestId,
+        });
+      } else {
+        await _supabaseService.updateRequestStatus(
+          requestId: requestId,
+          status: status,
+        );
+      }
 
       AppLogger.d('✅ تم تحديث حالة الطلب إلى: $status');
     } catch (e) {

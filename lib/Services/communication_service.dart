@@ -1,95 +1,62 @@
-import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../Model/user_model.dart';
 
 /// Service مخصص للاتصالات والطلبات
 class CommunicationService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  /// إرسال طلب تبرع
-  Future<bool> sendDonationRequest({
+  /// إرسال طلب تبرع عبر RPC.
+  /// الـ RPC بيجيب بيانات الطرفين من قاعدة البيانات (SECURITY DEFINER)
+  /// وبيتأكد من عدم وجود طلب مكرر — مفيش اعتماد على RLS لقراءة
+  /// بيانات مستخدمين آخرين.
+  ///
+  /// بيرجع null عند النجاح، أو رسالة خطأ جاهزة للعرض عند الفشل.
+  Future<String?> sendDonationRequest({
     required String toUid,
     required String bloodType,
     String? message,
     String? patientName,
     String? hospitalName,
     int bagsCount = 1,
+    String? needId,
   }) async {
     try {
-      final fromUid = _supabase.auth.currentUser?.id ?? '';
-      if (fromUid.isEmpty) {
-        throw Exception('يجب تسجيل الدخول لإرسال الطلب');
+      if (_supabase.auth.currentUser == null) {
+        return 'يجب تسجيل الدخول لإرسال الطلب';
       }
 
-      print('📤 CommunicationService: Sending request from $fromUid to $toUid');
+      await _supabase.rpc('send_donation_request', params: {
+        'p_to_uid': toUid,
+        'p_blood_type': bloodType,
+        'p_message': message,
+        'p_patient_name': patientName,
+        'p_hospital_name': hospitalName,
+        'p_bags_count': bagsCount,
+        'p_need_id': needId,
+      });
 
-      // Get sender's data
-      final fromUserResponse = await _supabase
-          .from('users')
-          .select()
-          .eq('id', fromUid)
-          .maybeSingle();
-
-      if (fromUserResponse == null) {
-        throw Exception('لم يتم العثور على بيانات المرسل');
-      }
-      final fromUser = UserData.fromMap(fromUserResponse);
-
-      // Get receiver's data
-      final toUserResponse = await _supabase
-          .from('users')
-          .select()
-          .eq('id', toUid)
-          .maybeSingle();
-
-      if (toUserResponse == null) {
-        throw Exception('لم يتم العثور على بيانات المستقبل');
-      }
-      final toUser = UserData.fromMap(toUserResponse);
-
-      // Create request with complete data
-      final requestData = {
-        'from_uid': fromUid,
-        'to_uid': toUid,
-        'blood_type': bloodType,
-        'message': message ?? 'طلب تبرع بفصيلة دم $bloodType',
-        'status': 'pending',
-        'timestamp': DateTime.now().toIso8601String(),
-        // Sender data
-        'from_name': '${fromUser.firstName} ${fromUser.secondName}',
-        'from_governorate': fromUser.governorate,
-        'from_center': fromUser.center,
-        'from_village': fromUser.village,
-        // Receiver data
-        'to_name': '${toUser.firstName} ${toUser.secondName}',
-        'to_governorate': toUser.governorate,
-        'to_center': toUser.center,
-        'to_village': toUser.village,
-        // Request details
-        if (patientName != null) 'patient_name': patientName,
-        if (hospitalName != null) 'hospital_name': hospitalName,
-        'bags_count': bagsCount,
-        'remaining_bags': bagsCount,
-      };
-
-      print('📦 CommunicationService: Request data: $requestData');
-
-      final response = await _supabase
-          .from('requests')
-          .insert(requestData)
-          .select()
-          .maybeSingle();
-      
-      if (response == null) {
-        throw Exception('فشل إنشاء الطلب');
-      }
-
-      print('✅ CommunicationService: Request sent successfully: ${response['id']}');
-      return true;
+      return null;
+    } on PostgrestException catch (e) {
+      return _mapRpcError(e);
     } catch (e) {
-      print('❌ CommunicationService: Error sending request: $e');
-      return false;
+      return 'حدث خطأ أثناء إرسال الطلب';
     }
+  }
+
+  String _mapRpcError(PostgrestException e) {
+    final msg = e.message;
+    if (msg.contains('duplicate_request')) {
+      return 'تم إرسال طلب سابق لهذا المتبرع بالفعل';
+    }
+    if (msg.contains('donor_not_found')) {
+      return 'لم يتم العثور على بيانات المتبرع';
+    }
+    if (msg.contains('self_request')) {
+      return 'لا يمكنك إرسال طلب تبرع لنفسك';
+    }
+    if (msg.contains('not_authenticated')) {
+      return 'يجب تسجيل الدخول لإرسال الطلب';
+    }
+    return 'حدث خطأ أثناء إرسال الطلب';
   }
 
   /// إرسال إشعار (للمستقبل)
@@ -100,29 +67,9 @@ class CommunicationService {
   }) async {
     try {
       // TODO: Implement push notification
-      print('📱 CommunicationService: Sending notification to $toUid: $title - $body');
     } catch (e) {
-      print('❌ CommunicationService: Error sending notification: $e');
+      // no-op
     }
-  }
-
-  /// الحصول على معلومات المستخدم الحالي
-  UserData? getCurrentUser() {
-    final currentUser = _supabase.auth.currentUser;
-    if (currentUser == null) return null;
-    
-    // Note: This is a simplified version. In a real app, you'd fetch from database
-    return UserData(
-      id: currentUser.id,
-      firstName: '',
-      secondName: '',
-      email: currentUser.email ?? '',
-      bloodType: '',
-      governorate: '',
-      center: '',
-      village: '',
-      fcmToken: '',
-    );
   }
 
   /// التحقق من تسجيل الدخول
