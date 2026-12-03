@@ -34,7 +34,7 @@ class NotificationsDbService {
         .order('created_at', ascending: false)
         .map((data) {
           return data
-              .map((item) => NotificationModel.fromMap(item as Map<String, dynamic>))
+              .map((item) => NotificationModel.fromMap(item))
               .toList();
         });
   }
@@ -85,7 +85,7 @@ class NotificationsDbService {
         return null;
       }
 
-      final id = (response as Map<String, dynamic>)['id'] as String;
+      final id = response['id'] as String;
       AppLogger.d('✅ Notification saved: $id');
       return id;
     } catch (e) {

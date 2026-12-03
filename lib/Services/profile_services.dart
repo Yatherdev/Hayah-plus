@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/user_model.dart';
+import '../Utils/app_logger.dart';
 
 class ProfileService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -17,7 +18,7 @@ class ProfileService {
 
       return response != null ? UserData.fromMap(response) : null;
     } catch (e) {
-      print('Error fetching user profile: $e');
+      AppLogger.e('Error fetching user profile: $e');
       return null;
     }
   }
@@ -52,9 +53,9 @@ class ProfileService {
           .update(updateData)
           .eq('id', uid);
 
-      print('✅ Profile updated successfully for: $uid');
+      AppLogger.d('Profile updated successfully');
     } catch (e) {
-      print('❌ Profile update error: $e');
+      AppLogger.e('Profile update error: $e');
       rethrow;
     }
   }
@@ -72,7 +73,7 @@ class ProfileService {
 
       return response != null ? UserData.fromMap(response) : null;
     } catch (e) {
-      print('❌ Error getting user profile: $e');
+      AppLogger.e('Error getting user profile: $e');
       return null;
     }
   }

@@ -1,4 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'requests_serviece.dart';
 import 'my_requests_serviece.dart';
 import '../Model/requests_model.dart';
@@ -6,7 +5,6 @@ import '../Model/user_model.dart';
 
 
 class SupabaseService {
-  final SupabaseClient _supabase = Supabase.instance.client;
 
   // ✅ خدمات الطلبات العامة
   final RequestsService _requestsService = RequestsService();

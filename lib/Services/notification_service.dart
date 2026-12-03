@@ -326,7 +326,7 @@ class NotificationService {
             final request = RequestModel.fromMap(requestData);
             await _showRequesterNotification(
               request,
-              remainingBags: request.remainingBags ?? request.bagsCount,
+              remainingBags: request.remainingBags,
             );
             await Future.delayed(const Duration(milliseconds: 500));
           } catch (e) {

@@ -41,7 +41,7 @@ class ProfileProvider extends ChangeNotifier {
       if (currentUser != null) {
         userData = await _authService.getCurrentUserProfile();
         _updateControllersFromUser();
-        if (showToast && context != null) {
+        if (showToast && context != null && context.mounted) {
           AnimatedToast.show(context, message: 'تم التحديث بنجاح 🔄', type: ToastType.success);
         }
       } else {
@@ -49,7 +49,7 @@ class ProfileProvider extends ChangeNotifier {
       }
     } catch (e) {
       _clearControllers();
-      if (context != null) {
+      if (context != null && context.mounted) {
         AnimatedToast.show(context, message: 'حصل خطأ أثناء التحديث: $e', type: ToastType.error);
       }
     } finally {
@@ -110,9 +110,13 @@ class ProfileProvider extends ChangeNotifier {
 
       await loadProfile();
 
-      AnimatedToast.show(context, message: 'تم حفظ التعديلات بنجاح ✅', type: ToastType.success);
+      if (context.mounted) {
+        AnimatedToast.show(context, message: 'تم حفظ التعديلات بنجاح ✅', type: ToastType.success);
+      }
     } catch (e) {
-      AnimatedToast.show(context, message: 'خطأ في الحفظ: $e', type: ToastType.error);
+      if (context.mounted) {
+        AnimatedToast.show(context, message: 'خطأ في الحفظ: $e', type: ToastType.error);
+      }
     } finally {
       loading = false;
       notifyListeners();

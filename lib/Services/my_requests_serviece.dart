@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/requests_model.dart';
+import '../Utils/app_logger.dart';
 
 class MyRequestsService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -14,17 +15,17 @@ class MyRequestsService {
         .eq('to_uid', userId)
         .order('timestamp', ascending: false)
         .map((rows) {
-      print('📥 Received ${rows.length} incoming requests for user $userId');
+      AppLogger.d('Received ${rows.length} incoming requests');
       return rows.map((e) {
         try {
           return RequestModel.fromMap(e);
         } catch (error) {
-          print('❌ Error parsing incoming request: $error');
+          AppLogger.e('Error parsing incoming request: $error');
           return null;
         }
       }).where((r) => r != null).cast<RequestModel>().toList();
     }).handleError((error) {
-      print('❌ Stream error in getRequestsToUser: $error');
+      AppLogger.e('Stream error in getRequestsToUser: $error');
       return <RequestModel>[];
     });
   }
@@ -39,17 +40,17 @@ class MyRequestsService {
         .eq('from_uid', userId)
         .order('timestamp', ascending: false)
         .map((rows) {
-      print('📤 Received ${rows.length} outgoing requests for user $userId');
+      AppLogger.d('Received ${rows.length} outgoing requests');
       return rows.map((e) {
         try {
           return RequestModel.fromMap(e);
         } catch (error) {
-          print('❌ Error parsing outgoing request: $error');
+          AppLogger.e('Error parsing outgoing request: $error');
           return null;
         }
       }).where((r) => r != null).cast<RequestModel>().toList();
     }).handleError((error) {
-      print('❌ Stream error in getRequestsFromUser: $error');
+      AppLogger.e('Stream error in getRequestsFromUser: $error');
       return <RequestModel>[];
     });
   }

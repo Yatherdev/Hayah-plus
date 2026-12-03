@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/app_version_model.dart';
+import '../Utils/app_logger.dart';
 
 class UpdateService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -21,7 +22,7 @@ class UpdateService {
       }
       return AppVersion.fromMap(response);
     } catch (e) {
-      print('Error checking updates: $e');
+      AppLogger.e('Error checking updates: $e');
       return null;
     }
   }

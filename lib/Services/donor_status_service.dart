@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../Utils/app_logger.dart';
 
 /// خدمة لجلب حالة المتبرعين (pending/accepted/rejected)
 class DonorStatusService {
@@ -43,7 +44,7 @@ class DonorStatusService {
 
       return null;
     } catch (e) {
-      print('❌ Error getting donor status: $e');
+      AppLogger.e('Error getting donor status: $e');
       return null;
     }
   }
@@ -88,7 +89,7 @@ class DonorStatusService {
         }
       }
     } catch (e) {
-      print('❌ Error getting donors statuses: $e');
+      AppLogger.e('Error getting donors statuses: $e');
     }
 
     return statuses;

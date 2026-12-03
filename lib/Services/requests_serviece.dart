@@ -116,13 +116,13 @@ class RequestsService {
         .from('requests')
         .stream(primaryKey: ['id'])
         .map((rows) {
-      print('📡 Received ${rows.length} requests in real-time');
+      AppLogger.d('Received ${rows.length} requests in real-time');
       return rows
           .map((e) {
         try {
           return RequestModel.fromMap(e);
         } catch (error) {
-          print('❌ Error parsing request in stream: $error');
+          AppLogger.e('Error parsing request in stream: $error');
           return null;
         }
       })
@@ -131,7 +131,7 @@ class RequestsService {
           .toList();
     })
         .handleError((error) {
-      print('❌ Stream error in listenToRequests: $error');
+      AppLogger.e('Stream error in listenToRequests: $error');
       return <RequestModel>[];
     });
   }

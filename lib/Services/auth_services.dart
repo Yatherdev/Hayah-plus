@@ -1,10 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'profile_services.dart';
 import '../Model/user_model.dart';
+import '../Utils/app_logger.dart';
 
 class AuthService {
   final SupabaseClient _supabase = Supabase.instance.client;
-  final ProfileService _profileService = ProfileService();
 
   // ----------------------------------------
   // 1) تسجيل حساب جديد - زي ما كان
@@ -39,7 +38,7 @@ class AuthService {
     String? lastDonate,
   }) async {
     try {
-      print('🔥 Creating profile for UID: $uid');
+      AppLogger.d('Creating profile');
 
       // ✅ UUID validation
       final uuidRegex = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
@@ -62,7 +61,7 @@ class AuthService {
         'updated_at': DateTime.now().toIso8601String(),
       };
 
-      print('📦 Inserting profile data with ID: $uid');
+      AppLogger.d('Inserting profile data');
 
       final response = await _supabase
           .from('users')
@@ -74,11 +73,10 @@ class AuthService {
         throw Exception('فشل إنشاء البروفايل: لم يتم إرجاع بيانات');
       }
 
-      print('✅ Profile created successfully for user: $uid');
+      AppLogger.d('Profile created successfully');
       return UserData.fromMap(response);
     } catch (e) {
-      print('❌ Error creating profile: $e');
-      print('❌ UID that caused error: $uid');
+      AppLogger.e('Error creating profile: $e');
       rethrow;
     }
   }
@@ -109,7 +107,7 @@ class AuthService {
 
       return UserData.fromMap(profile);
     } catch (e) {
-      print('❌ Error signing in: $e');
+      AppLogger.e('Error signing in: $e');
       rethrow;
     }
   }
@@ -131,7 +129,7 @@ class AuthService {
         redirectTo: redirectTo ?? 'hayah://auth-callback',
       );
     } catch (e) {
-      print('❌ Error resetting password: $e');
+      AppLogger.e('Error resetting password: $e');
       rethrow;
     }
   }
@@ -176,7 +174,7 @@ class AuthService {
     String? lastDonate,
   }) async {
     try {
-      print('🔄 Updating profile for: $uid');
+      AppLogger.d('Updating profile');
       final updateData = {
         if (firstName != null) 'first_name': firstName,
         if (secondName != null) 'second_name': secondName,
@@ -193,9 +191,9 @@ class AuthService {
           .update(updateData)
           .eq('id', uid);
 
-      print('✅ Profile updated successfully for: $uid');
+      AppLogger.d('Profile updated successfully');
     } catch (e) {
-      print('❌ Profile update error: $e');
+      AppLogger.e('Profile update error: $e');
       rethrow;
     }
   }
@@ -205,20 +203,16 @@ class AuthService {
   // ----------------------------------------
 
   Future<void> deleteAccount() async {
-    try {
-      final user = _supabase.auth.currentUser;
-      if (user == null) return;
+    final user = _supabase.auth.currentUser;
+    if (user == null) return;
 
-      // حذف بيانات المستخدم من جدول users
-      await _supabase.from('users').delete().eq('id', user.id);
-      
-      // تسجيل الخروج (لا يمكن حذف المستخدم من client side بدون admin privileges)
+    // RPC بيحذف صف users و auth.users مع بعض (cascade) —
+    // الحذف المباشر من auth.users مش ممكن من الكلاينت.
+    await _supabase.rpc('delete_own_account');
+    // الجلسة بتتلغى مع حذف auth.users — signOut ممكن يرمي لو التوكن اتلغى بالفعل
+    try {
       await _supabase.auth.signOut();
-      
-      print('✅ Account deleted successfully');
-    } catch (e) {
-      print('❌ Error deleting account: $e');
-      rethrow;
-    }
+    } catch (_) {}
+    AppLogger.d('Account deleted successfully');
   }
 }

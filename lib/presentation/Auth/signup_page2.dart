@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Services/auth_services.dart';
-import '../../Services/notification_service.dart';
 import '../../Utils/custom_color.dart';
 import '../../Utils/custom_toast.dart';
 import '../../Utils/dimensions.dart';
@@ -61,6 +59,7 @@ class _UserDataScreenState extends State<UserDataScreen> {
   String? selectedLastDonateText;
   String? selectedLastDonateIso;
 
+  bool _isSubmitting = false;
 
   final auth = AuthService();
 
@@ -122,8 +121,9 @@ class _UserDataScreenState extends State<UserDataScreen> {
   }
 
   Future<void> _createAccount() async {
-    // منع الضغط المتكرر (اختياري لو عندك _submitting في الحالة)
-    if (mounted && (/* _submitting ?? */ false)) return;
+    // منع الضغط المتكرر — إنشاء البروفايل مرتين بيفشل تاني insert
+    // وبيشغل مسار الـ cleanup اللي بيمسح الحساب
+    if (_isSubmitting) return;
 
     // ✅ 1) تحقّق الحقول المطلوبة
     if (selectedType == null ||
@@ -166,9 +166,7 @@ class _UserDataScreenState extends State<UserDataScreen> {
       return;
     }
 
-    // (اختياري) لو عندك متغير تحميل
-    // setState(() => _submitting = true);
-
+    _isSubmitting = true;
     try {
       // ✅ 4) إنشاء البروفايل
       await auth.createProfile(
@@ -219,6 +217,8 @@ class _UserDataScreenState extends State<UserDataScreen> {
         message: friendlyError(e),
         type: ToastType.error,
       );
+    } finally {
+      _isSubmitting = false;
     }
   }
 
