@@ -1,3 +1,4 @@
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/app_version_model.dart';
 import '../Utils/app_logger.dart';
@@ -5,7 +6,15 @@ import '../Utils/app_logger.dart';
 class UpdateService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  static const int currentVersionCode = 1; // غير هذا الرقم مع كل تحديث
+  /// versionCode الحقيقي من بيانات التطبيق (pubspec version: x.y.z+N)
+  static Future<int> get currentVersionCode async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      return int.tryParse(info.buildNumber) ?? 1;
+    } catch (_) {
+      return 1;
+    }
+  }
 
   Future<AppVersion?> checkForUpdates() async {
     try {
@@ -27,12 +36,13 @@ class UpdateService {
     }
   }
 
-  bool isUpdateMandatory(AppVersion latestVersion) {
-    return latestVersion.isMandatory &&
-        currentVersionCode < latestVersion.versionCode;
+  Future<bool> isUpdateMandatory(AppVersion latestVersion) async {
+    final current = await currentVersionCode;
+    return latestVersion.isMandatory && current < latestVersion.versionCode;
   }
 
-  bool isUpdateAvailable(AppVersion latestVersion) {
-    return currentVersionCode < latestVersion.versionCode;
+  Future<bool> isUpdateAvailable(AppVersion latestVersion) async {
+    final current = await currentVersionCode;
+    return current < latestVersion.versionCode;
   }
 }

@@ -167,6 +167,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   Future<void> _handleLink(Uri uri) async {
     try {
+      // لا نسجل الـ URI كاملاً — ممكن يحتوي auth codes أو tokens
       debugPrint('Deep link received: ${uri.scheme}://${uri.host}${uri.path}');
       if (!_isAuthCallback(uri)) return;
 

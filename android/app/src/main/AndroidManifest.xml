@@ -1,18 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- الأذونات الأساسية -->
+    <!-- أذونات أساسية -->
     <uses-permission android:name="android.permission.INTERNET" />
-    
-    <!-- أذونات الإشعارات (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    
-    <!-- أذونات Workmanager للـ background tasks -->
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    
-    <!-- أذونات إضافية للتوافق مع جميع النسخ -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application

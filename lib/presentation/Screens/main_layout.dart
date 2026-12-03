@@ -71,11 +71,12 @@ class _MainLayoutState extends State<MainLayout> {
     final latestVersion = await updateService.checkForUpdates();
 
     if (latestVersion != null && mounted) {
-      final isMandatory = updateService.isUpdateMandatory(latestVersion);
-      final isAvailable = updateService.isUpdateAvailable(latestVersion);
+      final isMandatory = await updateService.isUpdateMandatory(latestVersion);
+      final isAvailable = await updateService.isUpdateAvailable(latestVersion);
 
       if (isAvailable) {
         _updateChecked = true;
+        if (!mounted) return;
 
         // ✅ استخدم الديالوج الموحد
         await showUpdateDialog(
