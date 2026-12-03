@@ -42,13 +42,20 @@ class RequestsService {
     try {
       AppLogger.d('🔄 Updating request $requestId to status: $status');
 
-      await _supabase
+      // القبول/الرفض مسموح بس من حالة pending — منع قلب حالة طلب منتهي
+      final updated = await _supabase
           .from('requests')
           .update({
         'status': status,
         'updated_at': DateTime.now().toIso8601String(),
       })
-          .eq('id', requestId);
+          .eq('id', requestId)
+          .eq('status', 'pending')
+          .select('id');
+
+      if ((updated as List).isEmpty) {
+        throw Exception('لا يمكن تحديث حالة طلب لم يعد في انتظار الرد');
+      }
 
       AppLogger.d('✅ Request status updated successfully');
     } catch (e) {
