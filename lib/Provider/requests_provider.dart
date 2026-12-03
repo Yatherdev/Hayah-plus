@@ -160,6 +160,11 @@ class RequestProvider with ChangeNotifier {
 
     _requestsToMeSubscription = null;
     _myRequestsSubscription = null;
+
+    // الـ seeded streams single-subscription — لازم تتعمل من جديد
+    // مع كل جلسة عشان StreamBuilder ميحاولش يسمع على stream قديم
+    _incomingView = null;
+    _outgoingView = null;
   }
 
   // ---------------------------------

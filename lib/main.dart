@@ -17,37 +17,38 @@ import 'Provider/requests_provider.dart';
 import 'Provider/search_provider.dart';
 import 'Provider/notifications_provider.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  // كل التهيئة و runApp جوه نفس الـ zone عشان مفيش zone mismatch
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
 
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.dumpErrorToConsole(details);
-    CrashReportService.report(
-      details.exceptionAsString(),
-      stack: details.stack?.toString(),
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.dumpErrorToConsole(details);
+      CrashReportService.report(
+        details.exceptionAsString(),
+        stack: details.stack?.toString(),
+      );
+    };
+
+    await initializeDateFormatting('ar', null);
+
+    await Supabase.initialize(
+      url: 'https://ncbldoomeygxtyvwvldb.supabase.co',
+      anonKey:
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jYmxkb29tZXlneHR5dnd2bGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1NTQzNTksImV4cCI6MjA3NjEzMDM1OX0.eZ0S8HiO1BD1x4d8uQDAef8UCn70lcZSBpENi0Ipknc',
+      authOptions: const FlutterAuthClientOptions(
+        detectSessionInUri: false,
+      ),
     );
-  };
 
-  await initializeDateFormatting('ar', null);
+    // تهيئة خدمة الإشعارات (بدون طلب الأذونات هنا)
+    // سيتم طلب الأذونات من MainLayout بعد عرض الديالوج للمستخدم
+    try {
+      await NotificationService().initialize();
+    } catch (e) {
+      debugPrint('⚠️ Error initializing notifications: $e');
+    }
 
-  await Supabase.initialize(
-    url: 'https://ncbldoomeygxtyvwvldb.supabase.co',
-    anonKey:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jYmxkb29tZXlneHR5dnd2bGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1NTQzNTksImV4cCI6MjA3NjEzMDM1OX0.eZ0S8HiO1BD1x4d8uQDAef8UCn70lcZSBpENi0Ipknc',
-    authOptions: const FlutterAuthClientOptions(
-      detectSessionInUri: false,
-    ),
-  );
-
-  // تهيئة خدمة الإشعارات (بدون طلب الأذونات هنا)
-  // سيتم طلب الأذونات من MainLayout بعد عرض الديالوج للمستخدم
-  try {
-    await NotificationService().initialize();
-  } catch (e) {
-    debugPrint('⚠️ Error initializing notifications: $e');
-  }
-
-  runZonedGuarded(() {
     runApp(const MyApp());
   }, (error, stack) {
     debugPrint('Uncaught zone error: $error');
