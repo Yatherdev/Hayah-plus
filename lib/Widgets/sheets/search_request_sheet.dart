@@ -23,10 +23,12 @@ class _SearchRequestSheetContent extends StatefulWidget {
   const _SearchRequestSheetContent();
 
   @override
-  State<_SearchRequestSheetContent> createState() => _SearchRequestSheetContentState();
+  State<_SearchRequestSheetContent> createState() =>
+      _SearchRequestSheetContentState();
 }
 
-class _SearchRequestSheetContentState extends State<_SearchRequestSheetContent> {
+class _SearchRequestSheetContentState
+    extends State<_SearchRequestSheetContent> {
   final _formKey = GlobalKey<FormState>();
   final _patientNameController = TextEditingController();
   final _hospitalNameController = TextEditingController();
@@ -95,26 +97,29 @@ class _SearchRequestSheetContentState extends State<_SearchRequestSheetContent> 
                 Dimensions.screenPadding,
                 Dimensions.sizedBoxH16,
                 Dimensions.screenPadding,
-                MediaQuery.of(context).viewInsets.bottom + Dimensions.sizedBoxH16,
+                MediaQuery.of(context).viewInsets.bottom +
+                    Dimensions.sizedBoxH16,
               ),
               child: Form(
                 key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const _Handle(),
-                    SizedBox(height: Dimensions.sizedBoxH16),
-                    const _Header(),
-                    SizedBox(height: Dimensions.sizedBoxH24),
-                    _buildPatientNameField(),
-                    SizedBox(height: Dimensions.sizedBoxH16),
-                    _buildHospitalNameField(),
-                    SizedBox(height: Dimensions.sizedBoxH24),
-                    _buildBagsCounter(),
-                    SizedBox(height: Dimensions.sizedBoxH24),
-                    _buildActionButtons(),
-                    SizedBox(height: Dimensions.sizedBoxH8),
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const _Handle(),
+                      SizedBox(height: Dimensions.sizedBoxH16),
+                      const _Header(),
+                      SizedBox(height: Dimensions.sizedBoxH24),
+                      _buildPatientNameField(),
+                      SizedBox(height: Dimensions.sizedBoxH16),
+                      _buildHospitalNameField(),
+                      SizedBox(height: Dimensions.sizedBoxH24),
+                      _buildBagsCounter(),
+                      SizedBox(height: Dimensions.sizedBoxH24),
+                      _buildActionButtons(),
+                      SizedBox(height: Dimensions.sizedBoxH8),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -218,7 +223,11 @@ class _SearchRequestSheetContentState extends State<_SearchRequestSheetContent> 
     );
   }
 
-  Widget _buildCounterButton({required IconData icon, required VoidCallback onTap, required bool isEnabled}) {
+  Widget _buildCounterButton({
+    required IconData icon,
+    required VoidCallback onTap,
+    required bool isEnabled,
+  }) {
     return InkWell(
       onTap: isEnabled ? onTap : null,
       borderRadius: BorderRadius.circular(Dimensions.radiusM),
@@ -334,4 +343,3 @@ class _Header extends StatelessWidget {
     );
   }
 }
-
