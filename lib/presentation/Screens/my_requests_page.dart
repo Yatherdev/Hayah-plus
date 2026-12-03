@@ -54,15 +54,29 @@ class _MyRequestsPageState extends State<MyRequestsPage>
           return const Center(child: EmptyRequestsView());
         }
 
+        // تجميع الطلبات حسب الاحتياج (need_id) — طلب واحد = كود واحد
+        // لكل مجموعة مهما كان عدد المتبرعين
+        final groups = <String, List<RequestModel>>{};
+        for (final r in requests) {
+          final key = r.needId ?? r.id;
+          groups.putIfAbsent(key, () => []).add(r);
+        }
+        final needs = groups.values.toList()
+          ..sort((a, b) => b.first.timestamp.compareTo(a.first.timestamp));
+
         return Directionality(
           textDirection: TextDirection.rtl,
           child: ListView.builder(
             padding: EdgeInsets.all(Dimensions.spaceS),
-            itemCount: requests.length,
+            itemCount: needs.length,
             itemBuilder: (context, idx) {
-              final req = requests[idx];
+              final group = needs[idx];
+              // الممثل: أحدث طلب في المجموعة لعرض-data
+              final rep = group.reduce((a, b) =>
+                  a.timestamp.isAfter(b.timestamp) ? a : b);
               return MyRequestCard(
-                request: req,
+                request: rep,
+                donorCount: group.length,
               ).animate().fade(duration: 300.ms).slideY(begin: 0.2, end: 0);
             },
           ),

@@ -19,6 +19,7 @@ class RequestModel {
   final String? hospitalName;
   final int bagsCount;
   final int remainingBags;
+  final String? needId; // معرّف الاحتياج — يجمع كل طلبات نفس الحاجة
 
   RequestModel({
     required this.id,
@@ -41,6 +42,7 @@ class RequestModel {
     this.hospitalName,
     this.bagsCount = 1,
     this.remainingBags = 1,
+    this.needId,
   });
 
   /// ✅ بديل fromSnapshot ل Supabase
@@ -72,6 +74,7 @@ class RequestModel {
       hospitalName: data['hospital_name'],
       bagsCount: data['bags_count'] ?? 1,
       remainingBags: data['remaining_bags'] ?? 1,
+      needId: data['need_id']?.toString(),
     );
   }
 
@@ -97,6 +100,7 @@ class RequestModel {
       if (hospitalName != null) 'hospital_name': hospitalName,
       'bags_count': bagsCount,
       'remaining_bags': remainingBags,
+      if (needId != null) 'need_id': needId,
     };
   }
 }

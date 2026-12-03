@@ -2,11 +2,15 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-// import 'package:workmanager/workmanager.dart'; // TODO: تعطيل مؤقتاً بسبب مشاكل التوافق
+import 'package:workmanager/workmanager.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../Model/requests_model.dart';
+import '../Provider/app_provider.dart';
+import '../Utils/app_keys.dart';
 import '../Utils/app_logger.dart';
+import '../presentation/Screens/main_layout.dart';
 import 'notifications_db_service.dart';
 
 /// خدمة الإشعارات المحلية
@@ -25,23 +29,65 @@ class NotificationService {
   static const String _channelNameDonations = 'طلبات التبرع';
   static const String _channelNameUpdates = 'تحديثات التبرع';
 
-  /// دالة callback للـ background tasks
+  /// إشعار اتضغط والتطبيق كان مقفول — بنخزنه هنا
+  /// و MainLayout يلتقطه أول ما يفتح
+  static String? pendingPayload;
+
+  // نفس بيانات Supabase في main.dart — لازم تتكرر هنا
+  // لأن الـ background isolate بيشتغل في process منفصل
+  static const String _supabaseUrl =
+      'https://ncbldoomeygxtyvwvldb.supabase.co';
+  static const String _supabaseAnonKey =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jYmxkb29tZXlneHR5dnd2bGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1NTQzNTksImV4cCI6MjA3NjEzMDM1OX0.eZ0S8HiO1BD1x4d8uQDAef8UCn70lcZSBpENi0Ipknc';
+
+  /// دالة callback للـ background isolate (WorkManager)
+  /// بتشتغل والتطبيق مقفول/في الخلفية — بتهيّئ Supabase
+  /// وتفحص الطلبات الجديدة وتعرض إشعارات محلية
   @pragma('vm:entry-point')
   static void callbackDispatcher() {
-    // TODO: تعطيل workmanager مؤقتاً
-    // Workmanager().executeTask((task, inputData) async {
-    //   try {
-    //     AppLogger.d('🔔 Background task started: $task');
-    //     final notificationService = NotificationService();
-    //     await notificationService._checkForNewRequests();
-    //     AppLogger.d('✅ Background task completed successfully');
-    //     return Future.value(true);
-    //   } catch (e) {
-    //     AppLogger.e('❌ Background task error: $e');
-    //     return Future.value(false);
-    //   }
-    // });
+    Workmanager().executeTask((task, inputData) async {
+      try {
+        AppLogger.d('🔔 Background task started: $task');
+
+        // الـ plugins بتتسجل تلقائياً في الـ isolate الجديد
+        // (منذ Flutter 3.x المحرك بيشغّل dartPluginRegistrant لوحده)
+
+        // تهيئة Supabase — بيقرأ السيشن المحفوظ تلقائياً
+        await Supabase.initialize(
+          url: _supabaseUrl,
+          anonKey: _supabaseAnonKey,
+          authOptions: const FlutterAuthClientOptions(
+            detectSessionInUri: false,
+          ),
+        );
+
+        await NotificationService()._checkForNewRequests();
+        AppLogger.d('✅ Background task completed successfully');
+        return Future.value(true);
+      } catch (e, st) {
+        AppLogger.e('❌ Background task error: $e\n$st');
+        return Future.value(false);
+      }
+    });
   }
+
+  /// معالج الضغط على الإشعار والتطبيق في الخلفية/مقفول
+  /// الـ isolate ده منفصل — بنخزن الـ payload في SharedPreferences
+  /// عشان الـ UI يلتقطه لما يفتح
+  @pragma('vm:entry-point')
+  static void backgroundNotificationHandler(NotificationResponse response) {
+    pendingPayload = response.payload;
+    () async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(
+            'pending_notif_payload', response.payload ?? '');
+      } catch (_) {}
+    }();
+  }
+
+  static String? _lastConsumedPayload;
+  static const String _pendingPayloadKey = 'pending_notif_payload';
 
   /// تهيئة خدمة الإشعارات
   Future<void> initialize() async {
@@ -72,6 +118,8 @@ class NotificationService {
       final initialized = await _notifications.initialize(
         initSettings,
         onDidReceiveNotificationResponse: _onNotificationTapped,
+        onDidReceiveBackgroundNotificationResponse:
+            backgroundNotificationHandler,
       );
 
       if (initialized != true) {
@@ -181,55 +229,98 @@ class NotificationService {
     }
   }
 
-  /// تهيئة Workmanager للـ background tasks
+  /// تهيئة Workmanager — فحص دوري في الخلفية كل 15 دقيقة
+  /// (أقل فترة مسموح بيها من أندرويد)
   Future<void> _initializeWorkmanager() async {
     try {
-      // TODO: تعطيل workmanager مؤقتاً بسبب مشاكل التوافق
-      // سيتم تفعيله لاحقاً بعد تحديث workmanager
-      AppLogger.d('⚠️ Workmanager temporarily disabled due to compatibility issues');
-      
-      // await Workmanager().initialize(
-      //   callbackDispatcher,
-      //   isInDebugMode: false,
-      // );
-
-      // // إلغاء أي مهام سابقة ثم تسجيل المهمة الجديدة
-      // await Workmanager().cancelByUniqueName("check-new-requests");
-
-      // // تسجيل مهمة دورية كل 15 دقيقة
-      // await Workmanager().registerPeriodicTask(
-      //   "check-new-requests",
-      //   "checkNewRequests",
-      //   frequency: const Duration(minutes: 15),
-      //   constraints: Constraints(
-      //     networkType: NetworkType.connected,
-      //     requiresBatteryNotLow: false,
-      //     requiresCharging: false,
-      //     requiresDeviceIdle: false,
-      //     requiresStorageNotLow: false,
-      //   ),
-      //   existingWorkPolicy: ExistingWorkPolicy.replace,
-      // );
-
-      // AppLogger.d('✅ Workmanager initialized and task registered');
+      await Workmanager().initialize(callbackDispatcher);
+      await Workmanager().registerPeriodicTask(
+        'hayah-request-check',
+        'checkNewRequests',
+        frequency: const Duration(minutes: 15),
+        constraints: Constraints(
+          networkType: NetworkType.connected,
+        ),
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
+      );
+      AppLogger.d('✅ Workmanager initialized and periodic task registered');
     } catch (e) {
       AppLogger.e('❌ Error initializing Workmanager: $e');
     }
   }
 
-  /// معالج الضغط على الإشعار
+  /// معالج الضغط على الإشعار — بيفتح التطبيق على التبويب المناسب
   void _onNotificationTapped(NotificationResponse response) {
     AppLogger.d('🔔 Notification tapped: ${response.payload}');
-    // يمكن إضافة navigation logic هنا لاحقاً
+    pendingPayload = response.payload;
+    _navigateFromPayload(response.payload);
+  }
+
+  /// يقرأ إشعار فتح التطبيق (لو المستخدم ضغط على إشعار والتطبيق كان مقفول)
+  /// ويستهلكه مرة واحدة بس عشان منعملش navigation loop
+  Future<void> consumeLaunchPayload() async {
+    try {
+      String? payload;
+
+      // 1) payload متخزن من الـ background isolate (التطبيق كان في الخلفية)
+      final prefs = await SharedPreferences.getInstance();
+      payload = prefs.getString(_pendingPayloadKey);
+      if (payload != null && payload.isNotEmpty) {
+        await prefs.remove(_pendingPayloadKey);
+      }
+
+      // 2) لو التطبيق كان متقفل تماماً — من تفاصيل فتح التطبيق
+      if (payload == null || payload.isEmpty) {
+        final details =
+            await _notifications.getNotificationAppLaunchDetails();
+        payload = details?.notificationResponse?.payload;
+      }
+
+      if (payload != null && payload.isNotEmpty) {
+        _navigateFromPayload(payload);
+      }
+    } catch (e) {
+      AppLogger.e('❌ Error reading launch notification: $e');
+    }
+  }
+
+  void _navigateFromPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    if (payload == _lastConsumedPayload) return; // اتستهلك قبل كده
+    _lastConsumedPayload = payload;
+
+    final nav = navigatorKey.currentState;
+    if (nav == null) return;
+
+    // 'requester_' = إشعار متبرع قبل طلبك -> تبويب "طلباتي" (index 1)
+    // غير كده = طلب تبرع جديد -> تبويب "طلبات التبرع" (index 0)
+    final targetIndex = payload.startsWith('requester_') ? 1 : 0;
+
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MainLayout()),
+      (_) => false,
+    );
+
+    // نستنى الفريم عشان الـ providers تبقى جاهزة تحت الـ Navigator
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = navigatorKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        try {
+          Provider.of<AppProvider>(ctx, listen: false).setIndex(targetIndex);
+        } catch (e) {
+          AppLogger.e('❌ Error setting tab from notification: $e');
+        }
+      }
+    });
   }
 
   /// مزامنة الإشعارات عند فتح التطبيق أو تسجيل الدخول أو العودة للواجهة.
   Future<void> syncNow() => _checkForNewRequests();
 
-  /// تحديث دوري أثناء بقاء التطبيق مفتوحًا. Workmanager غير مضاف للمشروع.
+  /// تحديث دوري أثناء بقاء التطبيق مفتوحًا — كل 5 دقائق
   void startForegroundSync() {
     _foregroundSyncTimer?.cancel();
-    _foregroundSyncTimer = Timer.periodic(const Duration(minutes: 15), (_) {
+    _foregroundSyncTimer = Timer.periodic(const Duration(minutes: 5), (_) {
       syncNow();
     });
   }
@@ -253,8 +344,12 @@ class NotificationService {
       }
 
       final prefs = await SharedPreferences.getInstance();
-      final notificationsEnabled = prefs.getBool('notifications_enabled') ?? false;
 
+      // الإشعارات مفعّلة افتراضياً — البوابة الحقيقية هي إذن النظام.
+      // الافتراضي true عشان اللي قبل الديالوج مايتمنعش،
+      // و"لأ خلاص" صريحة لسه بتوقّف الإشعارات.
+      final notificationsEnabled =
+          prefs.getBool('notifications_enabled') ?? true;
       if (!notificationsEnabled) {
         AppLogger.d('⚠️ Notifications disabled by user');
         return;
@@ -265,8 +360,11 @@ class NotificationService {
 
       // أول تشغيل: نسجّل الوقت الحالي كخط أساس بدون إشعارات،
       // عشان منبعتش إشعارات لطلبات قديمة موجودة قبل تفعيل الإشعارات
+      // لازم UTC صريح (مع Z) — لو بعتنا الوقت المحلي من غير timezone
+      // السيرفر بيفسره بتوقيت الـ DB وممكن يفوّت إشعارات ساعات كاملة
       if (lastCheckTime == null) {
-        await prefs.setString('last_notification_check', now.toIso8601String());
+        await prefs.setString(
+            'last_notification_check', now.toUtc().toIso8601String());
         AppLogger.d('✅ First run — baseline recorded, no notifications sent');
         return;
       }
@@ -337,8 +435,9 @@ class NotificationService {
         }
       }
 
-      // تحديث وقت آخر فحص
-      await prefs.setString('last_notification_check', now.toIso8601String());
+      // تحديث وقت آخر فحص (UTC صريح)
+      await prefs.setString(
+          'last_notification_check', now.toUtc().toIso8601String());
       AppLogger.d('✅ Check completed successfully');
     } catch (e) {
       AppLogger.e('❌ Error checking for new requests: $e');

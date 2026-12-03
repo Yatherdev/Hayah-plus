@@ -14,8 +14,13 @@ import '../../presentation/Screens/search_results_page.dart';
 
 class MyRequestCard extends StatefulWidget {
   final RequestModel request;
+  final int donorCount;
 
-  const MyRequestCard({super.key, required this.request});
+  const MyRequestCard({
+    super.key,
+    required this.request,
+    this.donorCount = 1,
+  });
 
   @override
   State<MyRequestCard> createState() => _MyRequestCardState();
@@ -24,11 +29,13 @@ class MyRequestCard extends StatefulWidget {
 class _MyRequestCardState extends State<MyRequestCard> {
 
   String _getRequestCode() {
-    // استخدام أول 8 أحرف من ID ككود الطلب
-    if (widget.request.id.length >= 8) {
-      return widget.request.id.substring(0, 8).toUpperCase();
+    // كود الاحتياج — موحّد لكل طلبات نفس الحاجة مهما كان عدد المتبرعين
+    final raw = widget.request.needId ?? widget.request.id;
+    final clean = raw.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').toUpperCase();
+    if (clean.length >= 8) {
+      return clean.substring(clean.length - 8);
     }
-    return widget.request.id.toUpperCase();
+    return clean;
   }
 
   @override
@@ -55,7 +62,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
               ),
             ),
             SizedBox(height: Dimensions.spaceM),
-            // عدد الأكياس
+            // عدد الأكياس + عدد المتبرعين
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -71,6 +78,24 @@ class _MyRequestCardState extends State<MyRequestCard> {
                 ),
               ],
             ),
+            if (widget.donorCount > 1) ...[
+              SizedBox(height: Dimensions.spaceXS),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.people_alt, color: Colors.green.shade700, size: Dimensions.iconS),
+                  SizedBox(width: Dimensions.spaceXS),
+                  Text(
+                    'تم الطلب من ${widget.donorCount} متبرع',
+                    style: TextStyle(
+                      fontSize: Dimensions.fontSmall,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.green.shade700,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             if (widget.request.remainingBags > 0 && widget.request.remainingBags < widget.request.bagsCount)
               SizedBox(height: Dimensions.spaceXS),
             if (widget.request.remainingBags > 0 && widget.request.remainingBags < widget.request.bagsCount)

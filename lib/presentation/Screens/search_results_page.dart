@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../Provider/search_provider.dart';
 import '../../Utils/custom_color.dart';
@@ -78,8 +79,10 @@ class SearchResultsPage extends StatelessWidget {
                     child: SearchResultsWidget(
                       stream: provider.resultsStream,
                       onRefresh: () => provider.doRefresh(context),
-                      onSendRequest: (donor) =>
-                          provider.requestDonation(donor, context),
+                      onSendRequest: (donor) {
+                        HapticFeedback.lightImpact();
+                        provider.requestDonation(donor, context);
+                      },
                     ),
                   );
                 },

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hayah/Widgets/requests_widgets/request_header_bar.dart';
 import 'package:hayah/Widgets/requests_widgets/request_info_text.dart';
 import 'package:provider/provider.dart';
@@ -107,10 +108,13 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
 
           IconChipButton(
             icon: Icons.check, bg: CustomColors.COLOR_SUCCESS_LIGHT, fg: const Color(0xFF065F46),
-            onTap: () => provider.updateStatus(
-              requestId: widget.request.id, status: 'accepted',
-              fromUid: widget.request.fromUid, bloodType: widget.request.bloodType,
-            ),
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              provider.updateStatus(
+                requestId: widget.request.id, status: 'accepted',
+                fromUid: widget.request.fromUid, bloodType: widget.request.bloodType,
+              );
+            },
           ),
           SizedBox(width: Dimensions.spaceS),
           IconChipButton(
@@ -150,6 +154,8 @@ class _IncomingRequestCardState extends State<IncomingRequestCard> {
     );
 
     if (confirmed != true || !mounted) return;
+
+    HapticFeedback.mediumImpact();
 
     // تحديث حالة الطلب إلى "accepted" بعد تأكيد التبرع
     await provider.updateStatus(

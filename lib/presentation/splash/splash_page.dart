@@ -61,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkAuthentication() async {
-    await Future.delayed(const Duration(seconds: 5));
+    await Future.delayed(const Duration(seconds: 3));
 
     // ✅ التحقق من المستخدم في Supabase
     final supabase = Supabase.instance.client;

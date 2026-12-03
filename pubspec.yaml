@@ -32,6 +32,7 @@ dependencies:
   package_info_plus: ^9.0.1
   image_picker: ^1.2.2
   cached_network_image: ^3.4.1
+  workmanager: 0.9.0
 
 
 dev_dependencies:
@@ -78,3 +79,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+dependency_overrides:
+  # workmanager 0.9.x بيحل نسخ implementations مش متوافقة مع
+  # Flutter SDK 3.35 — بنثبّت ثلاثي متوافق (كلهم cached & tested)
+  workmanager_android: 0.9.0+2
+  workmanager_apple: 0.9.1+2
+  workmanager_platform_interface: 0.9.1+1

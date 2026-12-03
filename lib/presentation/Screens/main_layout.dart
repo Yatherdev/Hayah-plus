@@ -35,6 +35,10 @@ class _MainLayoutState extends State<MainLayout> {
     super.initState();
     _checkForUpdates();
     _checkNotificationPermission();
+    // لو التطبيق اتفتح من إشعار — نوجّه للتبويب المناسب
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      NotificationService().consumeLaunchPayload();
+    });
   }
 
   Future<void> _checkNotificationPermission() async {

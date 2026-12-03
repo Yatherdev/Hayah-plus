@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:app_links/app_links.dart'; // ✅ مكتبة App Links الجديدة
 import 'package:intl/date_symbol_data_local.dart'; // ✅ عشان نهيأ اللغة العربية
+import 'Utils/app_keys.dart';
 import 'Utils/app_theme.dart';
 import 'Services/crash_report_service.dart';
 import 'Services/notification_service.dart';
@@ -63,8 +64,7 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-// Global navigator key للوصول من أي مكان
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+// Global navigator key موجود في Utils/app_keys.dart عشان يتشارك مع خدمات الإشعارات
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final AppLinks _appLinks;
